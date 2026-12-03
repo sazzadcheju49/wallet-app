@@ -6,7 +6,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#a8c8ff" id="meta-theme-color">
   <title>Wallet</title>
-  <!-- === FEATURE: Offline & Updates (manifest link) — TODO === -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <script src="https://sazzadcheju49.github.io/portal-app/portalBridge.js?v=1"></script>
   <script src="https://sazzadcheju49.github.io/portal-app/dataSync.js?v=1"></script>
 
@@ -2168,6 +2169,24 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
+    }
+    /* =====================================================================
+       OFFLINE & UPDATE PROMPT BANNER
+       ===================================================================== */
+    .update-prompt-btn {
+      position: fixed;
+      left: 50%;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      transform: translateX(-50%);
+      z-index: 220;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      animation: fadeOverlay var(--anim-fade) forwards;
     }
   </style>
 </head>
@@ -12550,7 +12569,7 @@
 
       // Auto-generate once per completed month boundary (never on autosync, never regenerating existing months)
       function ensureMonthlySnapshotsOnce() {
-        const isAutosync = new URLSearchParams(window.location.search).get('autosync') === '1';
+        const isAutosync = Boolean(window.__walletAutosync) || new URLSearchParams(window.location.search).get('autosync') === '1';
         if (isAutosync) return;
 
         const currentYm = todayISO().slice(0, 7);
@@ -13482,13 +13501,198 @@
         renderSettingsExtra();
       });
 
-      // === FEATURE: Settings Backup and Import (DataSync.exportJSON / DataSync.importJSON) — TODO ===
+      // === FEATURE: Settings Backup and Import (JSON) ===
+      function formatBackupTimestamp(ts) {
+        if (!ts) return 'No manual backup yet';
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return 'No manual backup yet';
+        return `Last backup: ${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      }
+
+      async function handleDownloadBackup() {
+        try {
+          await dataReady;
+          appData.settings.lastBackupTime = Date.now();
+          await flushSave();
+          renderSettingsBackupSlot();
+
+          const data = getLocalData();
+          if (window.DataSync && typeof window.DataSync.exportJSON === 'function') {
+            window.DataSync.exportJSON(data, 'wallet-backup.json');
+            showToast('Backup downloaded');
+          } else {
+            showToast('DataSync script is not loaded');
+          }
+        } catch (err) {
+          console.error('Backup export failed:', err);
+          showToast('Backup download failed');
+        }
+      }
+
+      async function handleImportBackupFile(file) {
+        if (!file) return;
+        try {
+          if (!window.DataSync || typeof window.DataSync.importJSON !== 'function') {
+            showToast('DataSync script is not loaded');
+            return;
+          }
+          const raw = await window.DataSync.importJSON(file);
+          if (!isValidBackupShape(raw)) {
+            showToast('Invalid Wallet backup file');
+            return;
+          }
+
+          const txCount = Array.isArray(raw.transactions) ? raw.transactions.length : 0;
+          const accCount = Array.isArray(raw.accounts) ? raw.accounts.length : 0;
+          const loanCount = Array.isArray(raw.loans) ? raw.loans.length : 0;
+
+          openConfirmDialog({
+            title: 'Import Backup',
+            message: `Replace current data with backup (${txCount} transactions, ${accCount} accounts, ${loanCount} loans)?`,
+            confirmLabel: 'Replace Data',
+            danger: true,
+            onConfirm: async () => {
+              appData = normalizeData(raw, { stampNow: true });
+              ensureDefaultCategories();
+              await flushSave();
+              applyAppearanceTokens();
+              renderApp();
+              showToast('Backup imported successfully');
+            }
+          });
+        } catch (err) {
+          console.error('Backup import failed:', err);
+          showToast('Could not read backup JSON file');
+        }
+      }
+
+      function renderSettingsBackupSlot() {
+        const slot = document.getElementById('settings-backup-slot');
+        if (!slot) return;
+        slot.textContent = '';
+
+        // Download Backup (.json)
+        const dlRow = document.createElement('button');
+        dlRow.type = 'button';
+        dlRow.className = 'settings-row';
+        const dlLeft = document.createElement('div');
+        dlLeft.className = 'settings-row-left';
+        dlLeft.appendChild(createTonalIcon('download', '#84BFA0'));
+        const dlTxt = document.createElement('div');
+        const dt1 = document.createElement('div');
+        dt1.className = 'settings-row-title';
+        dt1.textContent = 'Download Backup (.json)';
+        const dt2 = document.createElement('div');
+        dt2.className = 'settings-row-sub';
+        dt2.textContent = formatBackupTimestamp(appData.settings.lastBackupTime);
+        dlTxt.appendChild(dt1);
+        dlTxt.appendChild(dt2);
+        dlLeft.appendChild(dlTxt);
+        dlRow.appendChild(dlLeft);
+        dlRow.appendChild(createIconSvg('chevron-right', 18));
+        dlRow.addEventListener('click', handleDownloadBackup);
+
+        // Import Backup (.json)
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.json,application/json';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files && fileInput.files[0];
+          fileInput.value = '';
+          if (file) handleImportBackupFile(file);
+        });
+
+        const impRow = document.createElement('button');
+        impRow.type = 'button';
+        impRow.className = 'settings-row';
+        const impLeft = document.createElement('div');
+        impLeft.className = 'settings-row-left';
+        impLeft.appendChild(createTonalIcon('upload', '#E0B070'));
+        const impTxt = document.createElement('div');
+        const it1 = document.createElement('div');
+        it1.className = 'settings-row-title';
+        it1.textContent = 'Import Backup (.json)';
+        const it2 = document.createElement('div');
+        it2.className = 'settings-row-sub';
+        it2.textContent = 'Restore or migrate an older Wallet backup';
+        impTxt.appendChild(it1);
+        impTxt.appendChild(it2);
+        impLeft.appendChild(impTxt);
+        impRow.appendChild(impLeft);
+        impRow.appendChild(createIconSvg('chevron-right', 18));
+        impRow.addEventListener('click', () => fileInput.click());
+
+        slot.appendChild(fileInput);
+        slot.appendChild(dlRow);
+        slot.appendChild(impRow);
+
+        // Reserved slot for experimental Google Drive backup (Step 23)
+        const driveSlot = document.createElement('div');
+        driveSlot.id = 'settings-drive-slot';
+        slot.appendChild(driveSlot);
+      }
+
+      document.addEventListener('wallet:render', renderSettingsBackupSlot);
+      dataReady.then(renderSettingsBackupSlot);
 
       // === FEATURE: Bridge Integration (PortalBridge capabilities: haptics, notifications, files fallback) — TODO ===
 
-      // === FEATURE: Sync Contract (onAutoSync and autosync-mode behavior) — TODO ===
+      // === FEATURE: Sync Contract (onAutoSync & Autosync Mode) ===
+      window.__walletAutosync = new URLSearchParams(window.location.search).get('autosync') === '1';
 
-      // === FEATURE: Offline & Updates (service worker registration, manifest, update prompt, portalForceUpdate listener) — TODO ===
+      if (window.__walletAutosync) {
+        // Autosync mode: no UI, no prompts, no sounds, no bridge calls, no background generation
+        document.body.style.display = 'none';
+      }
+
+      window.onAutoSync = async function (token) {
+        try { history.replaceState(null, '', location.pathname); } catch (e) {} // wipe token from address
+        await dataReady; // resolves when local data is loaded in memory
+        if (!window.DataSync || typeof window.DataSync.syncNow !== 'function') {
+          throw new Error('DataSync is not loaded');
+        }
+        return DataSync.syncNow('wallet', getLocalData, applyRemoteData, token);
+      };
+
+      // === FEATURE: Offline & Updates (SW, Update Prompt & Force Update) ===
+      function showUpdatePrompt() {
+        if (window.__walletAutosync) return;
+        if (document.getElementById('wallet-update-prompt')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'wallet-update-prompt';
+        btn.className = 'update-prompt-btn';
+        btn.textContent = 'Update available, tap to refresh';
+        btn.addEventListener('click', () => location.reload());
+        document.body.appendChild(btn);
+      }
+
+      if ('serviceWorker' in navigator) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController) {
+            showUpdatePrompt();
+          }
+        });
+
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.error('SW registration failed:', err);
+          });
+        });
+      }
+
+      window.addEventListener('message', async (e) => {
+        if (e.source !== window.parent || !e.data || e.data.type !== 'portalForceUpdate') return;
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(k => k.startsWith('wallet-')).map(k => caches.delete(k)));
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+        e.source.postMessage({ type: 'portalForceUpdateDone' }, e.origin);
+        location.reload();
+      });
 
       // === FEATURE: Google Drive Backup (experimental, Exception E3) — TODO ===
     })();
