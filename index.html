@@ -1,407 +1,2557 @@
-// === FEATURE: Google Drive Backup (Experimental — Exception E3) ===
-      const DRIVE_CLIENT_KEY = 'wallet:driveClientId';
-      const DRIVE_TOKEN_KEY = 'wallet:driveToken';
-      const DRIVE_STATE_KEY = 'wallet:driveOauthState';
-      const DRIVE_LAST_SYNC_KEY = 'wallet:driveLastBackup';
-      const DRIVE_BACKUP_FILENAME = 'wallet-drive-backup.json';
-      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+<!DOCTYPE html>
+<html lang="en" data-mode="android" data-theme="dark" data-layout="compact">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#a8c8ff">
+  <!-- === FEATURE: Web App Manifest & Icons — TODO (Step 7) === -->
+  <title>Wallet</title>
 
-      function getStoredDriveToken() {
-        if (window.__walletAutosync) return null;
-        try {
-          const raw = localStorage.getItem(DRIVE_TOKEN_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !parsed.accessToken || !parsed.expiresAt) return null;
-          if (Date.now() >= parsed.expiresAt - 30000) {
-            localStorage.removeItem(DRIVE_TOKEN_KEY);
-            return null;
+  <script>
+    /* Synchronous pre-paint look loader (reads wallet:device before first paint) */
+    (function () {
+      var DEFAULTS = {
+        android: { dark: '#141318', light: '#FEF7FF' },
+        ios:     { dark: '#000000', light: '#F2F2F7' }
+      };
+      var saved = {};
+      try {
+        var raw = localStorage.getItem('wallet:device');
+        if (raw) saved = JSON.parse(raw) || {};
+      } catch (_) {}
+
+      var uiMode = saved.uiMode || 'auto';
+      var isApple = /(iPhone|iPad|iPod|Macintosh)/i.test(navigator.userAgent || '');
+      var mode = (uiMode === 'android' || uiMode === 'ios') ? uiMode : (isApple ? 'ios' : 'android');
+
+      var prefTheme = saved.theme || 'system';
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = (prefTheme === 'light' || prefTheme === 'dark') ? prefTheme : (sysDark ? 'dark' : 'light');
+
+      var w = window.innerWidth || 390;
+      var h = window.innerHeight || 844;
+      var layout = (h < 480 && w < 1024) ? 'medium' : (w < 600 ? 'compact' : (w < 1024 ? 'medium' : 'expanded'));
+
+      var root = document.documentElement;
+      root.setAttribute('data-mode', mode);
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('data-layout', layout);
+
+      var customBg = saved.bg && saved.bg[theme];
+      var customAccent = saved.accent && saved.accent[theme];
+      if (customBg) root.style.setProperty('--bg', customBg);
+      if (customAccent) root.style.setProperty('--accent', customAccent);
+
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', customBg || DEFAULTS[mode][theme]);
+      }
+    })();
+  </script>
+
+  <script src="./bridge.js"></script>
+
+  <style>
+    /* =====================================================================
+       THEME LAYER — TOKENS FOR ANDROID 16 (M3 EXPRESSIVE) & IOS 26 (LIQUID GLASS)
+       ===================================================================== */
+    :root {
+      /* Safe area insets */
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+
+      /* Account colors (both modes) */
+      --acc-cash: #7FB89A;
+      --acc-bkash: #D98BA8;
+      --acc-wallet: #E0B070;
+      --acc-bank: #7FA8D9;
+
+      /* Radii */
+      --r-chip: 12px;
+      --r-card: 20px;
+      --r-sheet: 28px;
+      --r-pill: 9999px;
+
+      /* Motion timings */
+      --dur-fade: 150ms;
+      --dur-slide: 220ms;
+      --dur-drop: 150ms;
+
+      /* Layout dimensions */
+      --rail-w: 80px;
+      --sidebar-w: 256px;
+      --topbar-h: 56px;
+      --bottombar-h: 68px;
+    }
+
+    /* Android mode, dark (default) */
+    [data-mode="android"][data-theme="dark"] {
+      --bg: #141318;
+      --surface: #1d1c22;
+      --tonal: #26242c;
+      --surface2: #2c2a33;
+      --border: #37353f;
+      --text: #e6e1e9;
+      --text2: #948f99;
+      --accent: #a8c8ff;
+      --on-accent: #0d274d;
+      --income: #a8d5b3;
+      --expense: #f2b8c6;
+      --needs: #a3cfd9;
+      --wants: #e8c893;
+      --invest: #cbb8e8;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.56);
+      --scrim: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Android mode, light */
+    [data-mode="android"][data-theme="light"] {
+      --bg: #FEF7FF;
+      --surface: #FFFFFF;
+      --tonal: #F3EDF7;
+      --surface2: #ECE6F0;
+      --border: #CAC4D0;
+      --text: #1D1B20;
+      --text2: #79747E;
+      --accent: #3F6BB5;
+      --on-accent: #FFFFFF;
+      --income: #2E7D4F;
+      --expense: #B3475F;
+      --needs: #3A7F8F;
+      --wants: #A8761F;
+      --invest: #7B5FB0;
+      --shadow-sm: 0 2px 8px rgba(29, 27, 32, 0.08);
+      --shadow-md: 0 8px 24px rgba(29, 27, 32, 0.12);
+      --shadow-lg: 0 14px 36px rgba(29, 27, 32, 0.16);
+      --scrim: rgba(29, 27, 32, 0.42);
+    }
+
+    /* iOS mode, dark */
+    [data-mode="ios"][data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --tonal: #2C2C2E;
+      --surface2: #3A3A3C;
+      --border: #38383A;
+      --text: #FFFFFF;
+      --text2: #8E8E93;
+      --accent: #0A84FF;
+      --on-accent: #FFFFFF;
+      --income: #30D158;
+      --expense: #FF453A;
+      --needs: #64D2FF;
+      --wants: #FF9F0A;
+      --invest: #BF5AF2;
+      --glass-bg: rgba(30, 30, 34, 0.64);
+      --glass-bg-strong: rgba(28, 28, 32, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --glass-pill: rgba(255, 255, 255, 0.12);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.36);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.62);
+      --scrim: rgba(0, 0, 0, 0.54);
+    }
+
+    /* iOS mode, light */
+    [data-mode="ios"][data-theme="light"] {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --tonal: #F2F2F7;
+      --surface2: #E5E5EA;
+      --border: #C6C6C8;
+      --text: #000000;
+      --text2: #8E8E93;
+      --accent: #007AFF;
+      --on-accent: #FFFFFF;
+      --income: #34C759;
+      --expense: #FF3B30;
+      --needs: #32ADE6;
+      --wants: #FF9500;
+      --invest: #AF52DE;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --glass-pill: rgba(0, 0, 0, 0.065);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.07);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.12);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.18);
+      --scrim: rgba(0, 0, 0, 0.34);
+    }
+
+    /* Mode-specific typography, motion, and tap-target tokens */
+    [data-mode="android"] {
+      --font: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --tap-min: 48px;
+      --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--tonal));
+    }
+
+    [data-mode="ios"] {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      --ease-spring: cubic-bezier(0.25, 1.15, 0.35, 1);
+      --ease-std: cubic-bezier(0.28, 0.11, 0.32, 1);
+      --tap-min: 44px;
+      --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    /* =====================================================================
+       BASE RESET & ACCESSIBILITY
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      line-height: 1.45;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    svg.icon {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    [data-mode="ios"] svg.icon {
+      stroke-width: 1.85;
+    }
+
+    /* Press animation */
+    .pressable {
+      transition: transform var(--dur-fade) var(--ease-spring), background-color var(--dur-fade) var(--ease-std), opacity var(--dur-fade) var(--ease-std);
+    }
+    .pressable:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       RESPONSIVE APP SHELL (COMPACT / MEDIUM / EXPANDED)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100svh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: clip;
+    }
+
+    /* Side Navigation (Rail on medium, Sidebar on expanded, hidden on compact) */
+    .side-nav {
+      display: none;
+      flex-direction: column;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding-top: calc(var(--sat) + 16px);
+      padding-bottom: calc(var(--sab) + 16px);
+      padding-left: calc(var(--sal) + 12px);
+      padding-right: 12px;
+      z-index: 20;
+    }
+
+    [data-mode="android"] .side-nav {
+      background: var(--tonal);
+      border-right-color: transparent;
+    }
+
+    [data-mode="ios"] .side-nav {
+      background: var(--glass-bg-strong);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      [data-mode="ios"] .side-nav {
+        background: var(--surface);
+      }
+    }
+
+    [data-layout="medium"] .side-nav {
+      display: flex;
+      width: calc(var(--rail-w) + var(--sal));
+      align-items: center;
+      gap: 8px;
+    }
+
+    [data-layout="expanded"] .side-nav {
+      display: flex;
+      width: calc(var(--sidebar-w) + var(--sal));
+      align-items: stretch;
+      gap: 6px;
+      padding-left: calc(var(--sal) + 16px);
+      padding-right: 16px;
+    }
+
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 14px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .side-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--on-accent);
+      flex-shrink: 0;
+    }
+
+    [data-layout="medium"] .side-brand {
+      justify-content: center;
+      padding: 4px 0 10px;
+    }
+
+    [data-layout="medium"] .side-brand-text {
+      display: none;
+    }
+
+    .side-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: var(--tap-min);
+      padding: 0 18px;
+      margin-bottom: 12px;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-layout="medium"] .side-add-btn {
+      width: 52px;
+      height: 52px;
+      padding: 0;
+    }
+
+    [data-layout="medium"] .side-add-label {
+      display: none;
+    }
+
+    .side-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .side-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: var(--tap-min);
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      color: var(--text2);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      width: 100%;
+      position: relative;
+    }
+
+    [data-layout="medium"] .side-nav-item {
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 4px;
+      font-size: 0.72rem;
+      border-radius: 16px;
+      justify-content: center;
+    }
+
+    [data-mode="android"] .side-nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    [data-mode="ios"] .side-nav-item.active {
+      background: var(--glass-pill);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .side-nav-item:hover:not(.active) {
+        background: var(--surface2);
+        color: var(--text);
+      }
+      .side-add-btn:hover {
+        filter: brightness(1.06);
+      }
+      .icon-btn:hover {
+        background: var(--surface2);
+      }
+      .fab:hover {
+        filter: brightness(1.06);
+      }
+      .preview-chip:hover:not(.active) {
+        background: var(--surface2);
+      }
+    }
+
+    /* Main Scroll Viewport */
+    .app-main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100%;
+      padding-bottom: calc(var(--sab) + 32px);
+      animation: screenFade var(--dur-fade) var(--ease-std);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    [data-layout="compact"] .screen {
+      padding-bottom: calc(var(--sab) + var(--bottombar-h) + 42px);
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Top App Bar (Collapsing Large Title in both modes) */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      padding-top: var(--sat);
+      padding-left: calc(var(--sal) + 12px);
+      padding-right: calc(var(--sar) + 12px);
+      transition: background-color var(--dur-fade) var(--ease-std), border-color var(--dur-fade) var(--ease-std), box-shadow var(--dur-fade) var(--ease-std);
+      border-bottom: 1px solid transparent;
+    }
+
+    [data-layout="medium"] .top-bar,
+    [data-layout="expanded"] .top-bar {
+      padding-left: 20px;
+      padding-right: calc(var(--sar) + 20px);
+    }
+
+    [data-mode="android"] .top-bar.is-scrolled {
+      background: var(--tonal);
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-mode="ios"] .top-bar.is-scrolled {
+      background: var(--glass-bg-strong);
+      border-bottom-color: var(--border);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      [data-mode="ios"] .top-bar.is-scrolled {
+        background: var(--surface);
+      }
+    }
+
+    .top-bar-inner {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    [data-layout="medium"] .top-bar-inner {
+      max-width: 840px;
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 48px;
+    }
+
+    .top-bar-right {
+      justify-content: flex-end;
+    }
+
+    .top-bar-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--dur-fade) var(--ease-std), transform var(--dur-fade) var(--ease-std);
+    }
+
+    .top-bar.is-scrolled .top-bar-title,
+    .top-bar.always-title .top-bar-title {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    [data-mode="ios"] .top-bar-title {
+      text-align: center;
+      flex: 1;
+    }
+
+    [data-mode="android"] .top-bar-title {
+      flex: 1;
+      text-align: left;
+      padding-left: 4px;
+    }
+
+    .icon-btn {
+      min-width: var(--tap-min);
+      min-height: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-pill);
+      color: var(--text);
+    }
+
+    /* Back button (iOS chevron + previous title; Android arrow) */
+    .back-btn {
+      min-height: var(--tap-min);
+      min-width: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 8px 0 2px;
+      border-radius: var(--r-pill);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    [data-mode="ios"] .back-btn {
+      color: var(--accent);
+    }
+
+    [data-mode="android"] .back-btn-label {
+      display: none;
+    }
+
+    /* Content Container */
+    .screen-body {
+      width: 100%;
+      margin: 0 auto;
+      padding: 4px calc(var(--sar) + 16px) 16px calc(var(--sal) + 16px);
+    }
+
+    [data-layout="medium"] .screen-body {
+      max-width: 840px;
+      padding: 8px calc(var(--sar) + 24px) 24px 24px;
+    }
+
+    [data-layout="expanded"] .screen-body {
+      max-width: 1200px;
+      padding: 12px calc(var(--sar) + 32px) 32px 32px;
+    }
+
+    .large-title {
+      margin: 0 0 18px;
+      font-size: clamp(1.75rem, 1.45rem + 1.2vw, 2.25rem);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    [data-mode="android"] .large-title {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* =====================================================================
+       FLOATING BOTTOM NAVIGATION BAR (COMPACT ONLY) + HOME FAB
+       ===================================================================== */
+    .bottom-nav-wrap {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      padding: 0 calc(var(--sar) + 16px) calc(var(--sab) + 12px) calc(var(--sal) + 16px);
+      pointer-events: none;
+      transition: transform 240ms var(--ease-spring), opacity 200ms var(--ease-std);
+    }
+
+    [data-layout="compact"] .bottom-nav-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-nav-wrap.nav-hidden {
+      transform: translateY(calc(100% + 24px));
+      opacity: 0;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      width: 100%;
+      max-width: 440px;
+      min-height: var(--bottombar-h);
+      padding: 6px;
+      gap: 4px;
+    }
+
+    /* Android 16 Material 3 Expressive Floating Bar */
+    [data-mode="android"] .bottom-nav {
+      background: var(--tonal);
+      border-radius: var(--r-sheet);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* iOS 26 Liquid Glass Floating Capsule Tab Bar */
+    [data-mode="ios"] .bottom-nav {
+      background: var(--glass-bg);
+      border-radius: var(--r-pill);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      padding: 6px 8px;
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      [data-mode="ios"] .bottom-nav {
+        background: var(--surface);
+        border-color: var(--border);
+      }
+    }
+
+    .nav-tab {
+      min-height: var(--tap-min);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: var(--r-pill);
+      color: var(--text2);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 6px;
+      position: relative;
+    }
+
+    .nav-tab-pill {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 30px;
+      border-radius: var(--r-pill);
+      transition: background-color var(--dur-fade) var(--ease-std), transform var(--dur-fade) var(--ease-spring);
+    }
+
+    [data-mode="android"] .nav-tab.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    [data-mode="android"] .nav-tab.active .nav-tab-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    [data-mode="ios"] .nav-tab {
+      padding: 6px 4px;
+      gap: 2px;
+    }
+
+    [data-mode="ios"] .nav-tab-pill {
+      width: auto;
+      height: auto;
+      background: transparent !important;
+    }
+
+    [data-mode="ios"] .nav-tab.active {
+      background: var(--glass-pill);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Home-only Floating Action Button (Compact) */
+    .fab {
+      display: none;
+      position: fixed;
+      right: calc(var(--sar) + 18px);
+      bottom: calc(var(--sab) + var(--bottombar-h) + 24px);
+      z-index: 26;
+      width: 58px;
+      height: 58px;
+      border-radius: var(--r-pill);
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: var(--shadow-md);
+      transition: transform 240ms var(--ease-spring), opacity 200ms var(--ease-std);
+    }
+
+    [data-layout="compact"][data-tab="home"] .fab {
+      display: inline-flex;
+    }
+
+    [data-mode="ios"] .fab {
+      box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .fab.nav-hidden {
+      transform: translateY(140px) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fab svg.icon {
+      width: 26px;
+      height: 26px;
+      stroke-width: 2.3;
+    }
+
+    /* =====================================================================
+       PLACEHOLDER CARD GRID & SHELL CARDS (BOTH MODES)
+       ===================================================================== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    [data-layout="medium"] .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-layout="expanded"] .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card-grid .span-full {
+      grid-column: 1 / -1;
+    }
+
+    .card-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* Card titles sit above the card, bold */
+    .card-heading {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 4px;
+      margin: 0;
+    }
+
+    [data-mode="ios"] .card-heading {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text2);
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      padding: 18px;
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    [data-mode="android"] .card {
+      border-color: transparent;
+      background: var(--surface);
+    }
+
+    [data-mode="android"][data-theme="light"] .card {
+      border-color: var(--border);
+    }
+
+    [data-mode="ios"] .card {
+      border-color: transparent;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .placeholder-text {
+      color: var(--text2);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .token-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .token-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--r-chip);
+      background: var(--tonal);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .token-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--r-pill);
+      flex-shrink: 0;
+    }
+
+    /* Settings grouped list style */
+    .settings-group {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      border: 1px solid transparent;
+    }
+
+    [data-mode="android"][data-theme="light"] .settings-group {
+      border-color: var(--border);
+    }
+
+    .settings-row {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      position: relative;
+    }
+
+    .settings-row + .settings-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 1px;
+      background: var(--border);
+      opacity: 0.6;
+    }
+
+    [data-mode="ios"] .settings-row + .settings-row::before {
+      right: 0;
+      height: 0.5px;
+    }
+
+    .settings-row-title {
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .settings-row-sub {
+      font-size: 0.82rem;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    /* Step 1 temporary Look Preview switcher (replaced by F2 later) */
+    .preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preview-chip {
+      min-height: var(--tap-min);
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background: var(--tonal);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-chip.active {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       SUB-PAGE / SHEET SHELL (ADD TRANSACTION PLACEHOLDER)
+       ===================================================================== */
+    .subpage-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--scrim);
+      animation: screenFade var(--dur-fade) var(--ease-std);
+    }
+
+    .subpage-backdrop.open {
+      display: flex;
+    }
+
+    /* Compact: full screen slide-in page */
+    [data-layout="compact"] .subpage-backdrop {
+      background: var(--bg);
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .subpage-panel {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      animation: slideInCompact var(--dur-slide) var(--ease-spring);
+    }
+
+    @keyframes slideInCompact {
+      from { transform: translateX(28px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Medium & Expanded: centered sheet max-width 560px */
+    [data-layout="medium"] .subpage-backdrop,
+    [data-layout="expanded"] .subpage-backdrop {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    [data-layout="medium"] .subpage-panel,
+    [data-layout="expanded"] .subpage-panel {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      max-height: min(86dvh, 720px);
+      border-radius: var(--r-sheet);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      animation: sheetPop var(--dur-slide) var(--ease-spring);
+    }
+
+    [data-layout="medium"][data-mode="ios"] .subpage-panel,
+    [data-layout="expanded"][data-mode="ios"] .subpage-panel {
+      background: var(--glass-bg-strong);
+      border-color: var(--glass-border);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      [data-layout="medium"][data-mode="ios"] .subpage-panel,
+      [data-layout="expanded"][data-mode="ios"] .subpage-panel {
+        background: var(--surface);
+      }
+    }
+
+    @keyframes sheetPop {
+      from { transform: translateY(18px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .sheet-handle {
+      display: none;
+      width: 38px;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: var(--border);
+      margin: 10px auto 2px;
+      flex-shrink: 0;
+    }
+
+    [data-layout="medium"] .sheet-handle,
+    [data-layout="expanded"] .sheet-handle {
+      display: block;
+    }
+
+    .subpage-body {
+      padding: 16px 20px calc(var(--sab) + 24px);
+    }
+
+    /* Overlay root for future sheets, dialogs, numpad, calendar, dropdowns */
+    #overlay-root {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Left Navigation (Rail on tablet/medium, Sidebar on PC/expanded) -->
+    <aside class="side-nav" aria-label="Primary navigation">
+      <div class="side-brand">
+        <span class="side-brand-mark" data-icon="wallet"></span>
+        <span class="side-brand-text">Wallet</span>
+      </div>
+
+      <button type="button" class="side-add-btn pressable" id="side-add-btn" aria-label="Add transaction">
+        <span data-icon="plus"></span>
+        <span class="side-add-label">Add transaction</span>
+      </button>
+
+      <nav class="side-nav-list" role="tablist" aria-label="Sections">
+        <button type="button" class="side-nav-item pressable active" role="tab" aria-selected="true" data-nav-tab="home">
+          <span data-icon="home"></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="side-nav-item pressable" role="tab" aria-selected="false" data-nav-tab="analytics">
+          <span data-icon="analytics"></span>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="side-nav-item pressable" role="tab" aria-selected="false" data-nav-tab="planned">
+          <span data-icon="planned"></span>
+          <span>Planned</span>
+        </button>
+        <button type="button" class="side-nav-item pressable" role="tab" aria-selected="false" data-nav-tab="settings">
+          <span data-icon="settings"></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Scrollable Area -->
+    <main class="app-main" id="app-main">
+      <!-- ==================== HOME SCREEN SHELL ==================== -->
+      <section class="screen active" id="screen-home" data-screen="home" aria-label="Home">
+        <header class="top-bar" data-topbar="home">
+          <div class="top-bar-inner">
+            <div class="top-bar-left">
+              <button type="button" class="icon-btn pressable" id="btn-home-menu" aria-label="Menu">
+                <span data-icon="menu"></span>
+              </button>
+            </div>
+            <div class="top-bar-title">Wallet</div>
+            <div class="top-bar-right">
+              <button type="button" class="icon-btn pressable" id="btn-global-search" aria-label="Search">
+                <span data-icon="search"></span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="screen-body">
+          <h1 class="large-title">Wallet</h1>
+          <div class="card-grid">
+            <div class="card-block span-full">
+              <h2 class="card-heading">Total Balance</h2>
+              <div class="card">
+                <p class="placeholder-text">Home cards placeholder — Balance, Accounts, Period Filter, Totals, Spending by Category, Recent 5, Upcoming will be built in Step F5.</p>
+                <div class="token-row">
+                  <span class="token-chip"><span class="token-dot" style="background: var(--acc-cash);"></span>Cash</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--acc-bkash);"></span>bKash</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--acc-wallet);"></span>Wallet</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--acc-bank);"></span>Bank</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Income &amp; Expense</h2>
+              <div class="card">
+                <p class="placeholder-text">Period totals placeholder (F5).</p>
+                <div class="token-row">
+                  <span class="token-chip"><span class="token-dot" style="background: var(--income);"></span>Income</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--expense);"></span>Expense</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Recent Transactions</h2>
+              <div class="card">
+                <p class="placeholder-text">Recent 5 transactions &amp; See All placeholder (F5 / F6).</p>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Upcoming</h2>
+              <div class="card">
+                <p class="placeholder-text">Upcoming planned bills &amp; loans placeholder (F5 / F7 / F8).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ANALYTICS SCREEN SHELL ==================== -->
+      <section class="screen" id="screen-analytics" data-screen="analytics" aria-label="Analytics">
+        <header class="top-bar" data-topbar="analytics">
+          <div class="top-bar-inner">
+            <div class="top-bar-left"></div>
+            <div class="top-bar-title">Analytics</div>
+            <div class="top-bar-right"></div>
+          </div>
+        </header>
+
+        <div class="screen-body">
+          <h1 class="large-title">Analytics</h1>
+          <div class="card-grid">
+            <div class="card-block">
+              <h2 class="card-heading">Overview</h2>
+              <div class="card">
+                <p class="placeholder-text">Financial Health, Net Worth Trend, Nature of Spending placeholder (F9).</p>
+                <div class="token-row">
+                  <span class="token-chip"><span class="token-dot" style="background: var(--needs);"></span>Needs</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--wants);"></span>Wants</span>
+                  <span class="token-chip"><span class="token-dot" style="background: var(--invest);"></span>Invest</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Spending</h2>
+              <div class="card">
+                <p class="placeholder-text">Expenses by Category, Top 5, Trends, Envelope Budget, Budget Pace placeholder (F9).</p>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Cash Flow</h2>
+              <div class="card">
+                <p class="placeholder-text">Income Breakdown, Forecast, Period Comparison, Debt Payoff, What-if Simulator placeholder (F9).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PLANNED SCREEN SHELL ==================== -->
+      <section class="screen" id="screen-planned" data-screen="planned" aria-label="Planned">
+        <header class="top-bar" data-topbar="planned">
+          <div class="top-bar-inner">
+            <div class="top-bar-left"></div>
+            <div class="top-bar-title">Planned</div>
+            <div class="top-bar-right"></div>
+          </div>
+        </header>
+
+        <div class="screen-body">
+          <h1 class="large-title">Planned</h1>
+          <div class="card-grid">
+            <div class="card-block">
+              <h2 class="card-heading">Planned Items</h2>
+              <div class="card">
+                <p class="placeholder-text">Recurring &amp; one-time planned items placeholder (F7).</p>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <h2 class="card-heading">Loans</h2>
+              <div class="card">
+                <p class="placeholder-text">Given &amp; Taken loans with FIFO payments placeholder (F8).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS SCREEN SHELL ==================== -->
+      <section class="screen" id="screen-settings" data-screen="settings" aria-label="Settings">
+        <header class="top-bar" data-topbar="settings">
+          <div class="top-bar-inner">
+            <div class="top-bar-left"></div>
+            <div class="top-bar-title">Settings</div>
+            <div class="top-bar-right"></div>
+          </div>
+        </header>
+
+        <div class="screen-body">
+          <h1 class="large-title">Settings</h1>
+          <div class="card-grid">
+            <!-- Temporary Step 1 preview switcher so both UI modes & themes can be tested now; replaced in F2 -->
+            <div class="card-block span-full">
+              <h2 class="card-heading">Step 1 Look Preview (replaced in F2)</h2>
+              <div class="card">
+                <p class="placeholder-text" id="preview-status">Checking mode, theme, and layout...</p>
+                <div class="preview-chips" role="group" aria-label="UI Mode preview">
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-mode="auto">Auto</button>
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-mode="android">Android 16</button>
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-mode="ios">iOS 26</button>
+                </div>
+                <div class="preview-chips" role="group" aria-label="Theme preview">
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-theme="system">System</button>
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-theme="dark">Dark</button>
+                  <button type="button" class="preview-chip pressable" data-haptic="select" data-preview-theme="light">Light</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-block span-full">
+              <h2 class="card-heading">Sections (Placeholders)</h2>
+              <div class="settings-group">
+                <div class="settings-row">
+                  <div>
+                    <div class="settings-row-title">Appearance &amp; Customization</div>
+                    <div class="settings-row-sub">UI mode, theme, color pickers, haptics — TODO (F2)</div>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <div class="settings-row-title">Accounts &amp; Categories</div>
+                    <div class="settings-row-sub">Accounts, Expense &amp; Income categories, Tags — TODO (F3)</div>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <div class="settings-row-title">Data &amp; Backup</div>
+                    <div class="settings-row-sub">JSON backup, Google Drive share, CSV, cleanup — TODO (F17 / Step 4)</div>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div>
+                    <div class="settings-row-title">Cloud Sync</div>
+                    <div class="settings-row-sub">Google Apps Script URL, secret key, versions — TODO (Step 6)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (Compact / Phone only) -->
+    <div class="bottom-nav-wrap" id="bottom-nav-wrap">
+      <nav class="bottom-nav" role="tablist" aria-label="Bottom navigation">
+        <button type="button" class="nav-tab pressable active" role="tab" aria-selected="true" data-nav-tab="home">
+          <span class="nav-tab-pill" data-icon="home"></span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-tab pressable" role="tab" aria-selected="false" data-nav-tab="analytics">
+          <span class="nav-tab-pill" data-icon="analytics"></span>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="nav-tab pressable" role="tab" aria-selected="false" data-nav-tab="planned">
+          <span class="nav-tab-pill" data-icon="planned"></span>
+          <span>Planned</span>
+        </button>
+        <button type="button" class="nav-tab pressable" role="tab" aria-selected="false" data-nav-tab="settings">
+          <span class="nav-tab-pill" data-icon="settings"></span>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Home-only Floating Action Button (Compact / Phone only) -->
+    <button type="button" class="fab pressable" id="home-fab" aria-label="Add transaction">
+      <span data-icon="plus"></span>
+    </button>
+
+    <!-- Sub-page / Sheet Shell: Add Transaction (Placeholder for Step 1 navigation test) -->
+    <div class="subpage-backdrop" id="screen-add-tx" role="dialog" aria-modal="true" aria-labelledby="add-tx-title">
+      <div class="subpage-panel">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <header class="top-bar always-title">
+          <div class="top-bar-inner">
+            <div class="top-bar-left">
+              <button type="button" class="back-btn pressable" id="add-tx-back" aria-label="Back">
+                <span data-icon="chevronLeft"></span>
+                <span class="back-btn-label" id="add-tx-back-label">Home</span>
+              </button>
+            </div>
+            <div class="top-bar-title" id="add-tx-title">Add Transaction</div>
+            <div class="top-bar-right"></div>
+          </div>
+        </header>
+        <div class="subpage-body">
+          <div class="card">
+            <p class="placeholder-text">Add / Edit Transaction form placeholder — will be built in F4 (with custom numpad, calendar &amp; dropdowns from F1). Press Back (or Esc on PC) to close.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Root for modal sheets, dialogs, dropdowns, calendar, numpad -->
+    <div id="overlay-root" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         INLINE SVG ICON REGISTRY (Starter set for shell; expanded in F3)
+         =================================================================== */
+      const SHELL_ICONS = {
+        wallet: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5"/><path d="M5 6V5a2 2 0 0 1 2-2h9"/></svg>',
+        home: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/></svg>',
+        analytics: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></svg>',
+        planned: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/></svg>',
+        settings: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>',
+        plus: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+        menu: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>',
+        search: '<svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+        chevronLeft: '<svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>'
+      };
+
+      function hydrateShellIcons() {
+        const slots = document.querySelectorAll('[data-icon]');
+        slots.forEach((el) => {
+          const key = el.getAttribute('data-icon');
+          if (Object.prototype.hasOwnProperty.call(SHELL_ICONS, key)) {
+            el.innerHTML = SHELL_ICONS[key];
           }
-          return parsed;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function clearStoredDriveToken() {
-        try {
-          localStorage.removeItem(DRIVE_TOKEN_KEY);
-          localStorage.removeItem(DRIVE_STATE_KEY);
-        } catch (e) {}
-      }
-
-      // Handle OAuth 2.0 redirect response in URL hash (never in autosync mode)
-      (function handleDriveOAuthCallback() {
-        if (window.__walletAutosync) return;
-        const hash = window.location.hash || '';
-        if (!hash.includes('access_token=') && !hash.includes('error=')) return;
-
-        const params = new URLSearchParams(hash.slice(1));
-        const expectedState = sessionStorage.getItem(DRIVE_STATE_KEY) || localStorage.getItem(DRIVE_STATE_KEY);
-        const returnedState = params.get('state');
-        const accessToken = params.get('access_token');
-        const expiresIn = Number(params.get('expires_in')) || 3600;
-        const oauthError = params.get('error');
-
-        // Wipe token/params from URL immediately
-        try {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        } catch (e) {}
-        try {
-          sessionStorage.removeItem(DRIVE_STATE_KEY);
-          localStorage.removeItem(DRIVE_STATE_KEY);
-        } catch (e) {}
-
-        if (oauthError) {
-          setTimeout(() => showToast(`Google sign-in failed: ${oauthError}`), 100);
-          return;
-        }
-
-        if (accessToken && expectedState && returnedState === expectedState) {
-          try {
-            localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
-              accessToken,
-              expiresAt: Date.now() + expiresIn * 1000
-            }));
-          } catch (e) {}
-          setTimeout(() => {
-            showToast('Google Drive connected');
-            renderSettingsDriveSlot();
-          }, 100);
-        }
-      })();
-
-      function startDriveSignIn(clientId) {
-        if (window.__walletAutosync) return;
-        const cleanId = String(clientId || '').trim();
-        if (!cleanId) {
-          showToast('Enter your Google OAuth Client ID first');
-          return;
-        }
-        try {
-          localStorage.setItem(DRIVE_CLIENT_KEY, cleanId);
-        } catch (e) {}
-
-        const state = generateId('drv');
-        try {
-          sessionStorage.setItem(DRIVE_STATE_KEY, state);
-          localStorage.setItem(DRIVE_STATE_KEY, state);
-        } catch (e) {}
-
-        const redirectUri = window.location.origin + window.location.pathname;
-        const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-        authUrl.searchParams.set('client_id', cleanId);
-        authUrl.searchParams.set('redirect_uri', redirectUri);
-        authUrl.searchParams.set('response_type', 'token');
-        authUrl.searchParams.set('scope', DRIVE_SCOPE);
-        authUrl.searchParams.set('include_granted_scopes', 'true');
-        authUrl.searchParams.set('prompt', 'consent');
-        authUrl.searchParams.set('state', state);
-
-        window.location.assign(authUrl.toString());
-      }
-
-      async function findDriveBackupFile(accessToken) {
-        const url = new URL('https://www.googleapis.com/drive/v3/files');
-        url.searchParams.set('spaces', 'appDataFolder');
-        url.searchParams.set('q', `name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
-        url.searchParams.set('fields', 'files(id,name,modifiedTime,size)');
-
-        const res = await fetch(url.toString(), {
-          headers: { Authorization: `Bearer ${accessToken}` }
         });
-        if (res.status === 401) {
-          clearStoredDriveToken();
-          throw new Error('AUTH_EXPIRED');
-        }
-        if (!res.ok) throw new Error(`HTTP_${res.status}`);
-        const json = await res.json();
-        return (json.files && json.files[0]) || null;
       }
 
-      async function uploadDriveBackup() {
-        if (window.__walletAutosync) return;
-        const tok = getStoredDriveToken();
-        if (!tok) {
-          showToast('Sign in to Google Drive first');
-          return;
-        }
+      /* ===================================================================
+         PER-DEVICE LOOK SETTINGS (wallet:device)
+         =================================================================== */
+      const THEME_BG_DEFAULTS = {
+        android: { dark: '#141318', light: '#FEF7FF' },
+        ios:     { dark: '#000000', light: '#F2F2F7' }
+      };
 
-        try {
-          await dataReady;
-          // Drive token is never part of appData or backup payload
-          const payloadJson = JSON.stringify({
-            ...getLocalData(),
-            schemaVersion: SCHEMA_VERSION
-          });
-
-          const existing = await findDriveBackupFile(tok.accessToken);
-          const metadata = existing
-            ? { name: DRIVE_BACKUP_FILENAME, mimeType: 'application/json' }
-            : { name: DRIVE_BACKUP_FILENAME, parents: ['appDataFolder'], mimeType: 'application/json' };
-
-          const form = new FormData();
-          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-          form.append('file', new Blob([payloadJson], { type: 'application/json' }));
-
-          const endpoint = existing
-            ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=multipart`
-            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-
-          const res = await fetch(endpoint, {
-            method: existing ? 'PATCH' : 'POST',
-            headers: { Authorization: `Bearer ${tok.accessToken}` },
-            body: form
-          });
-
-          if (res.status === 401) {
-            clearStoredDriveToken();
-            throw new Error('AUTH_EXPIRED');
-          }
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-
+      const DevicePrefs = {
+        key: 'wallet:device',
+        get() {
+          const defaults = {
+            uiMode: 'auto',
+            theme: 'system',
+            haptics: true,
+            accent: { light: null, dark: null },
+            bg: { light: null, dark: null }
+          };
           try {
-            localStorage.setItem(DRIVE_LAST_SYNC_KEY, String(Date.now()));
-          } catch (e) {}
-          showToast('Backed up to Google Drive');
-        } catch (err) {
-          if (err && err.message === 'AUTH_EXPIRED') {
-            showToast('Google session expired — please sign in again');
-          } else {
-            showToast('Google Drive backup failed');
+            const raw = localStorage.getItem(this.key);
+            if (!raw) return defaults;
+            const parsed = JSON.parse(raw);
+            return Object.assign(defaults, parsed, {
+              accent: Object.assign({ light: null, dark: null }, parsed && parsed.accent),
+              bg: Object.assign({ light: null, dark: null }, parsed && parsed.bg)
+            });
+          } catch (_) {
+            return defaults;
           }
+        },
+        save(patch) {
+          const next = Object.assign(this.get(), patch);
+          try {
+            localStorage.setItem(this.key, JSON.stringify(next));
+          } catch (_) {}
+          this.apply(next);
+          return next;
+        },
+        resolveMode(uiMode) {
+          if (uiMode === 'android' || uiMode === 'ios') return uiMode;
+          const isApple = /(iPhone|iPad|iPod|Macintosh)/i.test(navigator.userAgent || '');
+          return isApple ? 'ios' : 'android';
+        },
+        resolveTheme(prefTheme) {
+          if (prefTheme === 'light' || prefTheme === 'dark') return prefTheme;
+          return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        },
+        apply(prefs) {
+          const p = prefs || this.get();
+          const mode = this.resolveMode(p.uiMode);
+          const theme = this.resolveTheme(p.theme);
+          const root = document.documentElement;
+          root.setAttribute('data-mode', mode);
+          root.setAttribute('data-theme', theme);
+
+          const customBg = p.bg && p.bg[theme];
+          const customAccent = p.accent && p.accent[theme];
+          if (customBg) root.style.setProperty('--bg', customBg);
+          else root.style.removeProperty('--bg');
+          if (customAccent) root.style.setProperty('--accent', customAccent);
+          else root.style.removeProperty('--accent');
+
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', customBg || THEME_BG_DEFAULTS[mode][theme]);
+          }
+          updatePreviewUI();
+        }
+      };
+
+      /* Follow OS theme changes when set to System */
+      if (window.matchMedia) {
+        const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const onThemeChange = () => {
+          if (DevicePrefs.get().theme === 'system') DevicePrefs.apply();
+        };
+        if (typeof darkQuery.addEventListener === 'function') {
+          darkQuery.addEventListener('change', onThemeChange);
         }
       }
 
-      async function restoreDriveBackup(onRestored) {
-        if (window.__walletAutosync) return;
-        const tok = getStoredDriveToken();
-        if (!tok) {
-          showToast('Sign in to Google Drive first');
-          return;
+      /* ===================================================================
+         NATIVE BRIDGE SKELETON (PortalBridge via ./bridge.js)
+         =================================================================== */
+      const WalletBridge = {
+        ready: false,
+        inShell: false,
+        capabilities: [],
+        async init() {
+          try {
+            if (!window.PortalBridge || !window.PortalBridge.isInsideShell()) {
+              this.inShell = false;
+              return;
+            }
+            this.inShell = true;
+            await window.PortalBridge.waitForReady();
+            const caps = await window.PortalBridge.getCapabilities();
+            this.capabilities = Array.isArray(caps && caps.capabilities) ? caps.capabilities : [];
+            this.ready = true;
+          } catch (err) {
+            if (err && err.code === 'NOT_IN_SHELL') return;
+            this.ready = false;
+          }
+        },
+        has(name) {
+          try {
+            return Boolean(this.ready && window.PortalBridge && window.PortalBridge.hasCapability(name));
+          } catch (_) {
+            return false;
+          }
         }
+      };
 
-        try {
-          const fileMeta = await findDriveBackupFile(tok.accessToken);
-          if (!fileMeta) {
-            showToast('No Wallet backup found in Google Drive');
-            return;
-          }
+      /* ===================================================================
+         HAPTICS ENGINE SKELETON (Bridge + Web fallback, 30ms throttle)
+         =================================================================== */
+      const WalletHaptics = {
+        lastAt: 0,
+        throttleMs: 30,
+        trigger(kind) {
+          try {
+            if (!DevicePrefs.get().haptics) return;
+            const now = Date.now();
+            if (now - this.lastAt < this.throttleMs) return;
+            this.lastAt = now;
 
-          const res = await fetch(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileMeta.id)}?alt=media`,
-            { headers: { Authorization: `Bearer ${tok.accessToken}` } }
-          );
-          if (res.status === 401) {
-            clearStoredDriveToken();
-            throw new Error('AUTH_EXPIRED');
-          }
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
+            if (WalletBridge.has('haptics') && window.PortalBridge && window.PortalBridge.haptics) {
+              const map = {
+                tap: 'light',
+                select: 'selection',
+                success: 'success',
+                warning: 'warning',
+                error: 'error'
+              };
+              const method = map[kind] || 'light';
+              if (typeof window.PortalBridge.haptics[method] === 'function') {
+                window.PortalBridge.haptics[method]().catch(() => {});
+                return;
+              }
+            }
 
-          const raw = await res.json();
-          if (!isValidBackupShape(raw)) {
-            showToast('Drive backup file is invalid');
-            return;
-          }
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+              const patterns = {
+                tap: 15,
+                select: 10,
+                success: [30, 50, 30],
+                warning: [50, 50, 50],
+                error: [80, 50, 80]
+              };
+              navigator.vibrate(patterns[kind] || 15);
+            }
+          } catch (_) {}
+        },
+        tap() { this.trigger('tap'); },
+        select() { this.trigger('select'); },
+        success() { this.trigger('success'); },
+        warning() { this.trigger('warning'); },
+        error() { this.trigger('error'); }
+      };
 
-          const txCount = Array.isArray(raw.transactions) ? raw.transactions.length : 0;
-          const accCount = Array.isArray(raw.accounts) ? raw.accounts.length : 0;
-          const modDate = fileMeta.modifiedTime ? new Date(fileMeta.modifiedTime).toLocaleString() : 'Unknown';
+      /* One delegated listener on pointerdown covers every interactive element */
+      document.addEventListener('pointerdown', (e) => {
+        const target = e.target && e.target.closest
+          ? e.target.closest('button, a, [role="button"], [role="tab"], [data-haptic], .nav-tab, .side-nav-item, .fab, .list-row')
+          : null;
+        if (!target || target.disabled) return;
+        const kind = target.getAttribute('data-haptic') || 'tap';
+        WalletHaptics.trigger(kind);
+      }, { passive: true });
 
-          openConfirmDialog({
-            title: 'Restore from Google Drive',
-            message: `Replace local data with Drive backup from ${modDate} (${txCount} transactions, ${accCount} accounts)?`,
-            confirmLabel: 'Restore Data',
-            danger: true,
-            onConfirm: async () => {
-              appData = normalizeData(raw, { stampNow: true });
-              ensureDefaultCategories();
-              await flushSave();
-              applyAppearanceTokens();
-              renderApp();
-              showToast('Restored from Google Drive');
-              if (onRestored) onRestored();
+      /* ===================================================================
+         RESPONSIVE LAYOUT OBSERVER (Debounced ResizeObserver, no polling)
+         =================================================================== */
+      function computeLayout() {
+        const w = window.innerWidth || 390;
+        const h = window.innerHeight || 844;
+        if (h < 480 && w < 1024) return 'medium';
+        if (w < 600) return 'compact';
+        if (w < 1024) return 'medium';
+        return 'expanded';
+      }
+
+      let resizeTimer = null;
+      function applyLayout() {
+        const next = computeLayout();
+        if (document.documentElement.getAttribute('data-layout') !== next) {
+          document.documentElement.setAttribute('data-layout', next);
+        }
+        updatePreviewUI();
+      }
+
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(applyLayout, 80);
+        });
+        ro.observe(document.documentElement);
+      } else {
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(applyLayout, 80);
+        });
+      }
+
+      /* ===================================================================
+         BACK-NAVIGATION MANAGER SKELETON (Synced with browser history)
+         =================================================================== */
+      const TAB_TITLES = {
+        home: 'Home',
+        analytics: 'Analytics',
+        planned: 'Planned',
+        settings: 'Settings'
+      };
+
+      const WalletNav = {
+        currentTab: 'home',
+        /* Stack holds overlays and subpages above the active tab */
+        stack: [],
+
+        init() {
+          document.documentElement.setAttribute('data-tab', 'home');
+          try {
+            history.replaceState({ walletNav: true, kind: 'tab', tab: 'home', depth: 0 }, '');
+          } catch (_) {}
+
+          window.addEventListener('popstate', (e) => {
+            this.onPopState(e.state);
+          });
+
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.stack.length > 0) {
+              e.preventDefault();
+              this.back();
             }
           });
-        } catch (err) {
-          if (err && err.message === 'AUTH_EXPIRED') {
-            showToast('Google session expired — please sign in again');
+        },
+
+        setTabUI(tab) {
+          this.currentTab = tab;
+          document.documentElement.setAttribute('data-tab', tab);
+
+          document.querySelectorAll('.screen').forEach((el) => {
+            el.classList.toggle('active', el.getAttribute('data-screen') === tab);
+          });
+
+          document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+            const active = btn.getAttribute('data-nav-tab') === tab;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          const main = document.getElementById('app-main');
+          if (main) main.scrollTop = 0;
+          showCompactChrome();
+          updateTopBarScrollState();
+        },
+
+        switchTab(tab) {
+          if (!TAB_TITLES[tab]) return;
+          /* Close any open sub-pages/overlays first */
+          while (this.stack.length > 0) {
+            const top = this.stack.pop();
+            if (top && typeof top.onClose === 'function') top.onClose();
+          }
+
+          if (tab === this.currentTab) return;
+
+          if (tab === 'home') {
+            /* Return cleanly to depth 0 so Back from Home exits cleanly */
+            if (history.state && history.state.walletNav && history.state.depth > 0) {
+              history.back();
+            } else {
+              this.setTabUI('home');
+              try {
+                history.replaceState({ walletNav: true, kind: 'tab', tab: 'home', depth: 0 }, '');
+              } catch (_) {}
+            }
+            return;
+          }
+
+          if (this.currentTab === 'home') {
+            this.setTabUI(tab);
+            try {
+              history.pushState({ walletNav: true, kind: 'tab', tab: tab, depth: 1 }, '');
+            } catch (_) {}
           } else {
-            showToast('Could not restore from Google Drive');
+            /* Switching between non-Home tabs uses replaceState so Back goes straight to Home */
+            this.setTabUI(tab);
+            try {
+              history.replaceState({ walletNav: true, kind: 'tab', tab: tab, depth: 1 }, '');
+            } catch (_) {}
+          }
+        },
+
+        pushLayer(id, kind, onClose) {
+          const baseDepth = this.currentTab === 'home' ? 0 : 1;
+          const depth = baseDepth + this.stack.length + 1;
+          this.stack.push({ id, kind, onClose });
+          try {
+            history.pushState({ walletNav: true, kind, id, tab: this.currentTab, depth }, '');
+          } catch (_) {}
+        },
+
+        back() {
+          if (this.stack.length > 0 || this.currentTab !== 'home') {
+            history.back();
+          }
+        },
+
+        onPopState(state) {
+          if (this.stack.length > 0) {
+            const top = this.stack.pop();
+            if (top && typeof top.onClose === 'function') top.onClose();
+            return;
+          }
+
+          const targetTab = (state && state.walletNav && state.tab) ? state.tab : 'home';
+          if (targetTab !== this.currentTab) {
+            this.setTabUI(targetTab);
           }
         }
+      };
+
+      /* ===================================================================
+         SCROLL BEHAVIOR: COLLAPSING TOP BAR + HIDE/SHOW COMPACT BOTTOM BAR
+         =================================================================== */
+      const appMain = document.getElementById('app-main');
+      const bottomNavWrap = document.getElementById('bottom-nav-wrap');
+      const homeFab = document.getElementById('home-fab');
+      let lastScrollY = 0;
+
+      function showCompactChrome() {
+        if (bottomNavWrap) bottomNavWrap.classList.remove('nav-hidden');
+        if (homeFab) homeFab.classList.remove('nav-hidden');
       }
 
-      function openDriveBackupPage() {
-        if (window.__walletAutosync) return;
-        openSubPage('Google Drive Backup', (container, { refresh }) => {
-          const expBanner = document.createElement('div');
-          expBanner.className = 'card-tonal';
-          const ep = document.createElement('p');
-          ep.className = 'shell-empty-note';
-          ep.textContent = 'Experimental: Uses your own Google OAuth 2.0 Web Client ID with no external Google scripts. Stores a hidden app-folder backup only. Sync All and manual JSON remain your primary backups.';
-          expBanner.appendChild(ep);
-          container.appendChild(expBanner);
+      function updateTopBarScrollState() {
+        if (!appMain) return;
+        const scrolled = appMain.scrollTop > 36;
+        const activeBar = document.querySelector('.screen.active .top-bar');
+        if (activeBar) activeBar.classList.toggle('is-scrolled', scrolled);
+      }
 
-          let clientId = '';
-          let lastDriveTs = 0;
-          try {
-            clientId = localStorage.getItem(DRIVE_CLIENT_KEY) || '';
-            lastDriveTs = Number(localStorage.getItem(DRIVE_LAST_SYNC_KEY)) || 0;
-          } catch (e) {}
+      if (appMain) {
+        appMain.addEventListener('scroll', () => {
+          const y = appMain.scrollTop;
+          updateTopBarScrollState();
 
-          const tok = getStoredDriveToken();
-          const isConnected = Boolean(tok);
-
-          // Status Card
-          const statusCard = document.createElement('div');
-          statusCard.className = 'card';
-
-          const kv1 = document.createElement('div');
-          kv1.className = 'kv-row';
-          kv1.style.fontWeight = '400';
-          const k1 = document.createElement('span');
-          k1.textContent = 'Connection Status';
-          const v1 = document.createElement('span');
-          v1.className = isConnected ? 'text-income' : '';
-          if (isConnected) {
-            const mins = Math.max(1, Math.round((tok.expiresAt - Date.now()) / 60000));
-            v1.textContent = `Connected (~${mins}m left)`;
-          } else {
-            v1.textContent = 'Not signed in';
+          if (document.documentElement.getAttribute('data-layout') === 'compact') {
+            const delta = y - lastScrollY;
+            if (y < 20) {
+              showCompactChrome();
+            } else if (delta > 16) {
+              if (bottomNavWrap) bottomNavWrap.classList.add('nav-hidden');
+              if (homeFab) homeFab.classList.add('nav-hidden');
+            } else if (delta < -12) {
+              showCompactChrome();
+            }
           }
-          kv1.appendChild(k1);
-          kv1.appendChild(v1);
+          lastScrollY = y;
+        }, { passive: true });
+      }
 
-          const kv2 = document.createElement('div');
-          kv2.className = 'kv-row';
-          kv2.style.fontWeight = '400';
-          const k2 = document.createElement('span');
-          k2.textContent = 'Last Drive Backup';
-          const v2 = document.createElement('span');
-          v2.textContent = lastDriveTs ? new Date(lastDriveTs).toLocaleString() : 'Never';
-          kv2.appendChild(k2);
-          kv2.appendChild(v2);
+      /* ===================================================================
+         SHELL INTERACTIONS (TABS, ADD-TX PLACEHOLDER SHEET, STEP 1 PREVIEW)
+         =================================================================== */
+      const addTxBackdrop = document.getElementById('screen-add-tx');
+      const addTxBackLabel = document.getElementById('add-tx-back-label');
 
-          statusCard.appendChild(kv1);
-          statusCard.appendChild(kv2);
-          container.appendChild(statusCard);
-
-          // Client ID Card
-          const cfgCard = document.createElement('div');
-          cfgCard.className = 'card';
-
-          const gId = document.createElement('div');
-          gId.className = 'field-group';
-          const lId = document.createElement('label');
-          lId.className = 'field-label';
-          lId.textContent = 'Google OAuth Web Client ID';
-          const inputId = document.createElement('input');
-          inputId.type = 'text';
-          inputId.className = 'text-input';
-          inputId.placeholder = '123456789-abc....apps.googleusercontent.com';
-          inputId.value = clientId;
-          inputId.addEventListener('input', () => {
-            clientId = inputId.value.trim();
-            try { localStorage.setItem(DRIVE_CLIENT_KEY, clientId); } catch (e) {}
-          });
-          gId.appendChild(lId);
-          gId.appendChild(inputId);
-
-          const uriNote = document.createElement('p');
-          uriNote.className = 'shell-empty-note';
-          uriNote.textContent = `Redirect URI: ${window.location.origin + window.location.pathname}`;
-
-          cfgCard.appendChild(gId);
-          cfgCard.appendChild(uriNote);
-          container.appendChild(cfgCard);
-
-          // Actions
-          const actions = document.createElement('div');
-          actions.style.display = 'flex';
-          actions.style.flexDirection = 'column';
-          actions.style.gap = '10px';
-
-          if (!isConnected) {
-            const signInBtn = document.createElement('button');
-            signInBtn.type = 'button';
-            signInBtn.className = 'btn btn-primary btn-block';
-            signInBtn.textContent = 'Sign In with Google';
-            signInBtn.addEventListener('click', () => startDriveSignIn(clientId));
-            actions.appendChild(signInBtn);
-          } else {
-            const backupBtn = document.createElement('button');
-            backupBtn.type = 'button';
-            backupBtn.className = 'btn btn-primary btn-block';
-            backupBtn.appendChild(createIconSvg('upload', 18));
-            const bl = document.createElement('span');
-            bl.textContent = 'Back Up to Drive Now';
-            backupBtn.appendChild(bl);
-            backupBtn.addEventListener('click', async () => {
-              await uploadDriveBackup();
-              refresh();
-            });
-
-            const restoreBtn = document.createElement('button');
-            restoreBtn.type = 'button';
-            restoreBtn.className = 'btn btn-tonal btn-block';
-            restoreBtn.appendChild(createIconSvg('download', 18));
-            const rl = document.createElement('span');
-            rl.textContent = 'Restore from Drive';
-            restoreBtn.appendChild(rl);
-            restoreBtn.addEventListener('click', () => restoreDriveBackup(refresh));
-
-            const signOutBtn = document.createElement('button');
-            signOutBtn.type = 'button';
-            signOutBtn.className = 'btn btn-danger btn-block';
-            signOutBtn.textContent = 'Sign Out from Drive';
-            signOutBtn.addEventListener('click', () => {
-              clearStoredDriveToken();
-              renderSettingsDriveSlot();
-              refresh();
-              showToast('Signed out of Google Drive');
-            });
-
-            actions.appendChild(backupBtn);
-            actions.appendChild(restoreBtn);
-            actions.appendChild(signOutBtn);
-          }
-
-          container.appendChild(actions);
+      function openAddTxShell() {
+        if (!addTxBackdrop || addTxBackdrop.classList.contains('open')) return;
+        if (addTxBackLabel) {
+          addTxBackLabel.textContent = TAB_TITLES[WalletNav.currentTab] || 'Home';
+        }
+        addTxBackdrop.classList.add('open');
+        WalletNav.pushLayer('add-tx', 'subpage', () => {
+          addTxBackdrop.classList.remove('open');
         });
       }
 
-      function renderSettingsDriveSlot() {
-        if (window.__walletAutosync) return;
-        const slot = document.getElementById('settings-drive-slot');
-        if (!slot) return;
-        slot.textContent = '';
+      document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          WalletNav.switchTab(btn.getAttribute('data-nav-tab'));
+        });
+      });
 
-        const tok = getStoredDriveToken();
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'settings-row';
+      const sideAddBtn = document.getElementById('side-add-btn');
+      if (sideAddBtn) sideAddBtn.addEventListener('click', openAddTxShell);
+      if (homeFab) homeFab.addEventListener('click', openAddTxShell);
 
-        const left = document.createElement('div');
-        left.className = 'settings-row-left';
-        left.appendChild(createTonalIcon('globe', '#7FA8D9'));
-
-        const txt = document.createElement('div');
-        const t1 = document.createElement('div');
-        t1.className = 'settings-row-title';
-        t1.textContent = 'Google Drive Backup (Experimental)';
-        const t2 = document.createElement('div');
-        t2.className = 'settings-row-sub';
-        t2.textContent = tok ? 'Connected · tap to back up or restore' : 'Optional cloud backup · no external scripts';
-        txt.appendChild(t1);
-        txt.appendChild(t2);
-        left.appendChild(txt);
-
-        row.appendChild(left);
-        row.appendChild(createIconSvg('chevron-right', 18));
-        row.addEventListener('click', openDriveBackupPage);
-        slot.appendChild(row);
+      const addTxBackBtn = document.getElementById('add-tx-back');
+      if (addTxBackBtn) {
+        addTxBackBtn.addEventListener('click', () => WalletNav.back());
       }
 
-      document.addEventListener('wallet:render', renderSettingsDriveSlot);
-      dataReady.then(renderSettingsDriveSlot);
+      if (addTxBackdrop) {
+        addTxBackdrop.addEventListener('click', (e) => {
+          if (e.target === addTxBackdrop && document.documentElement.getAttribute('data-layout') !== 'compact') {
+            WalletNav.back();
+          }
+        });
+      }
+
+      /* Step 1 temporary Look Preview buttons (replaced by F2) */
+      function updatePreviewUI() {
+        const p = DevicePrefs.get();
+        const root = document.documentElement;
+        const status = document.getElementById('preview-status');
+        if (status) {
+          status.textContent =
+            'Active: ' +
+            (root.getAttribute('data-mode') === 'ios' ? 'iOS 26 (Liquid Glass)' : 'Android 16 (Material 3 Expressive)') +
+            ' • ' +
+            (root.getAttribute('data-theme') === 'light' ? 'Light' : 'Dark') +
+            ' • Layout: ' +
+            root.getAttribute('data-layout');
+        }
+        document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-preview-mode') === p.uiMode);
+        });
+        document.querySelectorAll('[data-preview-theme]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-preview-theme') === p.theme);
+        });
+      }
+
+      document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          DevicePrefs.save({ uiMode: btn.getAttribute('data-preview-mode') });
+        });
+      });
+
+      document.querySelectorAll('[data-preview-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          DevicePrefs.save({ theme: btn.getAttribute('data-preview-theme') });
+        });
+      });
+
+      /* ===================================================================
+         FEATURE PLACEHOLDERS (DELIVERY ORDER FROM SPEC)
+         =================================================================== */
+     /* ===================================================================
+         DATA LAYER (schemaVersion 2, wallet-db / wallet:*, import compat)
+         =================================================================== */
+      const CATEGORY_PALETTE = [
+        '#E2959E', '#8FB8DE', '#E0B57D', '#8BC9A3',
+        '#B5A4DE', '#D99AC5', '#E4A88B', '#8CC7C4',
+        '#C5BA84', '#93A9D1', '#A7CF94', '#A7A3B0'
+      ];
+
+      const DEFAULT_ACCOUNTS = [
+        { id: 'acc_cash', name: 'Cash', color: '#7FB89A', icon: 'cash', balance: 0 },
+        { id: 'acc_bkash', name: 'bKash', color: '#D98BA8', icon: 'phone', balance: 0 },
+        { id: 'acc_wallet', name: 'Wallet', color: '#E0B070', icon: 'wallet', balance: 0 },
+        { id: 'acc_bank', name: 'Bank', color: '#7FA8D9', icon: 'bank', balance: 0 }
+      ];
+
+      const DEFAULT_EXPENSE_CATEGORIES = [
+        {
+          id: 'exp_food', name: 'Food', icon: 'utensils', color: CATEGORY_PALETTE[0], limit: null,
+          subcategories: [
+            { name: 'Groceries', icon: 'cart', tag: 'Needs' },
+            { name: 'Dining Out', icon: 'utensils', tag: 'Wants' },
+            { name: 'Snacks & Drinks', icon: 'coffee', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_transport', name: 'Transport', icon: 'car', color: CATEGORY_PALETTE[1], limit: null,
+          subcategories: [
+            { name: 'Fuel', icon: 'fuel', tag: 'Needs' },
+            { name: 'Public Transport', icon: 'bus', tag: 'Needs' },
+            { name: 'Ride Share', icon: 'car', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_bills', name: 'Bills', icon: 'receipt', color: CATEGORY_PALETTE[2], limit: null,
+          subcategories: [
+            { name: 'Electricity', icon: 'bolt', tag: 'Needs' },
+            { name: 'Gas', icon: 'flame', tag: 'Needs' },
+            { name: 'Water', icon: 'droplet', tag: 'Needs' },
+            { name: 'Internet', icon: 'wifi', tag: 'Needs' },
+            { name: 'Mobile Recharge', icon: 'phone', tag: 'Needs' },
+            { name: 'Rent', icon: 'home', tag: 'Needs' }
+          ]
+        },
+        {
+          id: 'exp_health', name: 'Health', icon: 'heart', color: CATEGORY_PALETTE[3], limit: null,
+          subcategories: [
+            { name: 'Medicine', icon: 'pill', tag: 'Needs' },
+            { name: 'Doctor', icon: 'stethoscope', tag: 'Needs' },
+            { name: 'Fitness', icon: 'dumbbell', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_education', name: 'Education', icon: 'book', color: CATEGORY_PALETTE[4], limit: null,
+          subcategories: [
+            { name: 'Tuition & Fees', icon: 'gradcap', tag: 'Needs' },
+            { name: 'Books & Courses', icon: 'book', tag: 'Invest' }
+          ]
+        },
+        {
+          id: 'exp_shopping', name: 'Shopping', icon: 'bag', color: CATEGORY_PALETTE[5], limit: null,
+          subcategories: [
+            { name: 'Clothing', icon: 'shirt', tag: 'Wants' },
+            { name: 'Electronics', icon: 'laptop', tag: 'Wants' },
+            { name: 'Household', icon: 'sofa', tag: 'Needs' }
+          ]
+        },
+        {
+          id: 'exp_entertainment', name: 'Entertainment', icon: 'film', color: CATEGORY_PALETTE[6], limit: null,
+          subcategories: [
+            { name: 'Movies & Events', icon: 'ticket', tag: 'Wants' },
+            { name: 'Subscriptions', icon: 'repeat', tag: 'Wants' },
+            { name: 'Hobbies', icon: 'gamepad', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_personal', name: 'Personal Care', icon: 'sparkles', color: CATEGORY_PALETTE[7], limit: null,
+          subcategories: [
+            { name: 'Grooming', icon: 'scissors', tag: 'Needs' },
+            { name: 'Beauty', icon: 'sparkles', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_family', name: 'Family & Gifts', icon: 'gift', color: CATEGORY_PALETTE[8], limit: null,
+          subcategories: [
+            { name: 'Family Support', icon: 'users', tag: 'Needs' },
+            { name: 'Gifts', icon: 'gift', tag: 'Wants' },
+            { name: 'Donations', icon: 'handheart', tag: 'Wants' }
+          ]
+        },
+        {
+          id: 'exp_business', name: 'Business', icon: 'briefcase', color: CATEGORY_PALETTE[9], limit: null,
+          subcategories: [
+            { name: 'Stock Purchase', icon: 'box', tag: 'Invest' },
+            { name: 'Supplies', icon: 'package', tag: 'Invest' },
+            { name: 'Delivery', icon: 'truck', tag: 'Needs' }
+          ]
+        },
+        {
+          id: 'exp_investments', name: 'Investments', icon: 'trendup', color: CATEGORY_PALETTE[10], limit: null,
+          subcategories: [
+            { name: 'Savings', icon: 'piggy', tag: 'Invest' },
+            { name: 'Trading', icon: 'chart', tag: 'Invest' }
+          ]
+        },
+        {
+          id: 'exp_other', name: 'Other', icon: 'tag', color: CATEGORY_PALETTE[11], limit: null,
+          subcategories: [
+            { name: 'Miscellaneous', icon: 'tag', tag: 'Wants' }
+          ]
+        }
+      ];
+
+      const DEFAULT_INCOME_CATEGORIES = [
+        { id: 'inc_salary', name: 'Salary', icon: 'briefcase', color: CATEGORY_PALETTE[3], subcategories: [{ name: 'Salary', icon: 'briefcase' }] },
+        { id: 'inc_business', name: 'Business Sales', icon: 'store', color: CATEGORY_PALETTE[9], subcategories: [{ name: 'Business Sales', icon: 'store' }] },
+        { id: 'inc_tuition', name: 'Tuition Income', icon: 'gradcap', color: CATEGORY_PALETTE[4], subcategories: [{ name: 'Tuition Income', icon: 'gradcap' }] },
+        { id: 'inc_trading', name: 'Trading Profit', icon: 'trendup', color: CATEGORY_PALETTE[10], subcategories: [{ name: 'Trading Profit', icon: 'trendup' }] },
+        { id: 'inc_gifts', name: 'Gifts Received', icon: 'gift', color: CATEGORY_PALETTE[5], subcategories: [{ name: 'Gifts Received', icon: 'gift' }] },
+        { id: 'inc_other', name: 'Other', icon: 'tag', color: CATEGORY_PALETTE[11], subcategories: [{ name: 'Other', icon: 'tag' }] }
+      ];
+
+      function cloneJSON(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function makeId(prefix) {
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function normalizeTag(tag) {
+        const t = String(tag || '').trim().toLowerCase();
+        if (t === 'n' || t === 'needs') return 'Needs';
+        if (t === 'i' || t === 'invest') return 'Invest';
+        return 'Wants';
+      }
+
+      function normalizeRepeat(rep) {
+        const r = String(rep || '').trim().toLowerCase();
+        if (r === 'weekly' || r === 'monthly') return r;
+        return 'one-time';
+      }
+
+      function createDefaultData() {
+        return {
+          schemaVersion: 2,
+          lastModified: 0,
+          transactions: [],
+          accounts: cloneJSON(DEFAULT_ACCOUNTS),
+          expenseCategories: cloneJSON(DEFAULT_EXPENSE_CATEGORIES),
+          incomeCategories: cloneJSON(DEFAULT_INCOME_CATEGORIES),
+          planned: [],
+          loans: [],
+          monthlySnapshots: [],
+          shoppingLists: [],
+          savingsGoals: [],
+          subscriptions: [],
+          settings: {
+            currency: 'BDT',
+            hideAmounts: false,
+            lastBackupAt: null,
+            lastAccount: 'Cash',
+            lastCategory: 'Food',
+            lastSubcategory: 'Groceries',
+            lastType: 'expense',
+            homeCards: []
+          }
+        };
+      }
+
+      function normalizeAppData(raw, options) {
+        const opts = options || {};
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('Invalid Wallet backup: root must be a plain object.');
+        }
+
+        const base = createDefaultData();
+        const expCats = Array.isArray(raw.expenseCategories)
+          ? raw.expenseCategories.map((c, idx) => ({
+              id: String(c && c.id ? c.id : makeId('exp')),
+              name: String(c && c.name ? c.name : 'Category'),
+              icon: String(c && c.icon ? c.icon : 'tag'),
+              color: String(c && c.color ? c.color : CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length]),
+              limit: (c && c.limit !== null && c.limit !== undefined && c.limit !== '') ? (Number(c.limit) || 0) : null,
+              subcategories: Array.isArray(c && c.subcategories)
+                ? c.subcategories.map((s) => ({
+                    name: String(s && s.name ? s.name : (typeof s === 'string' ? s : 'Subcategory')),
+                    icon: String(s && s.icon ? s.icon : 'tag'),
+                    tag: normalizeTag(s && s.tag)
+                  }))
+                : []
+            }))
+          : base.expenseCategories;
+
+        const incCats = Array.isArray(raw.incomeCategories)
+          ? raw.incomeCategories.map((c, idx) => ({
+              id: String(c && c.id ? c.id : makeId('inc')),
+              name: String(c && c.name ? c.name : 'Income'),
+              icon: String(c && c.icon ? c.icon : 'tag'),
+              color: String(c && c.color ? c.color : CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length]),
+              subcategories: Array.isArray(c && c.subcategories)
+                ? c.subcategories.map((s) => ({
+                    name: String(s && s.name ? s.name : (typeof s === 'string' ? s : 'Income')),
+                    icon: String(s && s.icon ? s.icon : (c && c.icon ? c.icon : 'tag'))
+                  }))
+                : [{ name: String(c && c.name ? c.name : 'Income'), icon: String(c && c.icon ? c.icon : 'tag') }]
+            }))
+          : base.incomeCategories;
+
+        const catLookup = new Map();
+        expCats.concat(incCats).forEach((c) => catLookup.set(c.name, c));
+
+        const resolveCatObj = (catVal) => {
+          if (catVal && typeof catVal === 'object') {
+            const found = catLookup.get(catVal.name);
+            return {
+              name: String(catVal.name || ''),
+              icon: String(catVal.icon || (found ? found.icon : 'tag')),
+              color: String(catVal.color || (found ? found.color : CATEGORY_PALETTE[11]))
+            };
+          }
+          const name = String(catVal || '');
+          const found = catLookup.get(name);
+          return {
+            name,
+            icon: found ? found.icon : 'tag',
+            color: found ? found.color : CATEGORY_PALETTE[11]
+          };
+        };
+
+        const resolveSubObj = (subVal, catName) => {
+          const foundCat = catLookup.get(catName);
+          const foundSub = foundCat && Array.isArray(foundCat.subcategories)
+            ? foundCat.subcategories.find((s) => s.name === (subVal && subVal.name ? subVal.name : subVal))
+            : null;
+          if (subVal && typeof subVal === 'object') {
+            return {
+              name: String(subVal.name || ''),
+              icon: String(subVal.icon || (foundSub ? foundSub.icon : (foundCat ? foundCat.icon : 'tag')))
+            };
+          }
+          const name = String(subVal || '');
+          return {
+            name,
+            icon: foundSub ? foundSub.icon : (foundCat ? foundCat.icon : 'tag')
+          };
+        };
+
+        const accounts = Array.isArray(raw.accounts)
+          ? raw.accounts.map((a, idx) => ({
+              id: String(a && a.id ? a.id : makeId('acc')),
+              name: String(a && a.name ? a.name : 'Account ' + (idx + 1)),
+              color: String(a && a.color ? a.color : '#7FB89A'),
+              icon: String(a && a.icon ? a.icon : 'wallet'),
+              balance: Number(a && a.balance) || 0
+            }))
+          : base.accounts;
+
+        const transactions = Array.isArray(raw.transactions)
+          ? raw.transactions.map((t) => {
+              const cat = resolveCatObj(t && t.category);
+              const sub = resolveSubObj(t && t.subcategory, cat.name);
+              const type = (t && (t.type === 'income' || t.type === 'transfer')) ? t.type : 'expense';
+              return {
+                id: String(t && t.id ? t.id : makeId('tx')),
+                amount: Number(t && t.amount) || 0,
+                type,
+                date: String(t && t.date ? t.date : new Date().toISOString().slice(0, 10)),
+                note: String(t && t.note ? t.note : ''),
+                account: String(t && t.account ? t.account : (accounts[0] ? accounts[0].name : 'Cash')),
+                toAccount: (t && (t.toAccount || t.destinationAccount)) ? String(t.toAccount || t.destinationAccount) : null,
+                category: cat,
+                subcategory: sub,
+                tag: type === 'expense' ? (t && t.tag ? String(t.tag) : '') : '',
+                createdAt: Number(t && (t.createdAt || t.timestamp)) || Date.now(),
+                items: Array.isArray(t && t.items)
+                  ? t.items.map((it) => ({ label: String(it && it.label ? it.label : ''), amount: Number(it && it.amount) || 0 }))
+                  : [],
+                needsReview: Boolean(t && t.needsReview),
+                shoppingLink: (t && t.shoppingLink) ? t.shoppingLink : null,
+                loanFlag: Boolean(t && (t.loanFlag || t.isLoan)),
+                loanId: (t && t.loanId) ? String(t.loanId) : null
+              };
+            })
+          : [];
+
+        const planned = Array.isArray(raw.planned)
+          ? raw.planned.map((p) => {
+              const cat = resolveCatObj(p && p.category);
+              const sub = resolveSubObj(p && p.subcategory, cat.name);
+              return {
+                id: String(p && p.id ? p.id : makeId('pln')),
+                title: String(p && p.title ? p.title : ''),
+                type: (p && p.type === 'income') ? 'income' : 'expense',
+                amount: Number(p && p.amount) || 0,
+                dueDate: String(p && p.dueDate ? p.dueDate : new Date().toISOString().slice(0, 10)),
+                account: String(p && p.account ? p.account : (accounts[0] ? accounts[0].name : 'Cash')),
+                category: cat,
+                subcategory: sub,
+                repeat: normalizeRepeat(p && p.repeat),
+                repeatDay: (p && p.repeatDay !== undefined) ? p.repeatDay : null,
+                status: (p && p.status === 'confirmed') ? 'confirmed' : 'pending',
+                remindBefore: Boolean(p && p.remindBefore)
+              };
+            })
+          : [];
+
+        const loans = Array.isArray(raw.loans)
+          ? raw.loans.map((l) => {
+              const amount = Number(l && l.amount) || 0;
+              const interest = Number(l && l.interest) || 0;
+              const totalOwed = (l && l.totalOwed !== undefined && l.totalOwed !== null) ? (Number(l.totalOwed) || 0) : (amount + interest);
+              const rawStatus = (l && l.status === 'settled') ? 'settled' : 'active';
+              const paid = (l && l.paid !== undefined && l.paid !== null)
+                ? (Number(l.paid) || 0)
+                : (rawStatus === 'settled' ? totalOwed : 0);
+              const remaining = (l && l.remaining !== undefined && l.remaining !== null)
+                ? Math.max(0, Number(l.remaining) || 0)
+                : Math.max(0, totalOwed - paid);
+              const dir = String(l && (l.direction || l.type) ? (l.direction || l.type) : 'given').toLowerCase();
+              return {
+                id: String(l && l.id ? l.id : makeId('lon')),
+                person: String(l && l.person ? l.person : ''),
+                amount,
+                direction: dir === 'taken' ? 'taken' : 'given',
+                date: String(l && l.date ? l.date : new Date().toISOString().slice(0, 10)),
+                dueDate: (l && l.dueDate) ? String(l.dueDate) : '',
+                note: String(l && l.note ? l.note : ''),
+                account: String(l && l.account ? l.account : (accounts[0] ? accounts[0].name : 'Cash')),
+                status: (remaining <= 0 && totalOwed > 0) ? 'settled' : rawStatus,
+                interest,
+                totalOwed,
+                paid,
+                remaining
+              };
+            })
+          : [];
+
+        /* Snapshots preserve older mentor fields silently without using or displaying them */
+        const monthlySnapshots = Array.isArray(raw.monthlySnapshots)
+          ? raw.monthlySnapshots.map((m) => Object.assign({}, m))
+          : [];
+
+        const shoppingLists = Array.isArray(raw.shoppingLists)
+          ? raw.shoppingLists.map((sl) => ({
+              id: String(sl && sl.id ? sl.id : makeId('shp')),
+              name: String(sl && sl.name ? sl.name : 'List'),
+              budget: Number(sl && sl.budget) || 0,
+              items: Array.isArray(sl && sl.items)
+                ? sl.items.map((it) => ({
+                    id: String(it && it.id ? it.id : makeId('shi')),
+                    name: String(it && it.name ? it.name : ''),
+                    estimatedPrice: Number(it && it.estimatedPrice) || 0,
+                    actualPrice: (it && it.actualPrice !== null && it.actualPrice !== undefined) ? (Number(it.actualPrice) || 0) : null,
+                    checked: Boolean(it && it.checked),
+                    category: String(it && it.category ? it.category : ''),
+                    subcategory: String(it && it.subcategory ? it.subcategory : ''),
+                    tag: it && it.tag ? normalizeTag(it.tag) : 'Needs',
+                    account: String(it && it.account ? it.account : ''),
+                    txId: (it && it.txId) ? String(it.txId) : null
+                  }))
+                : []
+            }))
+          : [];
+
+        const savingsGoals = Array.isArray(raw.savingsGoals)
+          ? raw.savingsGoals.map((g) => ({
+              id: String(g && g.id ? g.id : makeId('gol')),
+              name: String(g && g.name ? g.name : 'Goal'),
+              target: Number(g && g.target) || 0,
+              current: Number(g && g.current) || 0,
+              targetDate: (g && g.targetDate) ? String(g.targetDate) : '',
+              icon: String(g && g.icon ? g.icon : 'piggy'),
+              color: String(g && g.color ? g.color : '#7FB89A')
+            }))
+          : [];
+
+        const subscriptions = Array.isArray(raw.subscriptions)
+          ? raw.subscriptions.map((s) => ({
+              id: String(s && s.id ? s.id : makeId('sub')),
+              category: String(s && s.category ? s.category : ''),
+              subcategory: String(s && s.subcategory ? s.subcategory : ''),
+              avgAmount: Number(s && s.avgAmount) || 0,
+              monthsDetected: Number(s && s.monthsDetected) || 0,
+              confirmed: Boolean(s && s.confirmed),
+              active: s ? (s.active !== false) : true
+            }))
+          : [];
+
+        /* Whitelist synced settings only — ignore legacy UI/security keys */
+        const rawSettings = (raw.settings && typeof raw.settings === 'object') ? raw.settings : {};
+        const settings = {
+          currency: 'BDT',
+          hideAmounts: Boolean(rawSettings.hideAmounts),
+          lastBackupAt: rawSettings.lastBackupAt ? Number(rawSettings.lastBackupAt) : null,
+          lastAccount: String(rawSettings.lastAccount || (accounts[0] ? accounts[0].name : 'Cash')),
+          lastCategory: String(rawSettings.lastCategory || base.settings.lastCategory),
+          lastSubcategory: String(rawSettings.lastSubcategory || base.settings.lastSubcategory),
+          lastType: (rawSettings.lastType === 'income' || rawSettings.lastType === 'transfer') ? rawSettings.lastType : 'expense',
+          homeCards: Array.isArray(rawSettings.homeCards) ? rawSettings.homeCards.slice() : []
+        };
+
+        const lastModified = opts.stampNow
+          ? Date.now()
+          : (Number(raw.lastModified) || 0);
+
+        return {
+          schemaVersion: 2,
+          lastModified,
+          transactions,
+          accounts,
+          expenseCategories: expCats,
+          incomeCategories: incCats,
+          planned,
+          loans,
+          monthlySnapshots,
+          shoppingLists,
+          savingsGoals,
+          subscriptions,
+          settings
+        };
+      }
+
+      /* Prefixed Storage Engine: IndexedDB (wallet-db) + localStorage (wallet:*) */
+      const WalletStorage = {
+        dbName: 'wallet-db',
+        storeName: 'kv',
+        dataKey: 'wallet:data',
+
+        assertPrefixed(key) {
+          if (typeof key !== 'string' || !key.startsWith('wallet:')) {
+            throw new Error('Blocked unprefixed storage key: ' + String(key));
+          }
+        },
+
+        lsGet(key) {
+          this.assertPrefixed(key);
+          try {
+            return localStorage.getItem(key);
+          } catch (_) {
+            return null;
+          }
+        },
+
+        lsSet(key, value) {
+          this.assertPrefixed(key);
+          try {
+            localStorage.setItem(key, value);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+
+        lsRemove(key) {
+          this.assertPrefixed(key);
+          try {
+            localStorage.removeItem(key);
+          } catch (_) {}
+        },
+
+        openDB() {
+          return new Promise((resolve, reject) => {
+            if (typeof indexedDB === 'undefined') {
+              reject(new Error('IndexedDB unavailable'));
+              return;
+            }
+            const req = indexedDB.open(this.dbName, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(this.storeName)) {
+                db.createObjectStore(this.storeName);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+          });
+        },
+
+        async idbGet(key) {
+          const db = await this.openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(this.storeName, 'readonly');
+            const req = tx.objectStore(this.storeName).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async idbSet(key, val) {
+          const db = await this.openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(this.storeName, 'readwrite');
+            tx.objectStore(this.storeName).put(val, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+
+        async readAppData() {
+          try {
+            const idbVal = await this.idbGet(this.dataKey);
+            if (idbVal && typeof idbVal === 'object') return idbVal;
+          } catch (_) {}
+
+          const lsRaw = this.lsGet(this.dataKey);
+          if (lsRaw) {
+            try {
+              const parsed = JSON.parse(lsRaw);
+              if (parsed && typeof parsed === 'object') return parsed;
+            } catch (_) {}
+          }
+          return null;
+        },
+
+        async writeAppData(obj) {
+          let wrote = false;
+          try {
+            await this.idbSet(this.dataKey, obj);
+            wrote = true;
+          } catch (_) {}
+
+          try {
+            const ok = this.lsSet(this.dataKey, JSON.stringify(obj));
+            if (ok) wrote = true;
+          } catch (_) {}
+
+          if (!wrote) {
+            throw new Error('Could not persist Wallet data to local storage.');
+          }
+        }
+      };
+
+      /* In-memory synced state + public Data API */
+      let localData = createDefaultData();
+      let saveTimer = null;
+      let dirty = false;
+      const renderListeners = new Set();
+      let resolveReady;
+      const dataReady = new Promise((res) => { resolveReady = res; });
+
+      function getLocalData() {
+        return localData;
+      }
+
+      function onDataRender(fn) {
+        if (typeof fn === 'function') renderListeners.add(fn);
+        return () => renderListeners.delete(fn);
+      }
+
+      function renderApp() {
+        updateDataStatusUI();
+        renderListeners.forEach((fn) => {
+          try { fn(localData); } catch (_) {}
+        });
+      }
+
+      function flushSave() {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        if (!dirty) return Promise.resolve();
+        dirty = false;
+        return WalletStorage.writeAppData(localData).catch(() => {});
+      }
+
+      function scheduleSave() {
+        dirty = true;
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveTimer = null;
+          flushSave();
+        }, 2500);
+      }
+
+      function mutateData(mutatorFn, options) {
+        const opts = options || {};
+        if (typeof mutatorFn === 'function') mutatorFn(localData);
+        if (!opts.skipTimestamp) localData.lastModified = Date.now();
+        if (opts.immediate) {
+          dirty = true;
+          flushSave();
+        } else {
+          scheduleSave();
+        }
+        renderApp();
+        document.dispatchEvent(new CustomEvent('wallet:datachange', {
+          detail: { lastModified: localData.lastModified, immediate: Boolean(opts.immediate) }
+        }));
+        return localData;
+      }
+
+      async function applyRemoteData(remote) {
+        const normalized = normalizeAppData(remote, { preserveTimestamp: true });
+        localData = normalized;
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        dirty = false;
+        await WalletStorage.writeAppData(localData);
+        renderApp();
+        return localData;
+      }
+
+      async function importBackupObject(rawObj) {
+        const upgraded = normalizeAppData(rawObj, { stampNow: true });
+        localData = upgraded;
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        dirty = false;
+        await WalletStorage.writeAppData(localData);
+        renderApp();
+        document.dispatchEvent(new CustomEvent('wallet:datachange', {
+          detail: { lastModified: localData.lastModified, immediate: true }
+        }));
+        return localData;
+      }
+
+      function formatBDT(amount, showSymbol) {
+        const num = Number(amount) || 0;
+        const neg = num < 0;
+        const abs = Math.abs(num);
+        const fixed = Number.isInteger(abs) ? String(abs) : abs.toFixed(2).replace(/\.?0+$/, '');
+        const parts = fixed.split('.');
+        let intPart = parts[0];
+        if (intPart.length > 3) {
+          const last3 = intPart.slice(-3);
+          const rest = intPart.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+          intPart = rest + ',' + last3;
+        }
+        const formatted = intPart + (parts[1] ? '.' + parts[1] : '');
+        const prefix = (showSymbol === false ? '' : '\u09F3');
+        return (neg ? '-' : '') + prefix + formatted;
+      }
+
+      function updateDataStatusUI() {
+        const dataRowSub = document.querySelector('#screen-settings .settings-row:nth-child(3) .settings-row-sub');
+        if (dataRowSub) {
+          dataRowSub.textContent =
+            'Schema v' + localData.schemaVersion +
+            ' • ' + localData.accounts.length + ' accounts' +
+            ' • ' + localData.expenseCategories.length + '/' + localData.incomeCategories.length + ' categories' +
+            ' • ' + localData.transactions.length + ' tx';
+        }
+      }
+
+      const WalletData = {
+        dataReady,
+        getLocalData,
+        applyRemoteData,
+        importBackupObject,
+        normalizeAppData,
+        mutateData,
+        flushSave,
+        onDataRender,
+        renderApp,
+        formatBDT,
+        makeId,
+        storage: WalletStorage,
+        palette: CATEGORY_PALETTE,
+        async init() {
+          try {
+            const stored = await WalletStorage.readAppData();
+            if (stored) {
+              localData = normalizeAppData(stored, { preserveTimestamp: true });
+            } else {
+              localData = createDefaultData();
+              await WalletStorage.writeAppData(localData);
+            }
+          } catch (_) {
+            localData = createDefaultData();
+          }
+          renderApp();
+          resolveReady(localData);
+
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushSave();
+          });
+          window.addEventListener('pagehide', () => { flushSave(); });
+        }
+      };
+      window.WalletData = WalletData;
+      // === FEATURE: F1 Shared components (custom numpad, custom calendar with range, custom dropdown, sheets & dialogs, toggles, segmented control, buttons) — TODO ===
+      // === FEATURE: F2 Settings > Appearance & Customization (UI mode, theme, 12-hue color pickers, haptics toggle, reset) — TODO ===
+      // === FEATURE: F3 Settings (Accounts, Expense Categories, Income Categories, Edit Subcategory, 100-icon picker, Tags info, default lists, 12-color palette) — TODO ===
+      // === FEATURE: F4 Add / Edit / Delete transaction with balances & Undo — TODO ===
+      // === FEATURE: F5 Home (cards, hide-amounts, 2x2 account grid, period filter, totals, Spending by Category, Recent 5, Upcoming, FAB Quick Entry, Needs Review) — TODO ===
+      // === FEATURE: F6 See All & Global Search — TODO ===
+      // === FEATURE: F7 Planned tab (income/expense summaries, Add Plan, repeat rules, Confirm/Edit/Delete) — TODO ===
+      // === FEATURE: F8 Loans tab (Given/Taken, Add Loan, FIFO payments, flat interest, settlement) — TODO ===
+      // === FEATURE: F9 Analytics (Overview, Spending, Cash Flow, formulas, Health Score, Generate Report) — TODO ===
+      // === FEATURE: F10 Home hamburger menu & Add Card to Home — TODO ===
+      // === FEATURE: F11 Detailed Transaction Notes — TODO ===
+      // === FEATURE: F12 Shopping Lists — TODO ===
+      // === FEATURE: F13 Budget Limits & alerts — TODO ===
+      // === FEATURE: F14 Savings Goals — TODO ===
+      // === FEATURE: F15 Subscriptions — TODO ===
+      // === FEATURE: F16 Monthly Reports (archive & PDF export) — TODO ===
+      // === FEATURE: F17 Settings leftovers (CSV export, delete old transactions) — TODO ===
+      // === FEATURE: Settings > Data (WalletBackup export, import, Save to Google Drive) — TODO (Step 4) ===
+      // === FEATURE: Bridge integration (due-bill reminders, file-save & share) — TODO (Step 5) ===
+      // === FEATURE: Cloud Sync (Google Apps Script setup, sync logic, conflicts, versions, setup code) — TODO (Step 6) ===
+      // === FEATURE: Service worker, manifest & in-app update prompt — TODO (Step 7) ===
+
+      /* ===================================================================
+         STARTUP
+         =================================================================== */
+      hydrateShellIcons();
+      DevicePrefs.apply();
+      applyLayout();
+      WalletNav.init();
+      WalletBridge.init();
+      WalletData.init();
+    })();
+  </script>
+</body>
+</html>
