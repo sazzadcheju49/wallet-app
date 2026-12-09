@@ -1626,12 +1626,617 @@ svg {
   }
 }
 /* --- END 022 --- */
-/* === MARKER 028 | F2 Settings & color picker | CSS | TODO === */
-/* === MARKER 032 | F3 Settings manage screens & icon picker | CSS | TODO === */
-/* === MARKER 038 | F4 Transaction form & Quick Entry | CSS | TODO === */
-/* === MARKER 041 | F5 Home screen layout & cards | CSS | TODO === */
-/* === MARKER 045 | F6 See All & Global Search | CSS | TODO === */
-/* === MARKER 048 | F7 Planned & Loans shared tab shell | CSS | TODO === */
+/* --- BEGIN 028 --- */
+.settings-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.settings-note {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  padding: 0 var(--sp-2);
+  line-height: 1.45;
+}
+
+.color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.cp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.cp-hues {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 4px;
+  scrollbar-width: none;
+}
+
+.cp-hues::-webkit-scrollbar {
+  display: none;
+}
+
+.swatch-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  transition: transform var(--dur-fade) var(--ease-spring), outline-color var(--dur-fade) var(--ease-out);
+}
+
+.swatch-btn:active {
+  transform: scale(var(--press-scale));
+}
+
+.swatch-btn.is-selected {
+  outline: 2.5px solid var(--text);
+  outline-offset: 3px;
+  transform: scale(1.06);
+}
+
+.cp-shades {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.shade-btn {
+  min-height: 46px;
+  border-radius: var(--r-chip);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fade) var(--ease-spring), outline-color var(--dur-fade) var(--ease-out);
+}
+
+.shade-btn:active {
+  transform: scale(var(--press-scale));
+}
+
+.shade-btn.is-selected {
+  outline: 2.5px solid var(--text);
+  outline-offset: 2px;
+}
+
+.cp-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-chip);
+  background: var(--surface2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swatch-btn:hover,
+  .shade-btn:hover {
+    filter: brightness(1.08);
+  }
+}
+/* --- END 028 --- */
+/* --- BEGIN 032 --- */
+.icon-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 58px;
+  padding: 8px var(--sp-3);
+  border-radius: var(--r-chip);
+  background: var(--surface-tonal);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  text-align: left;
+  transition: transform var(--dur-fade) var(--ease-spring), background var(--dur-fade) var(--ease-out);
+}
+.icon-pick-btn:active { transform: scale(var(--press-scale)); }
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+  padding: 4px 0 var(--sp-3);
+}
+
+.icon-cell {
+  min-height: 52px;
+  border-radius: var(--r-chip);
+  background: var(--surface2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid transparent;
+  transition: transform var(--dur-fade) var(--ease-spring), background var(--dur-fade) var(--ease-out), border-color var(--dur-fade) var(--ease-out);
+}
+.icon-cell:active { transform: scale(var(--press-scale)); }
+.icon-cell.is-selected {
+  background: var(--accent-container);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.palette-swatch {
+  aspect-ratio: 1 / 1;
+  min-height: 40px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgba(128, 128, 128, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  transition: transform var(--dur-fade) var(--ease-spring), outline-color var(--dur-fade) var(--ease-out);
+}
+.palette-swatch:active { transform: scale(var(--press-scale)); }
+.palette-swatch.is-selected {
+  outline: 2.5px solid var(--text);
+  outline-offset: 2px;
+}
+
+.tag-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-left: 4px solid var(--tag-col, var(--accent));
+}
+
+.tag-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.tag-pct {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--tag-col, var(--accent));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-cell:not(.is-selected):hover { background: color-mix(in srgb, var(--text) 10%, var(--surface2)); }
+  .palette-swatch:hover { filter: brightness(1.08); }
+}
+/* --- END 032 --- */
+/* --- BEGIN 038 --- */
+.tx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.tx-amount-hero {
+  width: 100%;
+  padding: var(--sp-5) var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--tx-col, var(--accent)) 45%, var(--border));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform var(--dur-fade) var(--ease-spring), border-color var(--dur-fade) var(--ease-out), background var(--dur-fade) var(--ease-out);
+}
+
+.tx-amount-hero:active {
+  transform: scale(var(--press-scale));
+}
+
+.tx-amount-num {
+  font-size: clamp(2rem, 1.55rem + 1.8vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tx-col, var(--text));
+  line-height: 1.15;
+}
+
+.tx-amount-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tx-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-1);
+}
+
+.tx-note-input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px var(--sp-4);
+  border-radius: var(--r-chip);
+  background: var(--surface-tonal);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  color: var(--text);
+  font-size: var(--fs-md);
+  resize: vertical;
+}
+
+.tx-note-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tx-amount-hero:hover {
+    background: var(--surface-tonal);
+  }
+}
+/* --- END 038 --- */
+/* --- BEGIN 041 --- */
+.home-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+[data-layout="medium"] .home-grid,
+[data-layout="expanded"] .home-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-extra-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+[data-layout="medium"] .home-extra-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-layout="expanded"] .home-extra-grid {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.balance-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.balance-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.balance-amt {
+  font-size: clamp(1.8rem, 1.45rem + 1.4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.eye-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  background: var(--surface-tonal);
+  transition: transform var(--dur-fade) var(--ease-spring), background var(--dur-fade) var(--ease-out);
+}
+.eye-btn:active { transform: scale(var(--press-scale)); }
+
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-tonal);
+  border: 1.5px solid transparent;
+  text-align: left;
+  min-width: 0;
+  transition: transform var(--dur-fade) var(--ease-spring), border-color var(--dur-fade) var(--ease-out), background var(--dur-fade) var(--ease-out);
+}
+.acc-tile:active { transform: scale(var(--press-scale)); }
+.acc-tile.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.acc-tile-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.acc-tile-name { font-size: var(--fs-sm); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-tile-bal { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.period-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.period-strip::-webkit-scrollbar { display: none; }
+.period-strip .chip { flex: 0 0 auto; white-space: nowrap; }
+
+.totals-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.total-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+.total-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.total-val { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.38rem); font-weight: 700; }
+
+.cat-chart-wrap {
+  width: 100%;
+  margin-bottom: var(--sp-3);
+}
+.cat-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cat-spend-list { display: flex; flex-direction: column; gap: 2px; }
+.cat-spend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--r-chip);
+  text-align: left;
+  transition: background var(--dur-fade) var(--ease-out), transform var(--dur-fade) var(--ease-spring);
+}
+.cat-spend-row:active { transform: scale(var(--press-scale)); background: var(--surface2); }
+.cat-dot { width: 10px; height: 10px; border-radius: var(--r-pill); flex-shrink: 0; }
+.drill-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: var(--r-chip);
+}
+
+.tx-row-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tx-row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.tx-amt { font-size: var(--fs-md); font-weight: 700; white-space: nowrap; }
+.overdue-txt { color: var(--danger); font-weight: 600; font-size: var(--fs-xs); }
+
+@media (hover: hover) and (pointer: fine) {
+  .acc-tile:hover { background: var(--surface2); }
+  .cat-spend-row:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .eye-btn:hover { background: var(--surface2); }
+}
+/* --- END 041 --- */
+/* --- BEGIN 045 --- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-chip-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  margin-left: 2px;
+}
+
+.result-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  padding: 0 2px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-box-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-2);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.search-box .input {
+  padding-left: 42px;
+  padding-right: 44px;
+  border-radius: var(--r-pill);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 4px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+}
+
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--sp-2);
+}
+/* --- END 045 --- */
+/* --- BEGIN 048 --- */
+.plan-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 840px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.plan-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+[data-layout="medium"] .plan-list,
+[data-layout="expanded"] .plan-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.plan-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.plan-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.repeat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-chip);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.plan-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: var(--sp-2);
+  border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+
+.plan-actions .btn-confirm {
+  flex: 1 1 auto;
+}
+
+.weekday-grid,
+.monthday-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day-pill {
+  min-height: 40px;
+  border-radius: var(--r-chip);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fade) var(--ease-spring), background var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out);
+}
+
+.day-pill:active { transform: scale(var(--press-scale)); }
+.day-pill.is-selected { background: var(--accent); color: var(--on-accent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .day-pill:not(.is-selected):hover {
+    background: color-mix(in srgb, var(--text) 10%, var(--surface2));
+  }
+}
+/* --- END 048 --- */
 /* === MARKER 051 | F8 Loans tab styles | CSS | TODO === */
 /* === MARKER 054 | F9 Analytics layout & SVG charts | CSS | TODO === */
 /* === MARKER 061 | F10 Hamburger drawer & Add Card to Home | CSS | TODO === */
@@ -3431,27 +4036,3877 @@ svg {
   });
 })(window.Wallet);
 // --- END 023 ---
-// === MARKER 024 | F1 UI primitives: toggles, segmented, buttons & rows | JS | TODO ===
-// === MARKER 025 | F1 Custom numpad component | JS | TODO ===
-// === MARKER 026 | F1 Custom calendar component (single & range) | JS | TODO ===
-// === MARKER 027 | F1 Custom dropdown component (flat & grouped) | JS | TODO ===
-// === MARKER 029 | F2 Settings hub screen | JS | TODO ===
-// === MARKER 030 | F2 Color picker component (12 hues x 2x5 shades) | JS | TODO ===
-// === MARKER 031 | F2 Settings > Appearance screen | JS | TODO ===
-// === MARKER 033 | F3 Default categories, accounts & 12-color palette | JS | TODO ===
-// === MARKER 034 | F3 Icon picker sheet | JS | TODO ===
-// === MARKER 035 | F3 Settings > Accounts page | JS | TODO ===
-// === MARKER 036 | F3 Settings > Expense & Income Categories pages | JS | TODO ===
-// === MARKER 037 | F3 Settings > Edit Subcategory & Tags Info pages | JS | TODO ===
-// === MARKER 039 | F4 Add / Edit transaction screen | JS | TODO ===
-// === MARKER 040 | F4 Delete transaction, Undo & Quick Entry flow | JS | TODO ===
-// === MARKER 042 | F5 Home fixed cards: Balance, Accounts, Period, Totals & Needs Review | JS | TODO ===
-// === MARKER 043 | F5 Home: Spending by Category chart & drill-down | JS | TODO ===
-// === MARKER 044 | F5 Home: Recent 5, Upcoming & Home assembler | JS | TODO ===
-// === MARKER 046 | F6 See All transactions screen | JS | TODO ===
-// === MARKER 047 | F6 Global Search screen | JS | TODO ===
-// === MARKER 049 | F7 Planned tab list, summary & repeat confirmation | JS | TODO ===
-// === MARKER 050 | F7 Add / Edit Plan full page | JS | TODO ===
+// --- BEGIN 024 ---
+(function (Wallet) {
+  if (!Wallet) return;
+  var el = Wallet.el;
+
+  function itemIcon(iconName, color, small) {
+    return el('span', {
+      className: 'item-icon' + (small ? ' item-icon-sm' : ''),
+      style: color ? { '--ic-color': color } : null
+    }, Wallet.icons.get(iconName || 'tag', small ? 16 : 20));
+  }
+
+  function toggle(checked, onChange, ariaLabel) {
+    var state = Boolean(checked);
+    var btn = el('button', {
+      type: 'button',
+      role: 'switch',
+      className: 'switch',
+      'aria-checked': state ? 'true' : 'false',
+      'aria-label': ariaLabel || 'Toggle'
+    },
+      el('span', { className: 'switch-track' },
+        el('span', { className: 'switch-thumb' }, Wallet.icons.get('check', 14, 2.6))
+      )
+    );
+    btn.setChecked = function (val) {
+      state = Boolean(val);
+      btn.setAttribute('aria-checked', state ? 'true' : 'false');
+    };
+    btn.getChecked = function () { return state; };
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      btn.setChecked(!state);
+      if (typeof onChange === 'function') onChange(state);
+    });
+    return btn;
+  }
+
+  function segmented(options, value, onChange) {
+    var cur = value;
+    var buttons = [];
+    var wrap = el('div', { className: 'seg', role: 'radiogroup' });
+
+    function paint() {
+      buttons.forEach(function (item) {
+        var on = item.val === cur;
+        item.btn.classList.toggle('is-active', on);
+        item.btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+
+    (options || []).forEach(function (opt) {
+      var btn = el('button', {
+        type: 'button',
+        role: 'radio',
+        className: 'seg-btn',
+        onClick: function () {
+          if (cur === opt.value) return;
+          cur = opt.value;
+          paint();
+          if (typeof onChange === 'function') onChange(cur);
+        }
+      },
+        opt.icon ? Wallet.icons.get(opt.icon, 16) : null,
+        el('span', { text: opt.label })
+      );
+      buttons.push({ val: opt.value, btn: btn });
+      wrap.appendChild(btn);
+    });
+
+    wrap.setValue = function (v) { cur = v; paint(); };
+    paint();
+    return wrap;
+  }
+
+  function button(opts) {
+    opts = opts || {};
+    var cls = 'btn btn-' + (opts.variant || 'primary') +
+      (opts.size === 'sm' ? ' btn-sm' : '') +
+      (opts.block ? ' btn-block' : '');
+    return el('button', {
+      type: opts.type || 'button',
+      className: cls,
+      disabled: Boolean(opts.disabled),
+      onClick: opts.onClick
+    },
+      opts.icon ? Wallet.icons.get(opts.icon, opts.size === 'sm' ? 16 : 18) : null,
+      opts.label ? el('span', { text: opts.label }) : null
+    );
+  }
+
+  function row(opts) {
+    opts = opts || {};
+    var interactive = Boolean(opts.onClick || opts.toggle);
+    var tag = opts.onClick ? 'button' : 'div';
+    var cls = 'list-row' + (opts.icon ? ' has-icon' : '') + (interactive ? ' is-clickable' : '') + (opts.toggle ? ' toggle-row' : '');
+
+    var sw = opts.toggle ? toggle(opts.toggle.checked, opts.toggle.onChange, opts.title) : null;
+    var end = el('div', { className: 'row-end' },
+      opts.value != null ? el('span', { className: 'muted', text: opts.value }) : null,
+      opts.trailing || null,
+      sw,
+      opts.chevron ? Wallet.icons.get('chevron-right', 18) : null
+    );
+
+    var node = el(tag, {
+      type: tag === 'button' ? 'button' : null,
+      className: cls,
+      onClick: opts.onClick || (sw ? function () { sw.click(); } : null)
+    },
+      opts.icon ? itemIcon(opts.icon, opts.iconColor, opts.smallIcon) : null,
+      el('div', { className: 'row-main' },
+        el('div', { className: 'row-title', text: opts.title || '' }),
+        opts.subtitle ? el('div', { className: 'row-sub', text: opts.subtitle }) : null
+      ),
+      end
+    );
+    if (sw) node.toggle = sw;
+    return node;
+  }
+
+  function card(title, content, headerAction) {
+    return el('section', { className: 'card-section' },
+      title || headerAction ? el('div', { className: 'card-title-row' },
+        title ? el('h3', { className: 'card-title', text: title }) : el('span'),
+        headerAction || null
+      ) : null,
+      el('div', { className: 'card' }, content)
+    );
+  }
+
+  function tagChip(tag) {
+    if (!tag) return null;
+    var map = { N: ['Needs', 'chip-n'], W: ['Wants', 'chip-w'], I: ['Invest', 'chip-i'], loan: ['Loan', ''] };
+    var info = map[tag] || [tag, ''];
+    return el('span', { className: 'chip ' + info[1], text: info[0] });
+  }
+
+  function empty(icon, title, subtitle, actionNode) {
+    return el('div', { className: 'empty-state' },
+      Wallet.icons.get(icon || 'info', 34),
+      el('div', { className: 'row-title', text: title || '' }),
+      subtitle ? el('div', { className: 'muted', text: subtitle }) : null,
+      actionNode || null
+    );
+  }
+
+  Wallet.ui = Object.assign(Wallet.ui || {}, {
+    itemIcon: itemIcon,
+    toggle: toggle,
+    segmented: segmented,
+    button: button,
+    row: row,
+    card: card,
+    tagChip: tagChip,
+    empty: empty
+  });
+})(window.Wallet);
+// --- END 024 ---
+// --- BEGIN 025 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+
+  function formatTyping(raw, noSymbol) {
+    var parts = raw.split('.');
+    var intPart = parts[0] || '0';
+    var grouped = intPart.length <= 3 ? intPart
+      : intPart.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + intPart.slice(-3);
+    var decPart = parts.length > 1 ? '.' + parts[1] : '';
+    return (noSymbol ? '' : '\u09F3') + grouped + decPart;
+  }
+
+  function initialToRaw(val) {
+    var n = Number(val);
+    if (!isFinite(n) || n <= 0) return '0';
+    var s = String(Math.round(n * 100) / 100);
+    var parts = s.split('.');
+    parts[0] = parts[0].slice(0, 8) || '0';
+    return parts.length > 1 ? parts[0] + '.' + parts[1].slice(0, 2) : parts[0];
+  }
+
+  function numpad(opts) {
+    opts = opts || {};
+    var raw = opts.initial ? initialToRaw(opts.initial) : '0';
+    var valueEl = el('div', { className: 'numpad-value tnum' });
+    var subEl = opts.subtitle ? el('div', { className: 'numpad-sub', text: opts.subtitle }) : null;
+    var actionBtns = [];
+
+    function numericValue() {
+      var n = parseFloat(raw);
+      return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+    }
+
+    function updateDisplay() {
+      valueEl.textContent = formatTyping(raw, opts.noSymbol);
+      var zero = numericValue() <= 0;
+      actionBtns.forEach(function (item) {
+        if (item.requirePositive) item.btn.disabled = zero;
+      });
+    }
+
+    function pressKey(k) {
+      if (k === 'clear') {
+        raw = '0';
+      } else if (k === 'back') {
+        raw = raw.length <= 1 ? '0' : raw.slice(0, -1);
+      } else if (k === '.') {
+        if (opts.integerOnly) return;
+        if (raw.indexOf('.') === -1) raw += '.';
+      } else if (/^[0-9]$/.test(k)) {
+        var dot = raw.indexOf('.');
+        if (dot > -1) {
+          if (raw.length - dot - 1 >= 2) return;
+          raw += k;
+        } else {
+          if (raw === '0') {
+            raw = k;
+          } else {
+            if (raw.length >= 8) return;
+            raw += k;
+          }
+        }
+      }
+      updateDisplay();
+    }
+
+    var keys = ['1','2','3','4','5','6','7','8','9', opts.integerOnly ? 'clear' : '.', '0', 'back'];
+    var grid = el('div', { className: 'numpad-grid' },
+      keys.map(function (k) {
+        var isFn = k === 'back' || k === 'clear' || k === '.';
+        var label = k === 'back' ? Wallet.icons.get('backspace', 22) : (k === 'clear' ? 'C' : k);
+        var btn = el('button', {
+          type: 'button',
+          className: 'numpad-key' + (isFn ? ' is-fn' : ''),
+          'aria-label': k === 'back' ? 'Backspace' : (k === 'clear' ? 'Clear' : k),
+          onClick: function () { pressKey(k); }
+        }, label);
+        if (k === 'back') {
+          var holdTimer = null;
+          btn.addEventListener('pointerdown', function () {
+            holdTimer = setTimeout(function () { pressKey('clear'); }, 450);
+          });
+          var cancelHold = function () { clearTimeout(holdTimer); };
+          btn.addEventListener('pointerup', cancelHold);
+          btn.addEventListener('pointerleave', cancelHold);
+          btn.addEventListener('pointercancel', cancelHold);
+        }
+        return btn;
+      })
+    );
+
+    var body = el('div', null,
+      el('div', { className: 'numpad-display' }, valueEl, subEl),
+      grid
+    );
+
+    var sheetRef = null;
+    var primaryAction = null;
+
+    function onKeyDown(ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (/^[0-9]$/.test(ev.key) || ev.key === '.') {
+        ev.preventDefault();
+        pressKey(ev.key);
+      } else if (ev.key === 'Backspace') {
+        ev.preventDefault();
+        pressKey('back');
+      } else if (ev.key === 'Delete') {
+        ev.preventDefault();
+        pressKey('clear');
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (primaryAction) primaryAction();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+
+    var footerBuilder = function (close) {
+      if (Array.isArray(opts.actions) && opts.actions.length) {
+        return opts.actions.map(function (a, idx) {
+          var run = function () {
+            var val = numericValue();
+            if (a.requirePositive && val <= 0) return;
+            if (typeof a.onClick === 'function') a.onClick(val, close);
+          };
+          if (idx === opts.actions.length - 1 || a.primary) primaryAction = run;
+          var btn = Wallet.ui.button({
+            label: a.label,
+            icon: a.icon,
+            variant: a.variant || (idx === 0 ? 'tonal' : 'primary'),
+            block: true,
+            onClick: run
+          });
+          actionBtns.push({ btn: btn, requirePositive: Boolean(a.requirePositive) });
+          return btn;
+        });
+      }
+      var confirmRun = function () {
+        var val = numericValue();
+        if (!opts.allowZero && val <= 0) return;
+        close('confirm');
+        if (typeof opts.onConfirm === 'function') opts.onConfirm(val);
+      };
+      primaryAction = confirmRun;
+      var btn = Wallet.ui.button({
+        label: opts.confirmLabel || 'Done',
+        variant: 'primary',
+        block: true,
+        onClick: confirmRun
+      });
+      actionBtns.push({ btn: btn, requirePositive: !opts.allowZero });
+      return btn;
+    };
+
+    sheetRef = Wallet.ui.sheet({
+      title: opts.title || 'Enter amount',
+      body: body,
+      footer: footerBuilder,
+      onClose: function (reason) {
+        document.removeEventListener('keydown', onKeyDown);
+        if (typeof opts.onClose === 'function') opts.onClose(reason);
+      }
+    });
+
+    updateDisplay();
+    return sheetRef;
+  }
+
+  Wallet.ui.numpad = numpad;
+})(window.Wallet);
+// --- END 025 ---
+// --- BEGIN 026 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var WEEKDAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  function calendar(opts) {
+    opts = opts || {};
+    var isRange = Boolean(opts.range);
+    var today = Wallet.todayISO();
+
+    var selStart = isRange ? (opts.start || null) : (opts.value || today);
+    var selEnd = isRange ? (opts.end || null) : null;
+
+    var anchor = Wallet.parseISO(selStart || today);
+    var viewYear = anchor.getFullYear();
+    var viewMonth = anchor.getMonth();
+
+    var monthLabel = el('div', { className: 'cal-month' });
+    var rangeInfo = isRange ? el('div', { className: 'cal-range-info' }) : null;
+    var gridEl = el('div', { className: 'cal-grid' });
+    var applyBtn = null;
+    var sheetRef = null;
+
+    function updateRangeBar() {
+      if (!rangeInfo) return;
+      Wallet.clear(rangeInfo);
+      var leftText = selStart ? Wallet.formatFullDate(selStart) : 'Start date';
+      var rightText = selEnd ? Wallet.formatFullDate(selEnd) : (selStart ? 'Pick end date' : 'End date');
+      rangeInfo.appendChild(el('span', { text: leftText }));
+      rangeInfo.appendChild(el('span', { className: 'muted', text: '\u2192' }));
+      rangeInfo.appendChild(el('span', { text: rightText }));
+      if (applyBtn) applyBtn.disabled = !selStart;
+    }
+
+    function onPickDay(iso) {
+      if (!isRange) {
+        selStart = iso;
+        if (sheetRef) sheetRef.close('select');
+        if (typeof opts.onSelect === 'function') opts.onSelect(iso);
+        return;
+      }
+      if (!selStart || (selStart && selEnd)) {
+        selStart = iso;
+        selEnd = null;
+      } else {
+        if (iso < selStart) {
+          selEnd = selStart;
+          selStart = iso;
+        } else {
+          selEnd = iso;
+        }
+      }
+      renderMonth();
+    }
+
+    function renderMonth() {
+      monthLabel.textContent = MONTHS[viewMonth] + ' ' + viewYear;
+      updateRangeBar();
+      Wallet.clear(gridEl);
+
+      var firstDay = new Date(viewYear, viewMonth, 1);
+      var startDow = firstDay.getDay();
+      var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var prevDays = new Date(viewYear, viewMonth, 0).getDate();
+      var totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+      for (var i = 0; i < totalCells; i++) {
+        var dObj, outside = false;
+        if (i < startDow) {
+          dObj = new Date(viewYear, viewMonth - 1, prevDays - startDow + i + 1);
+          outside = true;
+        } else if (i >= startDow + daysInMonth) {
+          dObj = new Date(viewYear, viewMonth + 1, i - startDow - daysInMonth + 1);
+          outside = true;
+        } else {
+          dObj = new Date(viewYear, viewMonth, i - startDow + 1);
+        }
+        var iso = Wallet.toISO(dObj);
+        var cls = 'cal-day';
+        if (outside) cls += ' is-outside';
+        if (iso === today) cls += ' is-today';
+        if (isRange) {
+          if (selStart && selEnd && iso > selStart && iso < selEnd) cls += ' is-in-range';
+          if (iso === selStart || iso === selEnd) cls += ' is-selected';
+        } else if (iso === selStart) {
+          cls += ' is-selected';
+        }
+
+        (function (cellIso, cellNum) {
+          gridEl.appendChild(el('button', {
+            type: 'button',
+            className: cls,
+            text: String(cellNum),
+            onClick: function () { onPickDay(cellIso); }
+          }));
+        })(iso, dObj.getDate());
+      }
+    }
+
+    var head = el('div', { className: 'cal-head' },
+      el('button', {
+        type: 'button',
+        className: 'cal-nav-btn',
+        'aria-label': 'Previous month',
+        onClick: function () {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          renderMonth();
+        }
+      }, Wallet.icons.get('chevron-left', 20)),
+      monthLabel,
+      el('button', {
+        type: 'button',
+        className: 'cal-nav-btn',
+        'aria-label': 'Next month',
+        onClick: function () {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          renderMonth();
+        }
+      }, Wallet.icons.get('chevron-right', 20))
+    );
+
+    var weekdaysRow = el('div', { className: 'cal-weekdays' },
+      WEEKDAYS.map(function (w) { return el('div', { className: 'cal-wd', text: w }); })
+    );
+
+    var body = el('div', null, rangeInfo, head, weekdaysRow, gridEl);
+
+    var footer = function (close) {
+      if (!isRange) {
+        return Wallet.ui.button({
+          label: 'Today',
+          variant: 'tonal',
+          block: true,
+          onClick: function () { onPickDay(today); }
+        });
+      }
+      applyBtn = Wallet.ui.button({
+        label: 'Apply Range',
+        variant: 'primary',
+        block: true,
+        disabled: !selStart,
+        onClick: function () {
+          if (!selStart) return;
+          close('apply');
+          if (typeof opts.onSelect === 'function') {
+            opts.onSelect({ start: selStart, end: selEnd || selStart });
+          }
+        }
+      });
+      return [
+        Wallet.ui.button({
+          label: 'Clear',
+          variant: 'tonal',
+          onClick: function () {
+            selStart = null;
+            selEnd = null;
+            renderMonth();
+          }
+        }),
+        applyBtn
+      ];
+    };
+
+    sheetRef = Wallet.ui.sheet({
+      title: opts.title || (isRange ? 'Select date range' : 'Select date'),
+      body: body,
+      footer: footer,
+      onClose: opts.onClose
+    });
+
+    renderMonth();
+    return sheetRef;
+  }
+
+  Wallet.ui.calendar = calendar;
+})(window.Wallet);
+// --- END 026 ---
+// --- BEGIN 027 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+
+  function dropdown(opts) {
+    opts = opts || {};
+    var query = '';
+    var listEl = el('div', { className: 'dd-list', role: 'listbox' });
+    var sheetRef = null;
+
+    function isItemSelected(item) {
+      if (typeof opts.isSelected === 'function') return Boolean(opts.isSelected(item));
+      return opts.value !== undefined && item.value === opts.value;
+    }
+
+    function renderItem(item, groupColor) {
+      var selected = isItemSelected(item);
+      var col = item.color || groupColor || null;
+      return el('button', {
+        type: 'button',
+        role: 'option',
+        'aria-selected': selected ? 'true' : 'false',
+        className: 'dd-item' + (selected ? ' is-selected' : ''),
+        onClick: function () {
+          if (sheetRef) sheetRef.close('select');
+          if (typeof opts.onSelect === 'function') opts.onSelect(item.value, item);
+        }
+      },
+        item.icon ? Wallet.ui.itemIcon(item.icon, col, true) : null,
+        el('div', { className: 'row-main' },
+          el('div', { className: 'dd-item-label', text: item.label || '' }),
+          item.subtitle ? el('div', { className: 'row-sub', text: item.subtitle }) : null
+        ),
+        item.badge ? Wallet.ui.tagChip(item.badge) : null,
+        selected ? el('span', { className: 'dd-item-check' }, Wallet.icons.get('check', 18, 2.4)) : null
+      );
+    }
+
+    function matchesQuery(text) {
+      if (!query) return true;
+      return String(text || '').toLowerCase().indexOf(query) > -1;
+    }
+
+    function paint() {
+      Wallet.clear(listEl);
+      var count = 0;
+
+      if (opts.allowClear) {
+        var clearSel = opts.value == null || opts.value === '';
+        listEl.appendChild(el('button', {
+          type: 'button',
+          role: 'option',
+          'aria-selected': clearSel ? 'true' : 'false',
+          className: 'dd-item' + (clearSel ? ' is-selected' : ''),
+          onClick: function () {
+            if (sheetRef) sheetRef.close('clear');
+            if (typeof opts.onSelect === 'function') opts.onSelect(null, null);
+          }
+        },
+          el('div', { className: 'row-main' },
+            el('div', { className: 'dd-item-label', text: opts.clearLabel || 'All' })
+          ),
+          clearSel ? el('span', { className: 'dd-item-check' }, Wallet.icons.get('check', 18, 2.4)) : null
+        ));
+        count++;
+      }
+
+      if (Array.isArray(opts.groups)) {
+        opts.groups.forEach(function (g) {
+          var gMatch = matchesQuery(g.label);
+          var items = (g.items || []).filter(function (it) {
+            return gMatch || matchesQuery(it.label) || matchesQuery(it.subtitle);
+          });
+          if (!items.length) return;
+          listEl.appendChild(el('div', { className: 'dd-group-head' },
+            g.icon ? Wallet.ui.itemIcon(g.icon, g.color, true) : null,
+            el('span', { text: g.label || '' })
+          ));
+          items.forEach(function (it) {
+            listEl.appendChild(renderItem(it, g.color));
+            count++;
+          });
+        });
+      } else if (Array.isArray(opts.items)) {
+        opts.items.forEach(function (it) {
+          if (!matchesQuery(it.label) && !matchesQuery(it.subtitle)) return;
+          listEl.appendChild(renderItem(it, null));
+          count++;
+        });
+      }
+
+      if (count === 0) {
+        listEl.appendChild(Wallet.ui.empty('search', 'No matches', 'Try a different keyword.'));
+      }
+    }
+
+    var bodyParts = [];
+    if (opts.searchable) {
+      var searchInput = el('input', {
+        type: 'search',
+        className: 'input',
+        placeholder: opts.searchPlaceholder || 'Filter options...',
+        style: { marginBottom: '10px' },
+        onInput: function (ev) {
+          query = ev.target.value.trim().toLowerCase();
+          paint();
+        }
+      });
+      bodyParts.push(searchInput);
+    }
+    bodyParts.push(listEl);
+
+    sheetRef = Wallet.ui.sheet({
+      title: opts.title || 'Select',
+      body: el('div', null, bodyParts),
+      onClose: opts.onClose
+    });
+
+    paint();
+    return sheetRef;
+  }
+
+  function dropdownField(opts) {
+    opts = opts || {};
+    var labelEl = el('span', { className: 'dd-item-label' });
+    var iconWrap = el('span', { className: 'row-gap' });
+    var btn = el('button', {
+      type: 'button',
+      className: 'field-btn',
+      onClick: function () { dropdown(opts); }
+    },
+      iconWrap,
+      Wallet.icons.get('chevron-down', 18)
+    );
+
+    btn.setDisplay = function (text, icon, color, isPlaceholder) {
+      Wallet.clear(iconWrap);
+      if (icon) iconWrap.appendChild(Wallet.ui.itemIcon(icon, color, true));
+      labelEl.textContent = text || opts.placeholder || 'Select';
+      labelEl.className = isPlaceholder ? 'dd-item-label muted' : 'dd-item-label';
+      iconWrap.appendChild(labelEl);
+    };
+
+    btn.setDisplay(opts.displayText, opts.displayIcon, opts.displayColor, !opts.displayText);
+    return btn;
+  }
+
+  Wallet.ui.dropdown = dropdown;
+  Wallet.ui.dropdownField = dropdownField;
+})(window.Wallet);
+// --- END 027 ---
+// --- BEGIN 029 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+
+  var el = Wallet.el;
+  var sections = Object.create(null);
+
+  function ensureSection(id, title, order) {
+    if (!sections[id]) {
+      sections[id] = { id: id, title: title || '', order: order != null ? order : 50, items: [] };
+    } else {
+      if (title) sections[id].title = title;
+      if (order != null) sections[id].order = order;
+    }
+    return sections[id];
+  }
+
+  function addItem(sectionId, sectionTitle, sectionOrder, itemDef) {
+    var sec = ensureSection(sectionId, sectionTitle, sectionOrder);
+    var idx = itemDef.id ? sec.items.findIndex(function (x) { return x.id === itemDef.id; }) : -1;
+    if (idx > -1) sec.items[idx] = itemDef;
+    else sec.items.push(itemDef);
+    sec.items.sort(function (a, b) { return (a.order || 50) - (b.order || 50); });
+    if (Wallet.nav && Wallet.nav.current().id === 'settings' && Wallet.shell) {
+      Wallet.shell.refresh();
+    }
+  }
+
+  function renderSettings(container) {
+    var wrap = el('div', { className: 'settings-wrap' });
+    var ordered = Object.keys(sections).map(function (k) { return sections[k]; })
+      .sort(function (a, b) { return a.order - b.order; });
+
+    ordered.forEach(function (sec) {
+      var rows = [];
+      sec.items.forEach(function (item) {
+        var resolved = typeof item.build === 'function' ? item.build() : item;
+        if (!resolved || resolved.hidden) return;
+        if (resolved instanceof Node) {
+          rows.push(resolved);
+        } else {
+          rows.push(Wallet.ui.row(resolved));
+        }
+      });
+      if (!rows.length) return;
+      wrap.appendChild(el('section', { className: 'card-section' },
+        sec.title ? el('div', { className: 'card-title-row' },
+          el('h3', { className: 'card-title', text: sec.title })
+        ) : null,
+        el('div', { className: 'list-group' }, rows)
+      ));
+    });
+
+    container.appendChild(wrap);
+  }
+
+  Wallet.settingsHub = {
+    addItem: addItem,
+    ensureSection: ensureSection
+  };
+
+  Wallet.registerScreen('settings', {
+    title: 'Settings',
+    largeTitle: true,
+    render: renderSettings
+  });
+})(window.Wallet);
+// --- END 029 ---
+// --- BEGIN 030 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+
+  var HUES = [
+    { name: 'Slate', h: 250, s: 12 },
+    { name: 'Blue', h: 215, s: 52 },
+    { name: 'Indigo', h: 240, s: 44 },
+    { name: 'Lavender', h: 270, s: 42 },
+    { name: 'Mauve', h: 305, s: 38 },
+    { name: 'Rose', h: 342, s: 46 },
+    { name: 'Coral', h: 12, s: 50 },
+    { name: 'Amber', h: 38, s: 48 },
+    { name: 'Olive', h: 84, s: 34 },
+    { name: 'Sage', h: 140, s: 36 },
+    { name: 'Mint', h: 168, s: 38 },
+    { name: 'Teal', h: 194, s: 44 }
+  ];
+  var LIGHTNESS = [7, 13, 21, 32, 45, 58, 70, 80, 89, 96];
+
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    var hex = function (v) { return Math.round((v + m) * 255).toString(16).padStart(2, '0'); };
+    return '#' + hex(r) + hex(g) + hex(b);
+  }
+
+  function shadesForHue(hueObj) {
+    return LIGHTNESS.map(function (lv) {
+      var sat = hueObj.s;
+      if (lv <= 13) sat = Math.round(sat * 0.45);
+      else if (lv >= 89) sat = Math.round(sat * 0.65);
+      return hslToHex(hueObj.h, sat, lv);
+    });
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '#000000').replace('#', '');
+    return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+  }
+
+  function isLightHex(hex) {
+    var c = hexToRgb(hex);
+    return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 145;
+  }
+
+  function findHueIndex(hex) {
+    if (!hex) return 1;
+    var target = hex.toLowerCase();
+    for (var i = 0; i < HUES.length; i++) {
+      var list = shadesForHue(HUES[i]);
+      if (list.indexOf(target) > -1) return i;
+    }
+    var rgb = hexToRgb(target);
+    var bestIdx = 1, bestDist = Infinity;
+    for (var j = 0; j < HUES.length; j++) {
+      var sList = shadesForHue(HUES[j]);
+      for (var k = 0; k < sList.length; k++) {
+        var c = hexToRgb(sList[k]);
+        var d = Math.pow(c[0] - rgb[0], 2) + Math.pow(c[1] - rgb[1], 2) + Math.pow(c[2] - rgb[2], 2);
+        if (d < bestDist) { bestDist = d; bestIdx = j; }
+      }
+    }
+    return bestIdx;
+  }
+
+  function buildColorPicker(opts) {
+    opts = opts || {};
+    var selectedHex = opts.value ? opts.value.toLowerCase() : null;
+    var defaultHex = (opts.defaultHex || '#a8c8ff').toLowerCase();
+    var hueIdx = findHueIndex(selectedHex || defaultHex);
+
+    var huesRow = el('div', { className: 'cp-hues', role: 'radiogroup', 'aria-label': 'Hue' });
+    var shadesGrid = el('div', { className: 'cp-shades', role: 'radiogroup', 'aria-label': 'Shade' });
+    var previewDot = el('span', { className: 'color-dot' });
+    var previewHex = el('span', { className: 'tnum' });
+    var resetBtn = Wallet.ui.button({
+      label: 'Default',
+      variant: 'tonal',
+      size: 'sm',
+      onClick: function () {
+        selectedHex = null;
+        if (typeof opts.onSelect === 'function') opts.onSelect(null);
+        paint();
+      }
+    });
+
+    function paintPreview() {
+      var shown = selectedHex || defaultHex;
+      previewDot.style.background = shown;
+      previewHex.textContent = selectedHex ? shown.toUpperCase() : ('Default (' + shown.toUpperCase() + ')');
+      resetBtn.disabled = !selectedHex;
+    }
+
+    function paintShades() {
+      Wallet.clear(shadesGrid);
+      var shades = shadesForHue(HUES[hueIdx]);
+      shades.forEach(function (hex) {
+        var isSel = selectedHex === hex;
+        var btn = el('button', {
+          type: 'button',
+          role: 'radio',
+          'aria-checked': isSel ? 'true' : 'false',
+          'aria-label': hex.toUpperCase(),
+          className: 'shade-btn' + (isSel ? ' is-selected' : ''),
+          style: { background: hex, color: isLightHex(hex) ? '#141318' : '#FFFFFF' },
+          onClick: function () {
+            selectedHex = hex;
+            if (typeof opts.onSelect === 'function') opts.onSelect(hex);
+            paint();
+          }
+        }, isSel ? Wallet.icons.get('check', 18, 2.5) : null);
+        shadesGrid.appendChild(btn);
+      });
+    }
+
+    function paintHues() {
+      Wallet.clear(huesRow);
+      HUES.forEach(function (hueObj, idx) {
+        var swatchHex = hslToHex(hueObj.h, hueObj.s, 64);
+        var isSel = idx === hueIdx;
+        huesRow.appendChild(el('button', {
+          type: 'button',
+          role: 'radio',
+          'aria-checked': isSel ? 'true' : 'false',
+          'aria-label': hueObj.name,
+          className: 'swatch-btn' + (isSel ? ' is-selected' : ''),
+          style: { background: swatchHex },
+          onClick: function () {
+            hueIdx = idx;
+            paintHues();
+            paintShades();
+          }
+        }));
+      });
+    }
+
+    function paint() {
+      paintHues();
+      paintShades();
+      paintPreview();
+    }
+
+    paint();
+    return el('div', { className: 'cp-wrap' },
+      huesRow,
+      shadesGrid,
+      el('div', { className: 'cp-preview' },
+        el('div', { className: 'row-gap' }, previewDot, previewHex),
+        resetBtn
+      )
+    );
+  }
+
+  function colorPicker(opts) {
+    opts = opts || {};
+    return Wallet.ui.sheet({
+      title: opts.title || 'Choose color',
+      body: buildColorPicker(opts),
+      footer: function (close) {
+        return Wallet.ui.button({
+          label: 'Done',
+          variant: 'primary',
+          block: true,
+          onClick: function () { close('done'); }
+        });
+      }
+    });
+  }
+
+  Wallet.ui.buildColorPicker = buildColorPicker;
+  Wallet.ui.colorPicker = colorPicker;
+})(window.Wallet);
+// --- END 030 ---
+// --- BEGIN 031 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.settingsHub) return;
+  var el = Wallet.el;
+
+  function cap(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
+  Wallet.settingsHub.addItem('appearance', 'Appearance', 10, {
+    id: 'appearance-link',
+    order: 10,
+    build: function () {
+      var cfg = Wallet.device.get();
+      var modeLabel = cfg.uiMode === 'auto' ? ('Auto (' + (Wallet.device.getMode() === 'ios' ? 'iOS' : 'Android') + ')') : (cfg.uiMode === 'ios' ? 'iOS' : 'Android');
+      return {
+        icon: 'palette',
+        iconColor: 'var(--accent)',
+        title: 'Appearance & Haptics',
+        subtitle: modeLabel + ' \u00B7 ' + cap(cfg.theme) + ' theme',
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-appearance'); }
+      };
+    }
+  });
+
+  function renderAppearance(container) {
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    function paint() {
+      Wallet.clear(wrap);
+      var cfg = Wallet.device.get();
+      var activeTheme = Wallet.device.getTheme();
+      var activeMode = Wallet.device.getMode();
+      var defaults = Wallet.device.getDefaults(activeMode, activeTheme);
+      var curAccent = cfg.accent[activeTheme];
+      var curBg = cfg.background[activeTheme];
+
+      var modeSeg = Wallet.ui.segmented([
+        { value: 'auto', label: 'Auto' },
+        { value: 'android', label: 'Android' },
+        { value: 'ios', label: 'iOS' }
+      ], cfg.uiMode, function (val) {
+        Wallet.device.update({ uiMode: val });
+      });
+
+      var themeSeg = Wallet.ui.segmented([
+        { value: 'system', label: 'System' },
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' }
+      ], cfg.theme, function (val) {
+        Wallet.device.update({ theme: val });
+      });
+
+      wrap.appendChild(Wallet.ui.card('Interface Mode', el('div', { className: 'stack-sm' },
+        modeSeg,
+        el('div', { className: 'settings-note', text: 'Auto uses iOS Liquid Glass on iPhone, iPad, and Mac, and Android Material 3 Expressive everywhere else.' })
+      )));
+
+      wrap.appendChild(Wallet.ui.card('Theme', themeSeg));
+
+      var accentDot = el('span', { className: 'color-dot', style: { background: curAccent || defaults.accent } });
+      var bgDot = el('span', { className: 'color-dot', style: { background: curBg || defaults.bg } });
+
+      var colorsGroup = el('div', { className: 'list-group' },
+        Wallet.ui.row({
+          icon: 'sparkle',
+          iconColor: curAccent || defaults.accent,
+          title: 'Accent color',
+          subtitle: 'Saved for ' + activeTheme + ' theme',
+          value: curAccent ? curAccent.toUpperCase() : 'Default',
+          trailing: accentDot,
+          chevron: true,
+          onClick: function () {
+            Wallet.ui.colorPicker({
+              title: 'Accent color (' + cap(activeTheme) + ')',
+              value: curAccent,
+              defaultHex: defaults.accent,
+              onSelect: function (hex) {
+                var patch = {};
+                patch[activeTheme] = hex;
+                Wallet.device.update({ accent: patch });
+              }
+            });
+          }
+        }),
+        Wallet.ui.row({
+          icon: 'palette',
+          iconColor: curBg || defaults.bg,
+          title: 'Background color',
+          subtitle: 'Saved for ' + activeTheme + ' theme',
+          value: curBg ? curBg.toUpperCase() : 'Default',
+          trailing: bgDot,
+          chevron: true,
+          onClick: function () {
+            Wallet.ui.colorPicker({
+              title: 'Background color (' + cap(activeTheme) + ')',
+              value: curBg,
+              defaultHex: defaults.bg,
+              onSelect: function (hex) {
+                var patch = {};
+                patch[activeTheme] = hex;
+                Wallet.device.update({ background: patch });
+              }
+            });
+          }
+        })
+      );
+
+      wrap.appendChild(el('section', { className: 'card-section' },
+        el('div', { className: 'card-title-row' }, el('h3', { className: 'card-title', text: 'Colors (' + cap(activeTheme) + ' Mode)' })),
+        colorsGroup
+      ));
+
+      var hapticNote = Wallet.haptics && Wallet.haptics.isIOSWeb()
+        ? 'Note: iPhone and iPad browsers do not provide web haptics.'
+        : 'Tactile feedback on buttons, switches, numpad, and calendar.';
+
+      wrap.appendChild(el('section', { className: 'card-section' },
+        el('div', { className: 'card-title-row' }, el('h3', { className: 'card-title', text: 'Feedback' })),
+        el('div', { className: 'list-group' },
+          Wallet.ui.row({
+            icon: 'vibrate',
+            iconColor: 'var(--accent)',
+            title: 'Haptics',
+            subtitle: hapticNote,
+            toggle: {
+              checked: cfg.haptics,
+              onChange: function (on) {
+                Wallet.device.update({ haptics: on });
+                if (on && Wallet.haptics) Wallet.haptics.select();
+              }
+            }
+          })
+        )
+      ));
+
+      wrap.appendChild(Wallet.ui.button({
+        label: 'Reset appearance',
+        icon: 'sync',
+        variant: 'tonal',
+        block: true,
+        onClick: function () {
+          Wallet.ui.confirm({
+            title: 'Reset appearance?',
+            message: 'Restore default UI mode, theme, accent, background, and haptics on this device.',
+            confirmLabel: 'Reset'
+          }).then(function (ok) {
+            if (!ok) return;
+            Wallet.device.reset();
+            if (Wallet.haptics) Wallet.haptics.success();
+            Wallet.ui.toast('Appearance reset to defaults');
+          });
+        }
+      }));
+    }
+
+    paint();
+    var off = Wallet.on('device:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.registerScreen('settings-appearance', {
+    title: 'Appearance',
+    largeTitle: false,
+    render: renderAppearance
+  });
+})(window.Wallet);
+// --- END 031 ---
+// --- BEGIN 033 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.data) return;
+
+  var PALETTE = [
+    '#D98B8B', '#7FA8D9', '#D9A574', '#7FB89A',
+    '#9A92D6', '#D98BA8', '#B78FD4', '#79B8BE',
+    '#C99D6E', '#8DA3B8', '#8EB884', '#9B96A3'
+  ];
+
+  var DEFAULT_ACCOUNTS = [
+    { id: 'acc_cash', name: 'Cash', color: '#7FB89A', icon: 'cash', balance: 0 },
+    { id: 'acc_bkash', name: 'bKash', color: '#D98BA8', icon: 'mobile-pay', balance: 0 },
+    { id: 'acc_wallet', name: 'Wallet', color: '#E0B070', icon: 'wallet', balance: 0 },
+    { id: 'acc_bank', name: 'Bank', color: '#7FA8D9', icon: 'bank', balance: 0 }
+  ];
+
+  function sub(name, icon, tag) {
+    return tag ? { name: name, icon: icon, defaultTag: tag } : { name: name, icon: icon };
+  }
+
+  function makeExpenseCategories() {
+    var defs = [
+      ['ecat_food', 'Food', 'utensils', [sub('Groceries', 'shopping-basket', 'N'), sub('Dining Out', 'utensils', 'W'), sub('Snacks & Drinks', 'coffee', 'W')]],
+      ['ecat_transport', 'Transport', 'car', [sub('Fuel', 'fuel', 'N'), sub('Public Transport', 'bus', 'N'), sub('Ride Share', 'car', 'W')]],
+      ['ecat_bills', 'Bills', 'receipt', [sub('Electricity', 'zap', 'N'), sub('Gas', 'flame', 'N'), sub('Water', 'droplet', 'N'), sub('Internet', 'wifi', 'N'), sub('Mobile Recharge', 'phone', 'N'), sub('Rent', 'home-rent', 'N')]],
+      ['ecat_health', 'Health', 'heart', [sub('Medicine', 'pill', 'N'), sub('Doctor', 'stethoscope', 'N'), sub('Fitness', 'dumbbell', 'W')]],
+      ['ecat_edu', 'Education', 'graduation', [sub('Tuition & Fees', 'graduation', 'N'), sub('Books & Courses', 'book', 'I')]],
+      ['ecat_shop', 'Shopping', 'shopping-bag', [sub('Clothing', 'shirt', 'W'), sub('Electronics', 'laptop', 'W'), sub('Household', 'sofa', 'N')]],
+      ['ecat_ent', 'Entertainment', 'film', [sub('Movies & Events', 'film', 'W'), sub('Subscriptions', 'tv', 'W'), sub('Hobbies', 'gamepad', 'W')]],
+      ['ecat_care', 'Personal Care', 'scissors', [sub('Grooming', 'scissors', 'N'), sub('Beauty', 'mirror', 'W')]],
+      ['ecat_family', 'Family & Gifts', 'users', [sub('Family Support', 'users', 'N'), sub('Gifts', 'gift', 'W'), sub('Donations', 'hand-heart', 'W')]],
+      ['ecat_biz', 'Business', 'briefcase', [sub('Stock Purchase', 'package', 'I'), sub('Supplies', 'box', 'I'), sub('Delivery', 'truck', 'N')]],
+      ['ecat_inv', 'Investments', 'trending-up', [sub('Savings', 'piggy-bank', 'I'), sub('Trading', 'trending-up', 'I')]],
+      ['ecat_other', 'Other', 'more-horiz', [sub('Miscellaneous', 'tag', 'W')]]
+    ];
+    return defs.map(function (d, i) {
+      return { id: d[0], name: d[1], icon: d[2], color: PALETTE[i % PALETTE.length], monthlyLimit: null, subcategories: d[3] };
+    });
+  }
+
+  function makeIncomeCategories() {
+    var defs = [
+      ['icat_salary', 'Salary', 'coins', '#7FB89A'],
+      ['icat_biz', 'Business Sales', 'store', '#7FA8D9'],
+      ['icat_tuition', 'Tuition Income', 'graduation', '#9A92D6'],
+      ['icat_trade', 'Trading Profit', 'trending-up', '#8EB884'],
+      ['icat_gifts', 'Gifts Received', 'gift', '#D98BA8'],
+      ['icat_other', 'Other', 'more-horiz', '#9B96A3']
+    ];
+    return defs.map(function (d) {
+      return { id: d[0], name: d[1], icon: d[2], color: d[3], subcategories: [sub(d[1], d[2])] };
+    });
+  }
+
+  function seedDefaults(data) {
+    if (!data.accounts.length) {
+      data.accounts = DEFAULT_ACCOUNTS.map(function (a) { return Object.assign({}, a); });
+    }
+    if (!data.expenseCategories.length) {
+      data.expenseCategories = makeExpenseCategories();
+    }
+    if (!data.incomeCategories.length) {
+      data.incomeCategories = makeIncomeCategories();
+    }
+    if (!data.settings.lastUsed.accountId && data.accounts.length) {
+      data.settings.lastUsed.accountId = data.accounts[0].id;
+    }
+  }
+
+  Wallet.CATEGORY_PALETTE = PALETTE.slice();
+  Wallet.ACCOUNT_COLORS = ['#7FB89A', '#D98BA8', '#E0B070', '#7FA8D9'].concat(PALETTE.filter(function (c) {
+    return ['#7FB89A', '#D98BA8', '#E0B070', '#7FA8D9'].indexOf(c) === -1;
+  })).slice(0, 12);
+
+  Wallet.data.registerSeeder(seedDefaults);
+})(window.Wallet);
+// --- END 033 ---
+// --- BEGIN 034 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+
+  function iconPicker(opts) {
+    opts = opts || {};
+    var selected = opts.value || 'tag';
+    var query = '';
+    var allIcons = Wallet.icons.list();
+    var grid = el('div', { className: 'icon-grid', role: 'listbox', 'aria-label': 'Icons' });
+    var sheetRef = null;
+
+    function paint() {
+      Wallet.clear(grid);
+      var matches = allIcons.filter(function (name) {
+        return !query || name.indexOf(query) > -1;
+      });
+      if (!matches.length) {
+        grid.appendChild(Wallet.ui.empty('search', 'No matching icons', 'Try another word.'));
+        return;
+      }
+      matches.forEach(function (name) {
+        var on = name === selected;
+        grid.appendChild(el('button', {
+          type: 'button',
+          role: 'option',
+          'aria-selected': on ? 'true' : 'false',
+          'aria-label': name,
+          title: name,
+          dataset: { haptic: 'select' },
+          className: 'icon-cell' + (on ? ' is-selected' : ''),
+          onClick: function () {
+            selected = name;
+            if (sheetRef) sheetRef.close('select');
+            if (typeof opts.onSelect === 'function') opts.onSelect(name);
+          }
+        }, Wallet.icons.get(name, 22)));
+      });
+    }
+
+    var search = el('input', {
+      type: 'search',
+      className: 'input',
+      placeholder: 'Search icons...',
+      style: { marginBottom: '12px' },
+      onInput: function (ev) {
+        query = ev.target.value.trim().toLowerCase();
+        paint();
+      }
+    });
+
+    sheetRef = Wallet.ui.sheet({
+      title: opts.title || 'Choose icon',
+      body: el('div', null, search, grid),
+      onClose: opts.onClose
+    });
+
+    paint();
+    return sheetRef;
+  }
+
+  function iconPickerField(opts) {
+    opts = opts || {};
+    var curIcon = opts.value || 'tag';
+    var curColor = opts.color || '#7FA8D9';
+    var previewSlot = el('span', { className: 'row-gap' });
+    var btn = el('button', {
+      type: 'button',
+      className: 'icon-pick-btn',
+      onClick: function () {
+        iconPicker({
+          title: opts.title || 'Choose icon',
+          value: curIcon,
+          onSelect: function (name) {
+            curIcon = name;
+            paint();
+            if (typeof opts.onChange === 'function') opts.onChange(name);
+          }
+        });
+      }
+    }, previewSlot, Wallet.icons.get('chevron-right', 18));
+
+    function paint() {
+      Wallet.clear(previewSlot);
+      previewSlot.appendChild(Wallet.ui.itemIcon(curIcon, curColor, false));
+      previewSlot.appendChild(el('div', { className: 'row-main' },
+        el('div', { className: 'row-title', text: opts.label || 'Icon' }),
+        el('div', { className: 'row-sub', text: curIcon })
+      ));
+    }
+
+    btn.setColor = function (col) { curColor = col || '#7FA8D9'; paint(); };
+    btn.setIcon = function (ic) { curIcon = ic || 'tag'; paint(); };
+    paint();
+    return btn;
+  }
+
+  function palettePicker(opts) {
+    opts = opts || {};
+    var colors = opts.colors || Wallet.CATEGORY_PALETTE || [];
+    var selected = (opts.value || colors[0] || '#7FA8D9').toLowerCase();
+    var grid = el('div', { className: 'palette-grid', role: 'radiogroup', 'aria-label': 'Color' });
+
+    function paint() {
+      Wallet.clear(grid);
+      colors.forEach(function (hex) {
+        var on = hex.toLowerCase() === selected;
+        grid.appendChild(el('button', {
+          type: 'button',
+          role: 'radio',
+          'aria-checked': on ? 'true' : 'false',
+          'aria-label': hex,
+          dataset: { haptic: 'select' },
+          className: 'palette-swatch' + (on ? ' is-selected' : ''),
+          style: { background: hex },
+          onClick: function () {
+            selected = hex.toLowerCase();
+            paint();
+            if (typeof opts.onChange === 'function') opts.onChange(hex);
+          }
+        }, on ? Wallet.icons.get('check', 18, 2.6) : null));
+      });
+    }
+
+    paint();
+    return grid;
+  }
+
+  Wallet.ui.iconPicker = iconPicker;
+  Wallet.ui.iconPickerField = iconPickerField;
+  Wallet.ui.palettePicker = palettePicker;
+})(window.Wallet);
+// --- END 034 ---
+// --- BEGIN 035 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.settingsHub) return;
+  var el = Wallet.el;
+
+  Wallet.settingsHub.addItem('manage', 'Manage', 20, {
+    id: 'manage-accounts',
+    order: 10,
+    build: function () {
+      var list = (Wallet.data.get().accounts) || [];
+      return {
+        icon: 'wallet',
+        iconColor: '#7FA8D9',
+        title: 'Accounts',
+        subtitle: list.length + (list.length === 1 ? ' account' : ' accounts'),
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-accounts'); }
+      };
+    }
+  });
+
+  function openAccountEditor(existing) {
+    var isEdit = Boolean(existing);
+    var state = {
+      name: isEdit ? existing.name : '',
+      icon: isEdit ? existing.icon : 'wallet',
+      color: isEdit ? existing.color : Wallet.ACCOUNT_COLORS[0],
+      balance: isEdit ? Number(existing.balance) || 0 : 0,
+      isNeg: isEdit ? (Number(existing.balance) < 0) : false
+    };
+
+    var nameInput = el('input', {
+      type: 'text',
+      className: 'input',
+      value: state.name,
+      placeholder: 'Account name (e.g. Nagad)',
+      maxLength: 32,
+      onInput: function (ev) { state.name = ev.target.value; }
+    });
+
+    var balText = el('span', { className: 'tnum' });
+    var negChip = el('button', {
+      type: 'button',
+      className: 'chip',
+      onClick: function () {
+        state.isNeg = !state.isNeg;
+        paintBal();
+      }
+    });
+
+    function paintBal() {
+      var signed = state.isNeg && state.balance > 0 ? -Math.abs(state.balance) : Math.abs(state.balance);
+      balText.textContent = Wallet.formatBDT(signed);
+      balText.className = 'tnum' + (signed < 0 ? ' amt-neg' : '');
+      negChip.textContent = state.isNeg ? 'Negative (-)' : 'Positive (+)';
+      negChip.classList.toggle('is-active', state.isNeg);
+    }
+
+    var balBtn = el('button', {
+      type: 'button',
+      className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.numpad({
+          title: 'Account balance',
+          initial: Math.abs(state.balance),
+          allowZero: true,
+          onConfirm: function (val) {
+            state.balance = val;
+            if (val === 0) state.isNeg = false;
+            paintBal();
+          }
+        });
+      }
+    }, balText, Wallet.icons.get('edit', 16));
+
+    var iconField = Wallet.ui.iconPickerField({
+      label: 'Account icon',
+      value: state.icon,
+      color: state.color,
+      onChange: function (ic) { state.icon = ic; }
+    });
+
+    var colorGrid = Wallet.ui.palettePicker({
+      colors: Wallet.ACCOUNT_COLORS,
+      value: state.color,
+      onChange: function (hex) {
+        state.color = hex;
+        iconField.setColor(hex);
+      }
+    });
+
+    paintBal();
+
+    var sheetRef = null;
+    var body = el('div', { className: 'stack-md' },
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Name' }), nameInput),
+      el('div', { className: 'field' },
+        el('div', { className: 'row-between' }, el('label', { className: 'field-label', text: 'Balance' }), negChip),
+        balBtn
+      ),
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Icon' }), iconField),
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Color' }), colorGrid)
+    );
+
+    if (isEdit) {
+      body.appendChild(Wallet.ui.button({
+        label: 'Delete Account',
+        icon: 'trash',
+        variant: 'danger',
+        block: true,
+        onClick: function () {
+          var d = Wallet.data.get();
+          if (d.accounts.length <= 1) {
+            if (Wallet.haptics) Wallet.haptics.error();
+            Wallet.ui.dialog({ title: 'Cannot delete', message: 'You need at least one account.' });
+            return;
+          }
+          if (Wallet.ledger.isAccountUsed(d, existing)) {
+            if (Wallet.haptics) Wallet.haptics.error();
+            Wallet.ui.dialog({
+              title: 'Account in use',
+              message: 'This account cannot be deleted while transactions use it.'
+            });
+            return;
+          }
+          Wallet.ui.confirm({
+            title: 'Delete "' + existing.name + '"?',
+            message: 'This account will be permanently removed.',
+            confirmLabel: 'Delete',
+            danger: true
+          }).then(function (ok) {
+            if (!ok) return;
+            Wallet.data.mutate(function (data) {
+              data.accounts = data.accounts.filter(function (a) { return a.id !== existing.id; });
+              if (data.settings.lastUsed.accountId === existing.id) {
+                data.settings.lastUsed.accountId = data.accounts[0] ? data.accounts[0].id : null;
+              }
+            });
+            if (Wallet.haptics) Wallet.haptics.success();
+            if (sheetRef) sheetRef.close('deleted');
+            Wallet.ui.toast('Account deleted');
+          });
+        }
+      }));
+    }
+
+    sheetRef = Wallet.ui.sheet({
+      title: isEdit ? 'Edit Account' : 'Add Account',
+      body: body,
+      footer: function (close) {
+        return Wallet.ui.button({
+          label: isEdit ? 'Save Changes' : 'Add Account',
+          variant: 'primary',
+          block: true,
+          onClick: function () {
+            var trimmed = state.name.trim();
+            if (!trimmed) {
+              if (Wallet.haptics) Wallet.haptics.error();
+              Wallet.ui.toast('Please enter an account name');
+              return;
+            }
+            var d = Wallet.data.get();
+            var dup = d.accounts.some(function (a) {
+              return a.name.toLowerCase() === trimmed.toLowerCase() && (!isEdit || a.id !== existing.id);
+            });
+            if (dup) {
+              if (Wallet.haptics) Wallet.haptics.error();
+              Wallet.ui.toast('An account with that name already exists');
+              return;
+            }
+            var finalBal = Wallet.ledger.round2(state.isNeg ? -Math.abs(state.balance) : Math.abs(state.balance));
+            Wallet.data.mutate(function (data) {
+              if (isEdit) {
+                var target = data.accounts.find(function (a) { return a.id === existing.id; });
+                if (target) {
+                  target.name = trimmed;
+                  target.icon = state.icon;
+                  target.color = state.color;
+                  target.balance = finalBal;
+                }
+              } else {
+                data.accounts.push({
+                  id: Wallet.uid('acc'),
+                  name: trimmed,
+                  icon: state.icon,
+                  color: state.color,
+                  balance: finalBal
+                });
+              }
+            });
+            if (Wallet.haptics) Wallet.haptics.success();
+            close('saved');
+            Wallet.ui.toast(isEdit ? 'Account updated' : 'Account added');
+          }
+        });
+      }
+    });
+  }
+
+  function renderAccounts(container) {
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    function paint() {
+      Wallet.clear(wrap);
+      var accounts = Wallet.data.get().accounts || [];
+      var listEl = el('div', { className: 'list-group' },
+        accounts.map(function (acc) {
+          var neg = Number(acc.balance) < 0;
+          return Wallet.ui.row({
+            icon: acc.icon,
+            iconColor: acc.color,
+            title: acc.name,
+            trailing: el('span', { className: 'tnum' + (neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance) }),
+            chevron: true,
+            onClick: function () { openAccountEditor(acc); }
+          });
+        })
+      );
+      wrap.appendChild(listEl);
+      wrap.appendChild(Wallet.ui.button({
+        label: 'Add Account',
+        icon: 'plus',
+        variant: 'tonal',
+        block: true,
+        onClick: function () { openAccountEditor(null); }
+      }));
+    }
+
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.registerScreen('settings-accounts', {
+    title: 'Accounts',
+    largeTitle: false,
+    render: renderAccounts
+  });
+})(window.Wallet);
+// --- END 035 ---
+// --- BEGIN 036 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.settingsHub) return;
+  var el = Wallet.el;
+
+  Wallet.settingsHub.addItem('manage', 'Manage', 20, {
+    id: 'manage-expense-cats',
+    order: 20,
+    build: function () {
+      var list = Wallet.data.get().expenseCategories || [];
+      return {
+        icon: 'arrow-up',
+        iconColor: '#D98B8B',
+        title: 'Expense Categories',
+        subtitle: list.length + ' categories',
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-expense-cats'); }
+      };
+    }
+  });
+
+  Wallet.settingsHub.addItem('manage', 'Manage', 20, {
+    id: 'manage-income-cats',
+    order: 30,
+    build: function () {
+      var list = Wallet.data.get().incomeCategories || [];
+      return {
+        icon: 'arrow-down',
+        iconColor: '#7FB89A',
+        title: 'Income Categories',
+        subtitle: list.length + ' categories',
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-income-cats'); }
+      };
+    }
+  });
+
+  function keyFor(type) {
+    return type === 'income' ? 'incomeCategories' : 'expenseCategories';
+  }
+
+  function renderCategoryList(type, container) {
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    function paint() {
+      Wallet.clear(wrap);
+      var list = Wallet.data.get()[keyFor(type)] || [];
+      wrap.appendChild(el('div', { className: 'list-group' },
+        list.map(function (cat) {
+          var subCount = (cat.subcategories || []).length;
+          var subText = subCount + (subCount === 1 ? ' subcategory' : ' subcategories');
+          if (type === 'expense' && cat.monthlyLimit > 0) {
+            subText += ' \u00B7 Limit ' + Wallet.formatBDT(cat.monthlyLimit);
+          }
+          return Wallet.ui.row({
+            icon: cat.icon,
+            iconColor: cat.color,
+            title: cat.name,
+            subtitle: subText,
+            chevron: true,
+            onClick: function () {
+              Wallet.nav.open('settings-edit-cat', { type: type, categoryId: cat.id, title: cat.name });
+            }
+          });
+        })
+      ));
+      wrap.appendChild(Wallet.ui.button({
+        label: 'Add ' + (type === 'income' ? 'Income' : 'Expense') + ' Category',
+        icon: 'plus',
+        variant: 'tonal',
+        block: true,
+        onClick: function () {
+          Wallet.nav.open('settings-edit-cat', { type: type, categoryId: null, title: 'New Category' });
+        }
+      }));
+    }
+
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  function renderEditCategory(container, params) {
+    var type = params.type === 'income' ? 'income' : 'expense';
+    var key = keyFor(type);
+    var isEdit = Boolean(params.categoryId);
+    var data = Wallet.data.get();
+    var existing = isEdit ? (data[key] || []).find(function (c) { return c.id === params.categoryId; }) : null;
+    if (isEdit && !existing) { Wallet.nav.back(); return; }
+
+    var state = {
+      name: existing ? existing.name : '',
+      icon: existing ? existing.icon : 'tag',
+      color: existing ? existing.color : Wallet.CATEGORY_PALETTE[0],
+      monthlyLimit: existing && existing.monthlyLimit ? Number(existing.monthlyLimit) : 0
+    };
+
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    var nameInput = el('input', {
+      type: 'text', className: 'input', value: state.name, maxLength: 32,
+      placeholder: 'Category name',
+      onInput: function (ev) { state.name = ev.target.value; }
+    });
+
+    var iconField = Wallet.ui.iconPickerField({
+      label: 'Category icon', value: state.icon, color: state.color,
+      onChange: function (ic) { state.icon = ic; }
+    });
+
+    var colorGrid = Wallet.ui.palettePicker({
+      colors: Wallet.CATEGORY_PALETTE, value: state.color,
+      onChange: function (hex) { state.color = hex; iconField.setColor(hex); }
+    });
+
+    var limitText = el('span', { className: 'tnum' });
+    function paintLimit() {
+      limitText.textContent = state.monthlyLimit > 0 ? Wallet.formatBDT(state.monthlyLimit) : 'No limit';
+      limitText.className = state.monthlyLimit > 0 ? 'tnum' : 'muted';
+    }
+    paintLimit();
+
+    var limitField = type === 'expense' ? el('div', { className: 'field' },
+      el('label', { className: 'field-label', text: 'Monthly Budget Limit (optional)' }),
+      el('button', {
+        type: 'button', className: 'field-btn',
+        onClick: function () {
+          Wallet.ui.numpad({
+            title: 'Monthly budget limit', subtitle: 'Set 0 to remove limit',
+            initial: state.monthlyLimit, allowZero: true,
+            onConfirm: function (v) { state.monthlyLimit = v; paintLimit(); }
+          });
+        }
+      }, limitText, Wallet.icons.get('edit', 16))
+    ) : null;
+
+    var formCard = Wallet.ui.card('Details', el('div', { className: 'stack-md' },
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Name' }), nameInput),
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Icon' }), iconField),
+      el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Color' }), colorGrid),
+      limitField
+    ));
+
+    var subsSection = el('div', { className: 'stack-sm' });
+    function paintSubs() {
+      Wallet.clear(subsSection);
+      if (!isEdit) return;
+      var fresh = (Wallet.data.get()[key] || []).find(function (c) { return c.id === params.categoryId; });
+      if (!fresh) return;
+      var rows = (fresh.subcategories || []).map(function (sub, idx) {
+        return Wallet.ui.row({
+          icon: sub.icon || fresh.icon, iconColor: fresh.color, smallIcon: true,
+          title: sub.name,
+          trailing: type === 'expense' ? Wallet.ui.tagChip(sub.defaultTag) : null,
+          chevron: true,
+          onClick: function () {
+            if (Wallet.screens['settings-edit-sub']) {
+              Wallet.nav.open('settings-edit-sub', { type: type, categoryId: fresh.id, subIndex: idx, title: sub.name });
+            }
+          }
+        });
+      });
+      subsSection.appendChild(el('section', { className: 'card-section' },
+        el('div', { className: 'card-title-row' },
+          el('h3', { className: 'card-title', text: 'Subcategories' }),
+          Wallet.ui.button({
+            label: 'Add', icon: 'plus', variant: 'ghost', size: 'sm',
+            onClick: function () {
+              if (Wallet.screens['settings-edit-sub']) {
+                Wallet.nav.open('settings-edit-sub', { type: type, categoryId: fresh.id, subIndex: -1, title: 'New Subcategory' });
+              }
+            }
+          })
+        ),
+        rows.length ? el('div', { className: 'list-group' }, rows) : Wallet.ui.empty('tag', 'No subcategories', 'Tap Add to create one.')
+      ));
+    }
+
+    var saveBtn = Wallet.ui.button({
+      label: isEdit ? 'Save Category' : 'Create Category',
+      variant: 'primary', block: true,
+      onClick: function () {
+        var trimmed = state.name.trim();
+        if (!trimmed) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter a category name'); return; }
+        var list = Wallet.data.get()[key] || [];
+        var dup = list.some(function (c) {
+          return c.name.toLowerCase() === trimmed.toLowerCase() && (!isEdit || c.id !== existing.id);
+        });
+        if (dup) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Category already exists'); return; }
+        Wallet.data.mutate(function (d) {
+          if (isEdit) {
+            var target = d[key].find(function (c) { return c.id === existing.id; });
+            if (target) {
+              var oldName = target.name;
+              target.name = trimmed;
+              target.icon = state.icon;
+              target.color = state.color;
+              if (type === 'expense') target.monthlyLimit = state.monthlyLimit > 0 ? state.monthlyLimit : null;
+              d.transactions.forEach(function (tx) {
+                if (tx.type === type && tx.category && tx.category.name === oldName) {
+                  tx.category.name = trimmed;
+                  tx.category.icon = state.icon;
+                  tx.category.color = state.color;
+                }
+              });
+            }
+          } else {
+            var newCat = {
+              id: Wallet.uid(type === 'income' ? 'icat' : 'ecat'),
+              name: trimmed, icon: state.icon, color: state.color,
+              subcategories: [type === 'expense' ? { name: trimmed, icon: state.icon, defaultTag: 'W' } : { name: trimmed, icon: state.icon }]
+            };
+            if (type === 'expense') newCat.monthlyLimit = state.monthlyLimit > 0 ? state.monthlyLimit : null;
+            d[key].push(newCat);
+          }
+        });
+        if (Wallet.haptics) Wallet.haptics.success();
+        Wallet.ui.toast(isEdit ? 'Category saved' : 'Category added');
+        Wallet.nav.back();
+      }
+    });
+
+    var delBtn = isEdit ? Wallet.ui.button({
+      label: 'Delete Category', icon: 'trash', variant: 'danger', block: true,
+      onClick: function () {
+        var d = Wallet.data.get();
+        if ((d[key] || []).length <= 1) {
+          if (Wallet.haptics) Wallet.haptics.error();
+          Wallet.ui.dialog({ title: 'Cannot delete', message: 'You need at least one category.' });
+          return;
+        }
+        if (Wallet.ledger.isCategoryUsed(d, existing.name, type)) {
+          if (Wallet.haptics) Wallet.haptics.error();
+          Wallet.ui.dialog({ title: 'Category in use', message: 'This category cannot be deleted while transactions use it.' });
+          return;
+        }
+        Wallet.ui.confirm({
+          title: 'Delete "' + existing.name + '"?',
+          message: 'This category and its subcategories will be removed.',
+          confirmLabel: 'Delete', danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          Wallet.data.mutate(function (data) {
+            data[key] = data[key].filter(function (c) { return c.id !== existing.id; });
+          });
+          if (Wallet.haptics) Wallet.haptics.success();
+          Wallet.ui.toast('Category deleted');
+          Wallet.nav.back();
+        });
+      }
+    }) : null;
+
+    paintSubs();
+    wrap.appendChild(formCard);
+    if (isEdit) wrap.appendChild(subsSection);
+    wrap.appendChild(saveBtn);
+    if (delBtn) wrap.appendChild(delBtn);
+
+    var off = Wallet.on('data:change', paintSubs);
+    return function () { off(); };
+  }
+
+  Wallet.registerScreen('settings-expense-cats', {
+    title: 'Expense Categories', largeTitle: false,
+    render: function (c) { return renderCategoryList('expense', c); }
+  });
+  Wallet.registerScreen('settings-income-cats', {
+    title: 'Income Categories', largeTitle: false,
+    render: function (c) { return renderCategoryList('income', c); }
+  });
+  Wallet.registerScreen('settings-edit-cat', {
+    title: 'Edit Category', largeTitle: false,
+    render: renderEditCategory
+  });
+})(window.Wallet);
+// --- END 036 ---
+// --- BEGIN 037 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.settingsHub) return;
+  var el = Wallet.el;
+
+  Wallet.settingsHub.addItem('manage', 'Manage', 20, {
+    id: 'manage-tags-info',
+    order: 40,
+    build: function () {
+      return {
+        icon: 'tag',
+        iconColor: '#9A92D6',
+        title: 'Tags Info',
+        subtitle: 'Needs, Wants & Invest (50/30/20)',
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-tags-info'); }
+      };
+    }
+  });
+
+  function renderEditSubcategory(container, params) {
+    var type = params.type === 'income' ? 'income' : 'expense';
+    var key = type === 'income' ? 'incomeCategories' : 'expenseCategories';
+    var data = Wallet.data.get();
+    var cat = (data[key] || []).find(function (c) { return c.id === params.categoryId; });
+    if (!cat) { Wallet.nav.back(); return; }
+
+    var isEdit = typeof params.subIndex === 'number' && params.subIndex >= 0 && params.subIndex < (cat.subcategories || []).length;
+    var existing = isEdit ? cat.subcategories[params.subIndex] : null;
+
+    var state = {
+      name: existing ? existing.name : '',
+      icon: existing ? (existing.icon || cat.icon) : cat.icon,
+      defaultTag: existing && existing.defaultTag ? existing.defaultTag : 'W'
+    };
+
+    var nameInput = el('input', {
+      type: 'text', className: 'input', value: state.name, maxLength: 32,
+      placeholder: 'Subcategory name',
+      onInput: function (ev) { state.name = ev.target.value; }
+    });
+
+    var iconField = Wallet.ui.iconPickerField({
+      label: 'Subcategory icon', value: state.icon, color: cat.color,
+      onChange: function (ic) { state.icon = ic; }
+    });
+
+    var tagBlock = type === 'expense' ? el('div', { className: 'field' },
+      el('label', { className: 'field-label', text: 'Default Tag (Expense only)' }),
+      Wallet.ui.segmented([
+        { value: 'N', label: 'Needs' },
+        { value: 'W', label: 'Wants' },
+        { value: 'I', label: 'Invest' }
+      ], state.defaultTag, function (v) { state.defaultTag = v; })
+    ) : null;
+
+    var wrap = el('div', { className: 'settings-wrap' },
+      Wallet.ui.card(cat.name, el('div', { className: 'stack-md' },
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Name' }), nameInput),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Icon' }), iconField),
+        tagBlock
+      )),
+      Wallet.ui.button({
+        label: isEdit ? 'Save Subcategory' : 'Add Subcategory',
+        variant: 'primary', block: true,
+        onClick: function () {
+          var trimmed = state.name.trim();
+          if (!trimmed) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter a subcategory name'); return; }
+          var freshCat = (Wallet.data.get()[key] || []).find(function (c) { return c.id === cat.id; });
+          if (!freshCat) return;
+          var dup = (freshCat.subcategories || []).some(function (s, idx) {
+            return s.name.toLowerCase() === trimmed.toLowerCase() && (!isEdit || idx !== params.subIndex);
+          });
+          if (dup) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Subcategory already exists'); return; }
+
+          Wallet.data.mutate(function (d) {
+            var target = (d[key] || []).find(function (c) { return c.id === cat.id; });
+            if (!target) return;
+            var obj = type === 'expense'
+              ? { name: trimmed, icon: state.icon, defaultTag: state.defaultTag }
+              : { name: trimmed, icon: state.icon };
+            if (isEdit) {
+              var oldName = target.subcategories[params.subIndex].name;
+              target.subcategories[params.subIndex] = obj;
+              d.transactions.forEach(function (tx) {
+                if (tx.type === type && tx.category && tx.category.name === target.name && tx.subcategory && tx.subcategory.name === oldName) {
+                  tx.subcategory.name = trimmed;
+                  tx.subcategory.icon = state.icon;
+                }
+              });
+            } else {
+              target.subcategories.push(obj);
+            }
+          });
+          if (Wallet.haptics) Wallet.haptics.success();
+          Wallet.ui.toast(isEdit ? 'Subcategory saved' : 'Subcategory added');
+          Wallet.nav.back();
+        }
+      })
+    );
+
+    if (isEdit) {
+      wrap.appendChild(Wallet.ui.button({
+        label: 'Delete Subcategory', icon: 'trash', variant: 'danger', block: true,
+        onClick: function () {
+          var d = Wallet.data.get();
+          var freshCat = (d[key] || []).find(function (c) { return c.id === cat.id; });
+          if (!freshCat || freshCat.subcategories.length <= 1) {
+            if (Wallet.haptics) Wallet.haptics.error();
+            Wallet.ui.dialog({ title: 'Cannot delete', message: 'A category must keep at least one subcategory.' });
+            return;
+          }
+          var used = d.transactions.some(function (tx) {
+            return tx.type === type && tx.category && tx.category.name === freshCat.name && tx.subcategory && tx.subcategory.name === existing.name;
+          });
+          if (used) {
+            if (Wallet.haptics) Wallet.haptics.error();
+            Wallet.ui.dialog({ title: 'Subcategory in use', message: 'This subcategory cannot be deleted while transactions use it.' });
+            return;
+          }
+          Wallet.ui.confirm({
+            title: 'Delete "' + existing.name + '"?',
+            message: 'This subcategory will be removed from ' + freshCat.name + '.',
+            confirmLabel: 'Delete', danger: true
+          }).then(function (ok) {
+            if (!ok) return;
+            Wallet.data.mutate(function (dataObj) {
+              var target = (dataObj[key] || []).find(function (c) { return c.id === cat.id; });
+              if (target) target.subcategories.splice(params.subIndex, 1);
+            });
+            if (Wallet.haptics) Wallet.haptics.success();
+            Wallet.ui.toast('Subcategory deleted');
+            Wallet.nav.back();
+          });
+        }
+      }));
+    }
+
+    container.appendChild(wrap);
+  }
+
+  function renderTagsInfo(container) {
+    var items = [
+      { tag: 'N', title: 'Needs', pct: '50% target', color: 'var(--needs)', desc: 'Essential everyday spending you must cover: groceries, rent, bills, fuel, public transport, medicine, doctor visits, tuition, household basics, and family support.' },
+      { tag: 'W', title: 'Wants', pct: '30% target', color: 'var(--wants)', desc: 'Flexible lifestyle spending: dining out, snacks, ride share, clothing, electronics, movies, subscriptions, hobbies, beauty, gifts, and donations.' },
+      { tag: 'I', title: 'Invest', pct: '20% target', color: 'var(--invest)', desc: 'Spending that grows your skills, business, or future wealth: savings allocations, trading, books & courses, business stock purchases, and supplies.' }
+    ];
+
+    var wrap = el('div', { className: 'settings-wrap' },
+      el('div', { className: 'stack-md' },
+        items.map(function (it) {
+          return el('div', { className: 'tag-info-card', style: { '--tag-col': it.color } },
+            el('div', { className: 'tag-info-head' },
+              el('div', { className: 'row-gap' }, Wallet.ui.tagChip(it.tag), el('strong', { text: it.title })),
+              el('span', { className: 'tag-pct', text: it.pct })
+            ),
+            el('div', { className: 'muted', text: it.desc })
+          );
+        })
+      ),
+      Wallet.ui.card('How tags work', el('div', { className: 'stack-sm muted' },
+        el('div', { text: '1. Every expense subcategory has a default tag (Needs, Wants, or Invest) that fills in automatically when adding an expense.' }),
+        el('div', { text: '2. You can override the tag on any individual expense before saving.' }),
+        el('div', { text: '3. Tags apply to expenses only. Income, transfers, and loan transactions are excluded from Needs / Wants / Invest.' })
+      ))
+    );
+    container.appendChild(wrap);
+  }
+
+  Wallet.registerScreen('settings-edit-sub', { title: 'Edit Subcategory', largeTitle: false, render: renderEditSubcategory });
+  Wallet.registerScreen('settings-tags-info', { title: 'Tags Info', largeTitle: false, render: renderTagsInfo });
+})(window.Wallet);
+// --- END 037 ---
+// --- BEGIN 039 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
+  var el = Wallet.el;
+  var extraBuilders = [];
+
+  function findCatSub(data, type, catId, subName, catName) {
+    var list = type === 'income' ? (data.incomeCategories || []) : (data.expenseCategories || []);
+    if (!list.length) return { cat: null, sub: null };
+    var cat = list.find(function (c) { return (catId && c.id === catId) || (catName && c.name === catName); }) || list[0];
+    var subs = cat.subcategories || [];
+    var sub = subs.find(function (s) { return subName && s.name === subName; }) || subs[0] || { name: cat.name, icon: cat.icon, defaultTag: 'W' };
+    return { cat: cat, sub: sub };
+  }
+
+  function buildTxForm(params, onDone) {
+    params = params || {};
+    var data = Wallet.data.get();
+    var accounts = data.accounts || [];
+    var existing = params.txId ? data.transactions.find(function (t) { return t.id === params.txId; }) : null;
+    var isEdit = Boolean(existing);
+    var lu = (data.settings && data.settings.lastUsed) || {};
+
+    var initType = isEdit ? existing.type : (params.prefillType || lu.type || 'expense');
+    var initAcc = isEdit
+      ? (Wallet.ledger.findAccount(data, existing.account) || accounts[0])
+      : (Wallet.ledger.findAccount(data, lu.accountId) || accounts[0]);
+    var initDest = isEdit && existing.destAccount
+      ? Wallet.ledger.findAccount(data, existing.destAccount)
+      : accounts.find(function (a) { return initAcc && a.id !== initAcc.id; }) || null;
+    var cs = isEdit
+      ? findCatSub(data, initType, null, existing.subcategory && existing.subcategory.name, existing.category && existing.category.name)
+      : findCatSub(data, initType, lu.categoryId, lu.subcategoryName, null);
+
+    var state = {
+      type: initType,
+      amount: isEdit ? existing.amount : (Number(params.prefillAmount) || 0),
+      accountId: initAcc ? initAcc.id : '',
+      destAccountId: initDest ? initDest.id : '',
+      cat: cs.cat,
+      sub: cs.sub,
+      tag: isEdit ? (existing.tag || (cs.sub && cs.sub.defaultTag) || 'W') : ((cs.sub && cs.sub.defaultTag) || 'W'),
+      date: isEdit ? existing.date : Wallet.todayISO(),
+      note: isEdit ? (existing.note || '') : '',
+      itemizedLines: isEdit && Array.isArray(existing.itemizedLines) ? existing.itemizedLines.map(function (x) { return Object.assign({}, x); }) : []
+    };
+
+    var amtNum = el('div', { className: 'tx-amount-num tnum' });
+    var amtHero = el('button', {
+      type: 'button', className: 'tx-amount-hero',
+      onClick: function () {
+        Wallet.ui.numpad({
+          title: 'Transaction amount', initial: state.amount,
+          onConfirm: function (v) { state.amount = v; paintHero(); }
+        });
+      }
+    }, amtNum, el('div', { className: 'tx-amount-hint' }, Wallet.icons.get('edit', 14), el('span', { text: 'Tap to enter amount' })));
+
+    function paintHero() {
+      var col = state.type === 'income' ? 'var(--income)' : (state.type === 'expense' ? 'var(--expense)' : 'var(--accent)');
+      amtHero.style.setProperty('--tx-col', col);
+      amtNum.textContent = Wallet.formatBDT(state.amount);
+    }
+
+    var catFieldWrap = el('div', { className: 'field' });
+    var destFieldWrap = el('div', { className: 'field' });
+    var tagFieldWrap = el('div', { className: 'field' });
+
+    var tagSeg = Wallet.ui.segmented([
+      { value: 'N', label: 'Needs' },
+      { value: 'W', label: 'Wants' },
+      { value: 'I', label: 'Invest' }
+    ], state.tag, function (v) { state.tag = v; });
+    tagFieldWrap.appendChild(el('label', { className: 'field-label', text: 'Tag' }));
+    tagFieldWrap.appendChild(tagSeg);
+
+    var catBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        var cats = state.type === 'income' ? (data.incomeCategories || []) : (data.expenseCategories || []);
+        var groups = cats.map(function (c) {
+          return {
+            label: c.name, icon: c.icon, color: c.color,
+            items: (c.subcategories || []).map(function (s) {
+              return { value: c.id + '::' + s.name, label: s.name, icon: s.icon || c.icon, color: c.color, badge: state.type === 'expense' ? s.defaultTag : null, cat: c, sub: s };
+            })
+          };
+        });
+        Wallet.ui.dropdown({
+          title: 'Category & Subcategory', groups: groups, searchable: true,
+          value: state.cat && state.sub ? (state.cat.id + '::' + state.sub.name) : null,
+          onSelect: function (val, item) {
+            if (!item) return;
+            state.cat = item.cat;
+            state.sub = item.sub;
+            if (state.type === 'expense' && item.sub.defaultTag) {
+              state.tag = item.sub.defaultTag;
+              tagSeg.setValue(state.tag);
+            }
+            paintCatBtn();
+          }
+        });
+      }
+    });
+    catFieldWrap.appendChild(el('label', { className: 'field-label', text: 'Category' }));
+    catFieldWrap.appendChild(catBtn);
+
+    function paintCatBtn() {
+      Wallet.clear(catBtn);
+      var lbl = state.cat && state.sub ? (state.cat.name + ' \u00B7 ' + state.sub.name) : 'Select category';
+      catBtn.appendChild(el('span', { className: 'row-gap' },
+        state.cat ? Wallet.ui.itemIcon((state.sub && state.sub.icon) || state.cat.icon, state.cat.color, true) : null,
+        el('span', { className: 'dd-item-label', text: lbl })
+      ));
+      catBtn.appendChild(Wallet.icons.get('chevron-down', 18));
+    }
+
+    function makeAccountPicker(labelText, getId, setId) {
+      var btn = el('button', {
+        type: 'button', className: 'field-btn',
+        onClick: function () {
+          Wallet.ui.dropdown({
+            title: labelText,
+            value: getId(),
+            items: accounts.map(function (a) {
+              return { value: a.id, label: a.name, subtitle: Wallet.formatBDT(a.balance), icon: a.icon, color: a.color };
+            }),
+            onSelect: function (val) { setId(val); paintBtn(); }
+          });
+        }
+      });
+      function paintBtn() {
+        Wallet.clear(btn);
+        var acc = accounts.find(function (a) { return a.id === getId(); });
+        btn.appendChild(el('span', { className: 'row-gap' },
+          acc ? Wallet.ui.itemIcon(acc.icon, acc.color, true) : null,
+          el('span', { className: 'dd-item-label', text: acc ? acc.name : 'Select account' })
+        ));
+        btn.appendChild(Wallet.icons.get('chevron-down', 18));
+      }
+      paintBtn();
+      return { btn: btn, paint: paintBtn };
+    }
+
+    var accPick = makeAccountPicker('Account', function () { return state.accountId; }, function (v) { state.accountId = v; });
+    var destPick = makeAccountPicker('To Account', function () { return state.destAccountId; }, function (v) { state.destAccountId = v; });
+    destFieldWrap.appendChild(el('label', { className: 'field-label', text: 'To Account' }));
+    destFieldWrap.appendChild(destPick.btn);
+
+    var dateValEl = el('span', { text: Wallet.formatFullDate(state.date) });
+    var dateBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.calendar({
+          title: 'Transaction date', value: state.date,
+          onSelect: function (iso) { state.date = iso; dateValEl.textContent = Wallet.formatFullDate(iso); }
+        });
+      }
+    }, el('span', { className: 'row-gap' }, Wallet.icons.get('calendar', 18), dateValEl), Wallet.icons.get('chevron-down', 18));
+
+    var noteInput = el('textarea', {
+      className: 'tx-note-input', rows: 2, placeholder: 'Add a note (optional)', value: state.note,
+      onInput: function (ev) { state.note = ev.target.value; }
+    });
+
+    function syncTypeVisibility() {
+      var isTransfer = state.type === 'transfer';
+      catFieldWrap.classList.toggle('hidden', isTransfer);
+      destFieldWrap.classList.toggle('hidden', !isTransfer);
+      tagFieldWrap.classList.toggle('hidden', state.type !== 'expense');
+      if (!isTransfer) {
+        var nextCS = findCatSub(data, state.type, state.cat && state.cat.id, state.sub && state.sub.name, state.cat && state.cat.name);
+        state.cat = nextCS.cat;
+        state.sub = nextCS.sub;
+        if (state.type === 'expense' && state.sub && state.sub.defaultTag && !isEdit) {
+          state.tag = state.sub.defaultTag;
+          tagSeg.setValue(state.tag);
+        }
+        paintCatBtn();
+      }
+      paintHero();
+    }
+
+    var typeSeg = Wallet.ui.segmented([
+      { value: 'expense', label: 'Expense' },
+      { value: 'income', label: 'Income' },
+      { value: 'transfer', label: 'Transfer' }
+    ], state.type, function (v) { state.type = v; syncTypeVisibility(); });
+
+    var extrasSlot = el('div', { className: 'stack-sm' });
+    extraBuilders.forEach(function (fn) {
+      var node = fn(state);
+      if (node) extrasSlot.appendChild(node);
+    });
+
+    function onSave() {
+      if (!(state.amount > 0)) {
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.toast('Tap the amount to enter a value');
+        return;
+      }
+      if (state.type === 'transfer' && state.accountId === state.destAccountId) {
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.toast('Cannot transfer to the same account');
+        return;
+      }
+      var payload = {
+        amount: state.amount, type: state.type, date: state.date, note: state.note.trim(),
+        account: state.accountId, destAccount: state.type === 'transfer' ? state.destAccountId : null,
+        categoryId: state.cat ? state.cat.id : null,
+        category: state.type === 'transfer'
+          ? { name: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
+          : (state.cat ? { name: state.cat.name, icon: state.cat.icon, color: state.cat.color } : { name: 'Other', icon: 'tag', color: '#9B96A3' }),
+        subcategory: state.type === 'transfer'
+          ? { name: 'Transfer', icon: 'transfer' }
+          : (state.sub ? { name: state.sub.name, icon: state.sub.icon || (state.cat && state.cat.icon) || 'tag' } : { name: 'Other', icon: 'tag' }),
+        tag: state.type === 'expense' ? state.tag : null,
+        itemizedLines: state.itemizedLines,
+        needsReview: false
+      };
+
+      var res = isEdit
+        ? Wallet.ledger.updateTransaction(existing.id, payload)
+        : Wallet.ledger.addTransaction(payload, { rememberLast: true });
+
+      if (!res.ok) {
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.toast(res.error || 'Could not save transaction');
+        return;
+      }
+      if (Wallet.haptics) Wallet.haptics.success();
+      Wallet.emit('tx:saved', { tx: res.tx, isEdit: isEdit });
+      if (typeof onDone === 'function') onDone(res.tx);
+      if (typeof params.onSaved === 'function') params.onSaved(res.tx);
+      Wallet.ui.toast(isEdit ? 'Transaction updated' : 'Transaction saved');
+    }
+
+    var form = el('div', { className: 'tx-form' },
+      isEdit && existing.needsReview ? Wallet.ui.banner({ variant: 'warn', text: 'Complete details and save to clear Needs Review.' }) : null,
+      typeSeg,
+      amtHero,
+      el('div', { className: 'card stack-md' },
+        catFieldWrap,
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Account' }), accPick.btn),
+        destFieldWrap,
+        tagFieldWrap,
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Date' }), dateBtn),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Note' }), noteInput),
+        extrasSlot
+      ),
+      el('div', { className: 'tx-form-actions' },
+        Wallet.ui.button({ label: isEdit ? 'Save Changes' : 'Save Transaction', variant: 'primary', block: true, onClick: onSave }),
+        isEdit ? Wallet.ui.button({
+          label: 'Delete Transaction', icon: 'trash', variant: 'danger', block: true,
+          onClick: function () {
+            if (Wallet.tx && Wallet.tx.confirmDelete) Wallet.tx.confirmDelete(existing, onDone);
+          }
+        }) : null
+      )
+    );
+
+    syncTypeVisibility();
+    return form;
+  }
+
+  function openForm(params) {
+    params = params || {};
+    var layout = Wallet.device ? Wallet.device.getLayout() : 'compact';
+    if (layout === 'medium' || layout === 'expanded') {
+      var ref = null;
+      ref = Wallet.ui.sheet({
+        title: params.txId ? 'Edit Transaction' : 'Add Transaction',
+        maxWidth: '560px',
+        body: function (close) { return buildTxForm(params, function () { close('saved'); }); }
+      });
+      return ref;
+    }
+    Wallet.nav.open('add-tx', Object.assign({ title: params.txId ? 'Edit Transaction' : 'Add Transaction' }, params));
+  }
+
+  Wallet.registerScreen('add-tx', {
+    title: 'Add Transaction', largeTitle: false,
+    render: function (container, params) {
+      container.appendChild(buildTxForm(params, function () { Wallet.nav.back(); }));
+    }
+  });
+
+  Wallet.tx = Object.assign(Wallet.tx || {}, {
+    openForm: openForm,
+    registerExtraField: function (fn) { extraBuilders.push(fn); }
+  });
+})(window.Wallet);
+// --- END 039 ---
+// --- BEGIN 040 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
+
+  function confirmDelete(tx, onDone) {
+    if (!tx) return;
+    Wallet.ui.confirm({
+      title: 'Delete transaction?',
+      message: Wallet.formatBDT(tx.amount) + ' (' + ((tx.subcategory && tx.subcategory.name) || (tx.category && tx.category.name) || tx.type) + ') will be removed and your account balance updated.',
+      confirmLabel: 'Delete',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      var res = Wallet.ledger.deleteTransaction(tx.id);
+      if (!res.ok) {
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.toast(res.error || 'Could not delete transaction');
+        return;
+      }
+      var removed = res.removed;
+      if (Wallet.haptics) Wallet.haptics.success();
+      if (typeof onDone === 'function') onDone(null);
+
+      Wallet.ui.toast('Transaction deleted', {
+        actionLabel: 'Undo',
+        duration: 5500,
+        onAction: function () {
+          Wallet.ledger.restoreTransaction(removed);
+          if (Wallet.haptics) Wallet.haptics.success();
+          Wallet.ui.toast('Transaction restored');
+        }
+      });
+    });
+  }
+
+  function openQuickEntry() {
+    var data = Wallet.data.get();
+    var accounts = data.accounts || [];
+    var lu = (data.settings && data.settings.lastUsed) || {};
+    var acc = Wallet.ledger.findAccount(data, lu.accountId) || accounts[0];
+    if (!acc) {
+      Wallet.ui.toast('Add an account first in Settings');
+      return;
+    }
+
+    var deferredDetailsAmount = null;
+
+    Wallet.ui.numpad({
+      title: 'Quick Entry',
+      subtitle: 'Quick Save uses ' + acc.name + ' (Needs Review)',
+      initial: 0,
+      onClose: function () {
+        if (deferredDetailsAmount != null) {
+          var amt = deferredDetailsAmount;
+          deferredDetailsAmount = null;
+          setTimeout(function () {
+            Wallet.tx.openForm({ prefillAmount: amt });
+          }, 40);
+        }
+      },
+      actions: [
+        {
+          label: 'Quick Save',
+          variant: 'tonal',
+          requirePositive: true,
+          onClick: function (val, close) {
+            var res = Wallet.ledger.addTransaction({
+              amount: val,
+              type: 'expense',
+              date: Wallet.todayISO(),
+              note: '',
+              account: acc.id,
+              category: { name: 'Other', icon: 'more-horiz', color: '#9B96A3' },
+              subcategory: { name: 'Quick Entry', icon: 'clock' },
+              tag: 'W',
+              needsReview: true
+            }, { rememberAccountOnly: true });
+
+            if (!res.ok) {
+              if (Wallet.haptics) Wallet.haptics.error();
+              Wallet.ui.toast(res.error || 'Could not save');
+              return;
+            }
+            if (Wallet.haptics) Wallet.haptics.success();
+            Wallet.emit('tx:saved', { tx: res.tx, isEdit: false });
+            close('quick-save');
+            Wallet.ui.toast('Saved to ' + acc.name + ' (Needs Review)');
+          }
+        },
+        {
+          label: 'Add Details',
+          variant: 'primary',
+          primary: true,
+          requirePositive: true,
+          onClick: function (val, close) {
+            deferredDetailsAmount = val;
+            close('add-details');
+          }
+        }
+      ]
+    });
+  }
+
+  if (Wallet.shell && Wallet.shell.setAddHandler) {
+    Wallet.shell.setAddHandler(function (source) {
+      if (source === 'fab') openQuickEntry();
+      else Wallet.tx.openForm();
+    });
+  }
+
+  Wallet.tx = Object.assign(Wallet.tx || {}, {
+    confirmDelete: confirmDelete,
+    openQuickEntry: openQuickEntry
+  });
+})(window.Wallet);
+// --- END 040 ---
+// --- BEGIN 042 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
+  var el = Wallet.el;
+
+  var PERIODS = [
+    { id: 'today', label: 'Today' },
+    { id: 'this-week', label: 'This Week' },
+    { id: 'last-7', label: 'Last 7 Days' },
+    { id: 'this-month', label: 'This Month' },
+    { id: 'last-30', label: 'Last 30 Days' },
+    { id: 'last-month', label: 'Last Month' },
+    { id: 'range', label: 'Date Range' },
+    { id: 'all', label: 'All' }
+  ];
+
+  function getPeriodBounds(key, customRange) {
+    var now = new Date();
+    var today = Wallet.toISO(now);
+    if (key === 'today') return { start: today, end: today };
+    if (key === 'this-week') {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      d.setDate(d.getDate() - d.getDay());
+      return { start: Wallet.toISO(d), end: today };
+    }
+    if (key === 'last-7') {
+      var d7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+      return { start: Wallet.toISO(d7), end: today };
+    }
+    if (key === 'this-month') {
+      return { start: Wallet.toISO(new Date(now.getFullYear(), now.getMonth(), 1)), end: Wallet.toISO(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    }
+    if (key === 'last-30') {
+      var d30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
+      return { start: Wallet.toISO(d30), end: today };
+    }
+    if (key === 'last-month') {
+      return { start: Wallet.toISO(new Date(now.getFullYear(), now.getMonth() - 1, 1)), end: Wallet.toISO(new Date(now.getFullYear(), now.getMonth(), 0)) };
+    }
+    if (key === 'range' && customRange && customRange.start) {
+      return { start: customRange.start, end: customRange.end || customRange.start };
+    }
+    return { start: null, end: null };
+  }
+
+  function filterTransactions(data, periodKey, customRange, accountId) {
+    var bounds = getPeriodBounds(periodKey, customRange);
+    var accObj = accountId ? Wallet.ledger.findAccount(data, accountId) : null;
+    return (data.transactions || []).filter(function (tx) {
+      if (bounds.start && tx.date < bounds.start) return false;
+      if (bounds.end && tx.date > bounds.end) return false;
+      if (accObj) {
+        var matchSrc = tx.account === accObj.id || tx.account === accObj.name;
+        var matchDst = tx.destAccount === accObj.id || tx.destAccount === accObj.name;
+        if (!matchSrc && !matchDst) return false;
+      }
+      return true;
+    });
+  }
+
+  function calcTotals(txs) {
+    var inc = 0, exp = 0;
+    for (var i = 0; i < txs.length; i++) {
+      var tx = txs[i];
+      if (tx.type === 'transfer') continue;
+      if (tx.isLoan && !tx.isLoanInterest) continue;
+      if (tx.type === 'income') inc += Number(tx.amount) || 0;
+      else if (tx.type === 'expense') exp += Number(tx.amount) || 0;
+    }
+    return { income: Wallet.ledger.round2(inc), expense: Wallet.ledger.round2(exp) };
+  }
+
+  function buildBalanceCard(data) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var total = Wallet.ledger.totalBalance(data);
+    var eyeBtn = el('button', {
+      type: 'button',
+      className: 'eye-btn',
+      'aria-label': hidden ? 'Show amounts' : 'Hide amounts',
+      onClick: function () {
+        Wallet.data.mutate(function (d) { d.settings.hideAmounts = !d.settings.hideAmounts; });
+      }
+    }, Wallet.icons.get(hidden ? 'eye-off' : 'eye', 20));
+
+    return Wallet.ui.card(null, el('div', { className: 'balance-card' },
+      el('div', { className: 'balance-top' },
+        el('span', { className: 'muted', text: 'Total Balance' }),
+        eyeBtn
+      ),
+      el('div', {
+        className: 'balance-amt tnum' + (!hidden && total < 0 ? ' amt-neg' : ''),
+        text: Wallet.formatBDT(total, { hidden: hidden })
+      })
+    ));
+  }
+
+  function buildAccountsCard(data, selectedAccId, onSelectAccount) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var accounts = data.accounts || [];
+    var clearBtn = selectedAccId ? Wallet.ui.button({
+      label: 'Clear filter', variant: 'ghost', size: 'sm',
+      onClick: function () { onSelectAccount(null); }
+    }) : null;
+
+    var grid = el('div', { className: 'acc-grid' },
+      accounts.map(function (acc) {
+        var on = selectedAccId === acc.id;
+        var neg = Number(acc.balance) < 0;
+        return el('button', {
+          type: 'button',
+          className: 'acc-tile card-tap' + (on ? ' is-selected' : ''),
+          onClick: function () { onSelectAccount(on ? null : acc.id); }
+        },
+          el('div', { className: 'acc-tile-head' },
+            Wallet.ui.itemIcon(acc.icon, acc.color, true),
+            el('span', { className: 'acc-tile-name', text: acc.name })
+          ),
+          el('div', {
+            className: 'acc-tile-bal tnum' + (!hidden && neg ? ' amt-neg' : ''),
+            text: Wallet.formatBDT(acc.balance, { hidden: hidden })
+          })
+        );
+      })
+    );
+    return Wallet.ui.card('Accounts', grid, clearBtn);
+  }
+
+  function buildPeriodStrip(periodKey, customRange, onChange) {
+    return el('div', { className: 'period-strip', role: 'tablist', 'aria-label': 'Period filter' },
+      PERIODS.map(function (p) {
+        var on = p.id === periodKey;
+        var label = p.label;
+        if (p.id === 'range' && on && customRange && customRange.start) {
+          label = Wallet.formatShortDate(customRange.start) + ' \u2013 ' + Wallet.formatShortDate(customRange.end || customRange.start);
+        }
+        return el('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': on ? 'true' : 'false',
+          className: 'chip' + (on ? ' is-active' : ''),
+          onClick: function () {
+            if (p.id === 'range') {
+              Wallet.ui.calendar({
+                title: 'Select date range', range: true,
+                start: customRange && customRange.start, end: customRange && customRange.end,
+                onSelect: function (r) { onChange('range', r); }
+              });
+            } else {
+              onChange(p.id, null);
+            }
+          },
+          text: label
+        });
+      })
+    );
+  }
+
+  function buildTotalsRow(data, txs) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var sums = calcTotals(txs);
+    return el('div', { className: 'totals-row' },
+      el('div', { className: 'total-box' },
+        el('div', { className: 'total-label' }, Wallet.icons.get('arrow-down', 15), el('span', { text: 'Income' })),
+        el('div', { className: 'total-val amt-inc tnum', text: Wallet.formatBDT(sums.income, { hidden: hidden, abs: true }) })
+      ),
+      el('div', { className: 'total-box' },
+        el('div', { className: 'total-label' }, Wallet.icons.get('arrow-up', 15), el('span', { text: 'Expense' })),
+        el('div', { className: 'total-val amt-exp tnum', text: Wallet.formatBDT(sums.expense, { hidden: hidden, abs: true }) })
+      )
+    );
+  }
+
+  function buildNeedsReviewRow(data) {
+    var list = (data.transactions || []).filter(function (t) { return t.needsReview; });
+    if (!list.length) return null;
+    return el('div', { className: 'list-group' },
+      Wallet.ui.row({
+        icon: 'clock',
+        iconColor: '#E0B070',
+        title: 'Needs Review (' + list.length + ')',
+        subtitle: 'Quick entries waiting for details',
+        trailing: el('span', { className: 'chip chip-review', text: 'Review' }),
+        chevron: true,
+        onClick: function () { Wallet.nav.open('needs-review'); }
+      })
+    );
+  }
+
+  function renderNeedsReviewScreen(container) {
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+    function paint() {
+      Wallet.clear(wrap);
+      var data = Wallet.data.get();
+      var hidden = Boolean(data.settings && data.settings.hideAmounts);
+      var items = (data.transactions || []).filter(function (t) { return t.needsReview; });
+      if (!items.length) {
+        wrap.appendChild(Wallet.ui.empty('check-circle', 'All caught up', 'No transactions need review.'));
+        return;
+      }
+      wrap.appendChild(el('div', { className: 'list-group' },
+        items.map(function (tx) {
+          var acc = Wallet.ledger.findAccount(data, tx.account);
+          return Wallet.ui.row({
+            icon: (tx.subcategory && tx.subcategory.icon) || 'clock',
+            iconColor: (tx.category && tx.category.color) || '#E0B070',
+            title: (tx.subcategory && tx.subcategory.name) || 'Quick Entry',
+            subtitle: (acc ? acc.name + ' \u00B7 ' : '') + Wallet.formatShortDate(tx.date),
+            trailing: el('div', { className: 'tx-row-right' },
+              el('span', { className: 'chip chip-review', text: 'Review' }),
+              el('span', { className: 'tx-amt tnum amt-exp', text: Wallet.formatBDT(tx.amount, { hidden: hidden, abs: true }) })
+            ),
+            onClick: function () { if (Wallet.tx) Wallet.tx.openForm({ txId: tx.id }); }
+          });
+        })
+      ));
+    }
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.registerScreen('needs-review', { title: 'Needs Review', largeTitle: false, render: renderNeedsReviewScreen });
+
+  Wallet.home = Object.assign(Wallet.home || {}, {
+    PERIODS: PERIODS,
+    getPeriodBounds: getPeriodBounds,
+    filterTransactions: filterTransactions,
+    calcTotals: calcTotals,
+    buildBalanceCard: buildBalanceCard,
+    buildAccountsCard: buildAccountsCard,
+    buildPeriodStrip: buildPeriodStrip,
+    buildTotalsRow: buildTotalsRow,
+    buildNeedsReviewRow: buildNeedsReviewRow
+  });
+})(window.Wallet);
+// --- END 042 ---
+// --- BEGIN 043 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui) return;
+  var el = Wallet.el;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function svgNode(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
+    }
+    return n;
+  }
+
+  function groupExpenses(data, txs, drillCatName) {
+    var map = Object.create(null);
+    var catColorMap = Object.create(null);
+    (data.expenseCategories || []).forEach(function (c) { catColorMap[c.name] = c.color; });
+
+    for (var i = 0; i < txs.length; i++) {
+      var tx = txs[i];
+      if (tx.type !== 'expense') continue;
+      if (tx.isLoan && !tx.isLoanInterest) continue;
+      var cName = (tx.category && tx.category.name) || 'Other';
+      var cColor = catColorMap[cName] || (tx.category && tx.category.color) || '#9B96A3';
+      if (drillCatName) {
+        if (cName !== drillCatName) continue;
+        var sName = (tx.subcategory && tx.subcategory.name) || cName;
+        if (!map[sName]) map[sName] = { name: sName, amount: 0, color: cColor };
+        map[sName].amount += Number(tx.amount) || 0;
+      } else {
+        if (!map[cName]) map[cName] = { name: cName, amount: 0, color: cColor };
+        map[cName].amount += Number(tx.amount) || 0;
+      }
+    }
+    return Object.keys(map).map(function (k) {
+      map[k].amount = Wallet.ledger.round2(map[k].amount);
+      return map[k];
+    }).sort(function (a, b) { return b.amount - a.amount; });
+  }
+
+  function drawColumnChart(wrap, items) {
+    Wallet.clear(wrap);
+    if (!items.length) return;
+    var W = Math.max(260, Math.round(wrap.clientWidth || 320));
+    var H = 156;
+    var padTop = 10, padBottom = 26, padX = 8;
+    var plotH = H - padTop - padBottom;
+    var maxVal = Math.max.apply(null, items.map(function (x) { return x.amount; })) || 1;
+    var count = items.length;
+    var slotW = (W - padX * 2) / count;
+    var barW = Math.max(8, Math.min(34, slotW * 0.62));
+
+    var svg = svgNode('svg', {
+      class: 'cat-chart-svg',
+      viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img',
+      'aria-label': 'Spending by category column chart',
+      style: 'pointer-events:none'
+    });
+
+    svg.appendChild(svgNode('line', {
+      x1: padX, y1: padTop + plotH, x2: W - padX, y2: padTop + plotH,
+      stroke: 'var(--border)', 'stroke-width': 1
+    }));
+
+    items.forEach(function (it, idx) {
+      var h = Math.max(4, (it.amount / maxVal) * (plotH - 4));
+      var cx = padX + slotW * idx + slotW / 2;
+      var x = cx - barW / 2;
+      var y = padTop + plotH - h;
+      var rx = Math.min(6, barW / 2, h / 2);
+
+      svg.appendChild(svgNode('rect', {
+        x: x.toFixed(1), y: y.toFixed(1), width: barW.toFixed(1), height: h.toFixed(1),
+        rx: rx.toFixed(1), fill: it.color
+      }));
+
+      var maxChars = count > 8 ? 3 : (count > 5 ? 5 : 8);
+      var lbl = it.name.length > maxChars ? it.name.slice(0, maxChars) : it.name;
+      var txt = svgNode('text', {
+        x: cx.toFixed(1), y: (H - 8).toFixed(1),
+        'text-anchor': 'middle', fill: 'var(--text-2)',
+        'font-size': count > 8 ? '9' : '10', 'font-family': 'inherit'
+      });
+      txt.textContent = lbl;
+      svg.appendChild(txt);
+    });
+
+    wrap.appendChild(svg);
+  }
+
+  function buildSpendingByCategoryCard(data, txs, opts) {
+    opts = opts || {};
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var drillCat = opts.initialDrill || null;
+    var cleanups = opts.cleanups || [];
+
+    var chartWrap = el('div', { className: 'cat-chart-wrap' });
+    var listWrap = el('div', { className: 'cat-spend-list' });
+    var headAction = el('div');
+    var titleEl = el('h3', { className: 'card-title', text: opts.title || 'Spending by Category' });
+    var currentItems = [];
+
+    function paint() {
+      currentItems = groupExpenses(data, txs, drillCat);
+      titleEl.textContent = drillCat ? drillCat : (opts.title || 'Spending by Category');
+      Wallet.clear(headAction);
+      if (drillCat) {
+        headAction.appendChild(el('button', {
+          type: 'button', className: 'drill-back',
+          onClick: function () { drillCat = null; paint(); }
+        }, Wallet.icons.get('chevron-left', 16), el('span', { text: 'Back' })));
+      }
+
+      Wallet.clear(listWrap);
+      if (!currentItems.length) {
+        Wallet.clear(chartWrap);
+        listWrap.appendChild(Wallet.ui.empty('analytics', 'No expenses', 'Expenses for this period will appear here.'));
+        return;
+      }
+
+      drawColumnChart(chartWrap, currentItems);
+
+      currentItems.forEach(function (it) {
+        var rowEl = el(drillCat ? 'div' : 'button', {
+          type: drillCat ? null : 'button',
+          className: 'cat-spend-row' + (drillCat ? '' : ' list-row-tap'),
+          onClick: drillCat ? null : function () { drillCat = it.name; paint(); }
+        },
+          el('span', { className: 'row-gap', style: { minWidth: '0', flex: '1 1 auto' } },
+            el('span', { className: 'cat-dot', style: { background: it.color } }),
+            el('span', { className: 'row-title', text: it.name })
+          ),
+          el('span', { className: 'row-gap' },
+            el('span', { className: 'tnum', style: { fontWeight: '600' }, text: Wallet.formatBDT(it.amount, { hidden: hidden, abs: true }) }),
+            !drillCat ? Wallet.icons.get('chevron-right', 16) : null
+          )
+        );
+        listWrap.appendChild(rowEl);
+      });
+    }
+
+    var section = el('section', { className: 'card-section' },
+      el('div', { className: 'card-title-row' }, titleEl, headAction),
+      el('div', { className: 'card' }, chartWrap, listWrap)
+    );
+
+    paint();
+
+    if (typeof ResizeObserver === 'function') {
+      var redraw = Wallet.debounce(function () {
+        if (currentItems.length && chartWrap.isConnected) drawColumnChart(chartWrap, currentItems);
+      }, 120);
+      var ro = new ResizeObserver(redraw);
+      ro.observe(chartWrap);
+      cleanups.push(function () { ro.disconnect(); });
+    }
+
+    return section;
+  }
+
+  Wallet.home = Object.assign(Wallet.home || {}, {
+    buildSpendingByCategoryCard: buildSpendingByCategoryCard
+  });
+})(window.Wallet);
+// --- END 043 ---
+// --- BEGIN 044 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.home) return;
+  var el = Wallet.el;
+
+  var state = { period: 'this-month', range: null, accountId: null, upcomingDays: 7 };
+  var bannerProviders = [];
+  var extraCardRenderer = null;
+
+  function renderTxRow(data, tx, onClick) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var acc = Wallet.ledger.findAccount(data, tx.account);
+    var dst = tx.destAccount ? Wallet.ledger.findAccount(data, tx.destAccount) : null;
+    var subName = tx.type === 'transfer'
+      ? (tx.goalId ? 'Goal Transfer' : ('Transfer' + (dst ? ' \u2192 ' + dst.name : '')))
+      : ((tx.subcategory && tx.subcategory.name) || (tx.category && tx.category.name) || 'Transaction');
+    var iconName = tx.type === 'transfer' ? 'transfer' : ((tx.subcategory && tx.subcategory.icon) || (tx.category && tx.category.icon) || 'tag');
+    var iconColor = tx.type === 'transfer' ? '#7FA8D9' : ((tx.category && tx.category.color) || '#9B96A3');
+    var accLabel = acc ? acc.name : (tx.account || '');
+    var amtCls = 'tx-amt tnum ' + (tx.type === 'income' ? 'amt-inc' : (tx.type === 'expense' ? 'amt-exp' : ''));
+
+    return Wallet.ui.row({
+      icon: iconName,
+      iconColor: iconColor,
+      title: subName,
+      subtitle: (accLabel ? accLabel + ' \u00B7 ' : '') + Wallet.formatShortDate(tx.date),
+      trailing: el('div', { className: 'tx-row-right' },
+        tx.needsReview ? el('span', { className: 'chip chip-review', text: 'Review' }) : null,
+        tx.type === 'expense' && tx.tag ? Wallet.ui.tagChip(tx.tag) : null,
+        el('span', { className: amtCls, text: Wallet.formatBDT(tx.amount, { hidden: hidden, abs: true }) })
+      ),
+      onClick: onClick || function () { if (Wallet.tx) Wallet.tx.openForm({ txId: tx.id }); }
+    });
+  }
+
+  function buildRecentCard(data, filteredTxs) {
+    var sorted = filteredTxs.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    var top5 = sorted.slice(0, 5);
+    var seeAllBtn = Wallet.ui.button({
+      label: 'See All', variant: 'ghost', size: 'sm',
+      onClick: function () {
+        if (Wallet.screens['see-all']) Wallet.nav.open('see-all', { accountId: state.accountId });
+      }
+    });
+
+    var content = top5.length
+      ? el('div', { className: 'list-group' }, top5.map(function (tx) { return renderTxRow(data, tx); }))
+      : el('div', { className: 'card' }, Wallet.ui.empty('list', 'No transactions', 'Tap + to add your first entry.'));
+
+    return el('section', { className: 'card-section' },
+      el('div', { className: 'card-title-row' },
+        el('h3', { className: 'card-title', text: 'Recent Transactions' }),
+        seeAllBtn
+      ),
+      content
+    );
+  }
+
+  function buildUpcomingCard(data, onDaysChange) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var today = Wallet.todayISO();
+    var cutoffDate = Wallet.parseISO(today);
+    cutoffDate.setDate(cutoffDate.getDate() + state.upcomingDays);
+    var cutoffISO = Wallet.toISO(cutoffDate);
+    var items = [];
+
+    (data.planned || []).forEach(function (p) {
+      if (p.status === 'confirmed' || !p.dueDate) return;
+      if (p.dueDate <= cutoffISO) {
+        items.push({ kind: 'plan', title: p.title, dueDate: p.dueDate, amount: p.amount, type: p.type, icon: (p.subcategory && p.subcategory.icon) || 'planned', color: (p.category && p.category.color) || '#D9A574' });
+      }
+    });
+    (data.loans || []).forEach(function (l) {
+      if (l.status !== 'active' || !l.dueDate) return;
+      if (l.dueDate <= cutoffISO) {
+        items.push({ kind: 'loan', title: l.person + (l.direction === 'given' ? ' (Loan Given)' : ' (Loan Taken)'), dueDate: l.dueDate, amount: l.remaining, type: l.direction === 'given' ? 'income' : 'expense', icon: 'handshake', color: '#9A92D6' });
+      }
+    });
+
+    items.sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : (a.dueDate > b.dueDate ? 1 : 0); });
+    var top5 = items.slice(0, 5);
+
+    var dayToggle = el('div', { className: 'row-gap', style: { marginBottom: '10px' } },
+      [7, 14, 30].map(function (d) {
+        return el('button', {
+          type: 'button',
+          className: 'chip' + (state.upcomingDays === d ? ' is-active' : ''),
+          text: d + 'd',
+          onClick: function () { state.upcomingDays = d; onDaysChange(); }
+        });
+      })
+    );
+
+    var viewAllBtn = Wallet.ui.button({
+      label: 'View All', variant: 'ghost', size: 'sm',
+      onClick: function () { Wallet.nav.switchTab('planned'); }
+    });
+
+    var rowsNode = top5.length ? el('div', { className: 'list-group' }, top5.map(function (it) {
+      var diff = Wallet.daysDiff(it.dueDate, today);
+      var subNode = diff < 0
+        ? el('span', { className: 'overdue-txt', text: 'Overdue ' + Math.abs(diff) + (Math.abs(diff) === 1 ? ' day' : ' days') })
+        : el('span', { className: 'row-sub', text: diff === 0 ? 'Due today' : ('Due ' + Wallet.formatShortDate(it.dueDate)) });
+      return Wallet.ui.row({
+        icon: it.icon, iconColor: it.color, smallIcon: true,
+        title: it.title,
+        trailing: el('div', { className: 'stack-sm', style: { alignItems: 'flex-end', gap: '2px' } },
+          el('span', { className: 'tnum ' + (it.type === 'income' ? 'amt-inc' : 'amt-exp'), text: Wallet.formatBDT(it.amount, { hidden: hidden, abs: true }) }),
+          subNode
+        ),
+        onClick: function () { Wallet.nav.switchTab('planned'); }
+      });
+    })) : Wallet.ui.empty('planned', 'Nothing upcoming', 'No bills or loans due in the next ' + state.upcomingDays + ' days.');
+
+    return Wallet.ui.card('Upcoming', el('div', null, dayToggle, rowsNode), viewAllBtn);
+  }
+
+  function renderHome(container) {
+    var root = el('div', { className: 'home-stack' });
+    container.appendChild(root);
+    var localCleanups = [];
+
+    function clearCleanups() {
+      localCleanups.forEach(function (fn) { try { fn(); } catch (e) {} });
+      localCleanups = [];
+    }
+
+    function paint() {
+      clearCleanups();
+      Wallet.clear(root);
+      var data = Wallet.data.get();
+      var filteredTxs = Wallet.home.filterTransactions(data, state.period, state.range, state.accountId);
+
+      bannerProviders.forEach(function (fn) {
+        var b = fn(data);
+        if (b) root.appendChild(b);
+      });
+
+      var topGrid = el('div', { className: 'home-grid' },
+        el('div', { className: 'stack-md' },
+          Wallet.home.buildBalanceCard(data),
+          Wallet.home.buildPeriodStrip(state.period, state.range, function (p, r) {
+            state.period = p;
+            state.range = r;
+            paint();
+          }),
+          Wallet.home.buildTotalsRow(data, filteredTxs)
+        ),
+        Wallet.home.buildAccountsCard(data, state.accountId, function (accId) {
+          state.accountId = accId;
+          paint();
+        })
+      );
+      root.appendChild(topGrid);
+
+      var reviewRow = Wallet.home.buildNeedsReviewRow(data);
+      if (reviewRow) root.appendChild(reviewRow);
+
+      var mainGrid = el('div', { className: 'home-grid' },
+        Wallet.home.buildSpendingByCategoryCard(data, filteredTxs, { cleanups: localCleanups }),
+        buildRecentCard(data, filteredTxs)
+      );
+      root.appendChild(mainGrid);
+
+      root.appendChild(buildUpcomingCard(data, paint));
+
+      var homeCards = (data.settings && data.settings.homeCards) || [];
+      if (homeCards.length && typeof extraCardRenderer === 'function') {
+        var extraWrap = el('div', { className: 'home-extra-grid' });
+        homeCards.forEach(function (cardId) {
+          var node = extraCardRenderer(cardId, data, localCleanups);
+          if (node) extraWrap.appendChild(node);
+        });
+        if (extraWrap.childNodes.length) root.appendChild(extraWrap);
+      }
+    }
+
+    paint();
+    var offData = Wallet.on('data:change', paint);
+    var offDev = Wallet.on('device:change', paint);
+    return function () {
+      offData();
+      offDev();
+      clearCleanups();
+    };
+  }
+
+  Wallet.home = Object.assign(Wallet.home || {}, {
+    renderTxRow: renderTxRow,
+    registerBannerProvider: function (fn) { bannerProviders.push(fn); },
+    registerAnalyticsCardRenderer: function (fn) { extraCardRenderer = fn; }
+  });
+
+  Wallet.registerScreen('home', { title: 'Wallet', largeTitle: true, render: renderHome });
+})(window.Wallet);
+// --- END 044 ---
+// --- BEGIN 046 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.home) return;
+  var el = Wallet.el;
+  var PAGE_SIZE = 30;
+
+  function renderSeeAll(container, params) {
+    params = params || {};
+    var filters = {
+      range: null,
+      type: null,
+      category: null,
+      subcategory: null,
+      tag: null,
+      accountId: params.accountId || null
+    };
+    var limit = PAGE_SIZE;
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    function resetPage() { limit = PAGE_SIZE; }
+
+    function hasAnyFilter() {
+      return Boolean(filters.range || filters.type || filters.category || filters.subcategory || filters.tag || filters.accountId);
+    }
+
+    function makeChip(label, active, onOpen, onClear) {
+      return el('button', {
+        type: 'button',
+        className: 'chip' + (active ? ' is-active' : ''),
+        onClick: onOpen
+      },
+        el('span', { text: label }),
+        active ? el('span', {
+          className: 'filter-chip-clear',
+          role: 'button',
+          'aria-label': 'Clear ' + label,
+          onClick: function (ev) { ev.stopPropagation(); onClear(); resetPage(); paint(); }
+        }, Wallet.icons.get('close', 12, 2.4)) : Wallet.icons.get('chevron-down', 14)
+      );
+    }
+
+    function getFiltered(data) {
+      var accObj = filters.accountId ? Wallet.ledger.findAccount(data, filters.accountId) : null;
+      return (data.transactions || []).filter(function (tx) {
+        if (filters.range && filters.range.start) {
+          if (tx.date < filters.range.start) return false;
+          if (tx.date > (filters.range.end || filters.range.start)) return false;
+        }
+        if (filters.type && tx.type !== filters.type) return false;
+        if (filters.category && (!tx.category || tx.category.name !== filters.category)) return false;
+        if (filters.subcategory && (!tx.subcategory || tx.subcategory.name !== filters.subcategory)) return false;
+        if (filters.tag && tx.tag !== filters.tag) return false;
+        if (accObj) {
+          var m1 = tx.account === accObj.id || tx.account === accObj.name;
+          var m2 = tx.destAccount === accObj.id || tx.destAccount === accObj.name;
+          if (!m1 && !m2) return false;
+        }
+        return true;
+      }).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function paint() {
+      Wallet.clear(wrap);
+      var data = Wallet.data.get();
+      var allCats = (data.expenseCategories || []).concat(data.incomeCategories || []);
+
+      var dateLabel = filters.range
+        ? (Wallet.formatShortDate(filters.range.start) + ' \u2013 ' + Wallet.formatShortDate(filters.range.end || filters.range.start))
+        : 'Date Range';
+      var typeLabels = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
+      var tagLabels = { N: 'Needs', W: 'Wants', I: 'Invest', loan: 'Loan' };
+      var accObj = filters.accountId ? Wallet.ledger.findAccount(data, filters.accountId) : null;
+
+      var bar = el('div', { className: 'filter-bar' },
+        makeChip(dateLabel, Boolean(filters.range), function () {
+          Wallet.ui.calendar({
+            title: 'Filter by date range', range: true,
+            start: filters.range && filters.range.start, end: filters.range && filters.range.end,
+            onSelect: function (r) { filters.range = r; resetPage(); paint(); }
+          });
+        }, function () { filters.range = null; }),
+
+        makeChip(filters.type ? typeLabels[filters.type] : 'Type', Boolean(filters.type), function () {
+          Wallet.ui.dropdown({
+            title: 'Transaction type', allowClear: true, clearLabel: 'All types', value: filters.type,
+            items: [
+              { value: 'expense', label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
+              { value: 'income', label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
+              { value: 'transfer', label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
+            ],
+            onSelect: function (v) { filters.type = v; resetPage(); paint(); }
+          });
+        }, function () { filters.type = null; }),
+
+        makeChip(filters.category || 'Category', Boolean(filters.category), function () {
+          var seen = Object.create(null);
+          var items = [];
+          allCats.forEach(function (c) {
+            if (seen[c.name]) return;
+            seen[c.name] = true;
+            items.push({ value: c.name, label: c.name, icon: c.icon, color: c.color });
+          });
+          Wallet.ui.dropdown({
+            title: 'Category', allowClear: true, clearLabel: 'All categories', searchable: true, value: filters.category,
+            items: items,
+            onSelect: function (v) { filters.category = v; resetPage(); paint(); }
+          });
+        }, function () { filters.category = null; }),
+
+        makeChip(filters.subcategory || 'Subcategory', Boolean(filters.subcategory), function () {
+          var seen = Object.create(null);
+          var items = [];
+          allCats.forEach(function (c) {
+            if (filters.category && c.name !== filters.category) return;
+            (c.subcategories || []).forEach(function (s) {
+              if (seen[s.name]) return;
+              seen[s.name] = true;
+              items.push({ value: s.name, label: s.name, subtitle: c.name, icon: s.icon || c.icon, color: c.color });
+            });
+          });
+          Wallet.ui.dropdown({
+            title: 'Subcategory', allowClear: true, clearLabel: 'All subcategories', searchable: true, value: filters.subcategory,
+            items: items,
+            onSelect: function (v) { filters.subcategory = v; resetPage(); paint(); }
+          });
+        }, function () { filters.subcategory = null; }),
+
+        makeChip(filters.tag ? tagLabels[filters.tag] : 'Tag', Boolean(filters.tag), function () {
+          Wallet.ui.dropdown({
+            title: 'Tag', allowClear: true, clearLabel: 'All tags', value: filters.tag,
+            items: [
+              { value: 'N', label: 'Needs', badge: 'N' },
+              { value: 'W', label: 'Wants', badge: 'W' },
+              { value: 'I', label: 'Invest', badge: 'I' },
+              { value: 'loan', label: 'Loan', badge: 'loan' }
+            ],
+            onSelect: function (v) { filters.tag = v; resetPage(); paint(); }
+          });
+        }, function () { filters.tag = null; }),
+
+        accObj ? makeChip(accObj.name, true, function () {
+          Wallet.ui.dropdown({
+            title: 'Account', allowClear: true, clearLabel: 'All accounts', value: filters.accountId,
+            items: (data.accounts || []).map(function (a) { return { value: a.id, label: a.name, icon: a.icon, color: a.color }; }),
+            onSelect: function (v) { filters.accountId = v; resetPage(); paint(); }
+          });
+        }, function () { filters.accountId = null; }) : null
+      );
+
+      var list = getFiltered(data);
+      var countText = 'Showing ' + list.length + (list.length === 1 ? ' transaction' : ' transactions');
+      var metaRow = el('div', { className: 'result-meta' },
+        el('span', { text: countText }),
+        hasAnyFilter() ? Wallet.ui.button({
+          label: 'Clear all', variant: 'ghost', size: 'sm',
+          onClick: function () {
+            filters = { range: null, type: null, category: null, subcategory: null, tag: null, accountId: null };
+            resetPage();
+            paint();
+          }
+        }) : null
+      );
+
+      wrap.appendChild(bar);
+      wrap.appendChild(metaRow);
+
+      if (!list.length) {
+        wrap.appendChild(el('div', { className: 'card' },
+          Wallet.ui.empty('filter', 'No matching transactions', hasAnyFilter() ? 'Try clearing or adjusting your filters.' : 'Your transactions will appear here.')
+        ));
+        return;
+      }
+
+      var page = list.slice(0, limit);
+      wrap.appendChild(el('div', { className: 'list-group' },
+        page.map(function (tx) { return Wallet.home.renderTxRow(data, tx); })
+      ));
+
+      if (list.length > limit) {
+        var remaining = list.length - limit;
+        wrap.appendChild(el('div', { className: 'load-more-wrap' },
+          Wallet.ui.button({
+            label: 'Load more (' + remaining + ' remaining)',
+            variant: 'tonal',
+            onClick: function () { limit += PAGE_SIZE; paint(); }
+          })
+        ));
+      }
+    }
+
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.registerScreen('see-all', { title: 'All Transactions', largeTitle: false, render: renderSeeAll });
+})(window.Wallet);
+// --- END 046 ---
+// --- BEGIN 047 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.home) return;
+  var el = Wallet.el;
+  var PAGE_SIZE = 30;
+
+  if (Wallet.shell && Wallet.shell.addHeaderSlot) {
+    Wallet.shell.addHeaderSlot('home', 'right', function () {
+      return el('button', {
+        type: 'button',
+        className: 'header-icon-btn',
+        'aria-label': 'Search transactions',
+        onClick: function () { Wallet.nav.open('search'); }
+      }, Wallet.icons.get('search', 22));
+    });
+  }
+
+  function matches(tx, rawQuery, numericQuery) {
+    var q = rawQuery;
+    var note = String(tx.note || '').toLowerCase();
+    var cat = String((tx.category && tx.category.name) || '').toLowerCase();
+    var sub = String((tx.subcategory && tx.subcategory.name) || '').toLowerCase();
+    if (note.indexOf(q) > -1 || cat.indexOf(q) > -1 || sub.indexOf(q) > -1) return true;
+
+    if (Array.isArray(tx.itemizedLines)) {
+      for (var i = 0; i < tx.itemizedLines.length; i++) {
+        if (String(tx.itemizedLines[i].label || '').toLowerCase().indexOf(q) > -1) return true;
+      }
+    }
+
+    var amtRaw = String(tx.amount || '');
+    var amtFmt = Wallet.formatBDT(tx.amount, { noSymbol: true }).toLowerCase();
+    if (amtRaw.indexOf(q) > -1 || amtFmt.indexOf(q) > -1) return true;
+    if (numericQuery && amtRaw.indexOf(numericQuery) > -1) return true;
+    return false;
+  }
+
+  function renderSearch(container) {
+    var query = '';
+    var limit = PAGE_SIZE;
+    var wrap = el('div', { className: 'settings-wrap' });
+    var resultsEl = el('div', { className: 'stack-md' });
+
+    var clearBtn = el('button', {
+      type: 'button',
+      className: 'search-clear-btn hidden',
+      'aria-label': 'Clear search',
+      onClick: function () {
+        input.value = '';
+        query = '';
+        limit = PAGE_SIZE;
+        clearBtn.classList.add('hidden');
+        paintResults();
+        input.focus();
+      }
+    }, Wallet.icons.get('close', 18));
+
+    var input = el('input', {
+      type: 'search',
+      className: 'input',
+      placeholder: 'Search notes, categories, subcategories, amounts...',
+      'aria-label': 'Search transactions'
+    });
+
+    var onSearchInput = Wallet.debounce(function () {
+      query = input.value.trim().toLowerCase();
+      limit = PAGE_SIZE;
+      clearBtn.classList.toggle('hidden', !query);
+      paintResults();
+    }, 120);
+
+    input.addEventListener('input', onSearchInput);
+
+    var searchBox = el('div', { className: 'search-box' },
+      el('span', { className: 'search-box-icon' }, Wallet.icons.get('search', 18)),
+      input,
+      clearBtn
+    );
+
+    function paintResults() {
+      Wallet.clear(resultsEl);
+      if (!query) {
+        resultsEl.appendChild(el('div', { className: 'card' },
+          Wallet.ui.empty('search', 'Search your Wallet', 'Find transactions by note, category, subcategory, or amount.')
+        ));
+        return;
+      }
+
+      var data = Wallet.data.get();
+      var numericQ = query.replace(/[^0-9.]/g, '');
+      var list = (data.transactions || []).filter(function (tx) {
+        return matches(tx, query, numericQ);
+      }).sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      resultsEl.appendChild(el('div', { className: 'result-meta' },
+        el('span', { text: 'Showing ' + list.length + (list.length === 1 ? ' result' : ' results') })
+      ));
+
+      if (!list.length) {
+        resultsEl.appendChild(el('div', { className: 'card' },
+          Wallet.ui.empty('search', 'No matches found', 'Try a different note, category, subcategory, or amount.')
+        ));
+        return;
+      }
+
+      var page = list.slice(0, limit);
+      resultsEl.appendChild(el('div', { className: 'list-group' },
+        page.map(function (tx) { return Wallet.home.renderTxRow(data, tx); })
+      ));
+
+      if (list.length > limit) {
+        resultsEl.appendChild(el('div', { className: 'load-more-wrap' },
+          Wallet.ui.button({
+            label: 'Load more (' + (list.length - limit) + ' remaining)',
+            variant: 'tonal',
+            onClick: function () { limit += PAGE_SIZE; paintResults(); }
+          })
+        ));
+      }
+    }
+
+    wrap.appendChild(searchBox);
+    wrap.appendChild(resultsEl);
+    container.appendChild(wrap);
+
+    paintResults();
+    var focusTimer = setTimeout(function () { if (input.isConnected) input.focus(); }, 60);
+    var off = Wallet.on('data:change', paintResults);
+
+    return function () {
+      clearTimeout(focusTimer);
+      off();
+    };
+  }
+
+  Wallet.registerScreen('search', { title: 'Search', largeTitle: false, render: renderSearch });
+})(window.Wallet);
+// --- END 047 ---
+// --- BEGIN 049 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
+  var el = Wallet.el;
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var activeSubTab = 'planned';
+  var loansRenderer = null;
+
+  function calcNextDue(plan) {
+    var base = Wallet.parseISO(plan.dueDate || Wallet.todayISO());
+    if (plan.repeat === 'weekly') {
+      var targetDow = WEEKDAYS.indexOf(plan.repeatDay);
+      if (targetDow === -1) targetDow = base.getDay();
+      var add = (targetDow - base.getDay() + 7) % 7;
+      if (add === 0) add = 7;
+      var nextW = new Date(base.getFullYear(), base.getMonth(), base.getDate() + add);
+      return Wallet.toISO(nextW);
+    }
+    if (plan.repeat === 'monthly') {
+      var dayNum = parseInt(plan.repeatDay, 10) || base.getDate();
+      var ny = base.getFullYear();
+      var nm = base.getMonth() + 1;
+      if (nm > 11) { nm = 0; ny++; }
+      var maxDay = new Date(ny, nm + 1, 0).getDate();
+      return Wallet.toISO(new Date(ny, nm, Math.min(dayNum, maxDay)));
+    }
+    return null;
+  }
+
+  function confirmPlan(plan) {
+    var data = Wallet.data.get();
+    var acc = Wallet.ledger.findAccount(data, plan.account) || (data.accounts && data.accounts[0]);
+    if (!acc) {
+      if (Wallet.haptics) Wallet.haptics.error();
+      Wallet.ui.toast('No valid account found');
+      return;
+    }
+    var defaultTag = null;
+    if (plan.type === 'expense') {
+      var catObj = (data.expenseCategories || []).find(function (c) { return plan.category && c.name === plan.category.name; });
+      var subObj = catObj && (catObj.subcategories || []).find(function (s) { return plan.subcategory && s.name === plan.subcategory.name; });
+      defaultTag = (subObj && subObj.defaultTag) || 'W';
+    }
+
+    var txRes = Wallet.ledger.addTransaction({
+      amount: plan.amount,
+      type: plan.type,
+      date: Wallet.todayISO(),
+      note: plan.title,
+      account: acc.id,
+      category: plan.category,
+      subcategory: plan.subcategory,
+      tag: defaultTag
+    });
+    if (!txRes.ok) {
+      if (Wallet.haptics) Wallet.haptics.error();
+      Wallet.ui.toast(txRes.error || 'Could not confirm plan');
+      return;
+    }
+
+    var nextPlan = null;
+    Wallet.data.mutate(function (d) {
+      var target = d.planned.find(function (p) { return p.id === plan.id; });
+      if (!target) return;
+      target.status = 'confirmed';
+      if (target.repeat === 'weekly' || target.repeat === 'monthly') {
+        var nextDate = calcNextDue(target);
+        if (nextDate) {
+          var sid = target.seriesId || target.id;
+          target.seriesId = sid;
+          nextPlan = Object.assign({}, target, {
+            id: Wallet.uid('pln'),
+            seriesId: sid,
+            dueDate: nextDate,
+            status: 'pending'
+          });
+          d.planned.push(nextPlan);
+        }
+      }
+    });
+
+    if (Wallet.haptics) Wallet.haptics.success();
+    Wallet.emit('tx:saved', { tx: txRes.tx, isEdit: false });
+    Wallet.emit('planned:changed', { action: 'confirm', plan: plan, nextPlan: nextPlan });
+    Wallet.ui.toast(nextPlan ? 'Confirmed & next occurrence scheduled' : 'Plan confirmed as transaction');
+  }
+
+  function deletePlan(plan) {
+    if (plan.repeat === 'weekly' || plan.repeat === 'monthly') {
+      Wallet.ui.dialog({
+        title: 'Delete repeating plan?',
+        message: '"' + plan.title + '" repeats ' + plan.repeat + '. Choose what to delete:',
+        warning: true,
+        actions: [
+          { label: 'Cancel', variant: 'ghost' },
+          {
+            label: 'This one only',
+            variant: 'tonal',
+            onClick: function () {
+              Wallet.data.mutate(function (d) {
+                d.planned = d.planned.filter(function (p) { return p.id !== plan.id; });
+              });
+              if (Wallet.haptics) Wallet.haptics.success();
+              Wallet.emit('planned:changed', { action: 'delete', plan: plan });
+              Wallet.ui.toast('Occurrence deleted');
+            }
+          },
+          {
+            label: 'All future in series',
+            variant: 'danger',
+            onClick: function () {
+              var sid = plan.seriesId || plan.id;
+              Wallet.data.mutate(function (d) {
+                d.planned = d.planned.filter(function (p) {
+                  if (p.id === plan.id) return false;
+                  if (p.status !== 'confirmed' && p.seriesId === sid && p.dueDate >= plan.dueDate) return false;
+                  return true;
+                });
+              });
+              if (Wallet.haptics) Wallet.haptics.success();
+              Wallet.emit('planned:changed', { action: 'delete-series', plan: plan });
+              Wallet.ui.toast('Repeating series deleted');
+            }
+          }
+        ]
+      });
+      return;
+    }
+
+    Wallet.ui.confirm({
+      title: 'Delete "' + plan.title + '"?',
+      message: 'This planned item will be removed.',
+      confirmLabel: 'Delete',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      Wallet.data.mutate(function (d) {
+        d.planned = d.planned.filter(function (p) { return p.id !== plan.id; });
+      });
+      if (Wallet.haptics) Wallet.haptics.success();
+      Wallet.emit('planned:changed', { action: 'delete', plan: plan });
+      Wallet.ui.toast('Plan deleted');
+    });
+  }
+
+  function renderPlannedList(wrap) {
+    var data = Wallet.data.get();
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
+    var today = Wallet.todayISO();
+    var pending = (data.planned || []).filter(function (p) { return p.status !== 'confirmed'; })
+      .sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : (a.dueDate > b.dueDate ? 1 : 0); });
+
+    var incSum = 0, expSum = 0;
+    pending.forEach(function (p) {
+      if (p.type === 'income') incSum += Number(p.amount) || 0;
+      else expSum += Number(p.amount) || 0;
+    });
+
+    wrap.appendChild(el('div', { className: 'totals-row' },
+      el('div', { className: 'total-box' },
+        el('div', { className: 'total-label' }, Wallet.icons.get('arrow-down', 15), el('span', { text: 'Planned Income' })),
+        el('div', { className: 'total-val amt-inc tnum', text: Wallet.formatBDT(incSum, { hidden: hidden, abs: true }) })
+      ),
+      el('div', { className: 'total-box' },
+        el('div', { className: 'total-label' }, Wallet.icons.get('arrow-up', 15), el('span', { text: 'Planned Expense' })),
+        el('div', { className: 'total-val amt-exp tnum', text: Wallet.formatBDT(expSum, { hidden: hidden, abs: true }) })
+      )
+    ));
+
+    wrap.appendChild(Wallet.ui.button({
+      label: 'Add Plan', icon: 'plus', variant: 'primary', block: true,
+      onClick: function () { if (Wallet.screens['add-plan']) Wallet.nav.open('add-plan', { planId: null, title: 'Add Plan' }); }
+    }));
+
+    if (!pending.length) {
+      wrap.appendChild(el('div', { className: 'card' },
+        Wallet.ui.empty('planned', 'No planned items', 'Add recurring bills, rent, or expected income.')
+      ));
+      return;
+    }
+
+    wrap.appendChild(el('div', { className: 'plan-list' },
+      pending.map(function (p) {
+        var acc = Wallet.ledger.findAccount(data, p.account);
+        var diff = Wallet.daysDiff(p.dueDate, today);
+        var dueNode = diff < 0
+          ? el('span', { className: 'overdue-txt', text: 'Overdue ' + Math.abs(diff) + (Math.abs(diff) === 1 ? ' day' : ' days') })
+          : el('span', { className: 'muted', text: diff === 0 ? 'Due today' : ('Due ' + Wallet.formatFullDate(p.dueDate)) });
+        var repLabel = p.repeat === 'weekly' ? ('Weekly \u00B7 ' + (p.repeatDay || '')) : (p.repeat === 'monthly' ? ('Monthly \u00B7 Day ' + (p.repeatDay || '')) : null);
+
+        return el('div', { className: 'plan-card' },
+          el('div', { className: 'plan-card-top' },
+            el('div', { className: 'row-gap', style: { minWidth: '0', flex: '1 1 auto' } },
+              Wallet.ui.itemIcon((p.subcategory && p.subcategory.icon) || (p.category && p.category.icon) || 'planned', (p.category && p.category.color) || '#D9A574', false),
+              el('div', { className: 'row-main' },
+                el('div', { className: 'row-title', text: p.title }),
+                el('div', { className: 'row-sub', text: ((p.subcategory && p.subcategory.name) || (p.category && p.category.name) || '') + (acc ? ' \u00B7 ' + acc.name : '') })
+              )
+            ),
+            el('span', {
+              className: 'tx-amt tnum ' + (p.type === 'income' ? 'amt-inc' : 'amt-exp'),
+              text: Wallet.formatBDT(p.amount, { hidden: hidden, abs: true })
+            })
+          ),
+          el('div', { className: 'plan-badges' },
+            dueNode,
+            repLabel ? el('span', { className: 'repeat-badge' }, Wallet.icons.get('repeat', 12), el('span', { text: repLabel })) : null,
+            p.remindBefore ? el('span', { className: 'repeat-badge' }, Wallet.icons.get('bell', 12), el('span', { text: '1d before' })) : null
+          ),
+          el('div', { className: 'plan-actions' },
+            Wallet.ui.button({ label: 'Confirm', icon: 'check', variant: 'tonal', size: 'sm', onClick: function () { confirmPlan(p); } }),
+            Wallet.ui.button({ label: 'Edit', icon: 'edit', variant: 'ghost', size: 'sm', onClick: function () { if (Wallet.screens['add-plan']) Wallet.nav.open('add-plan', { planId: p.id, title: 'Edit Plan' }); } }),
+            Wallet.ui.button({ icon: 'trash', variant: 'danger', size: 'sm', onClick: function () { deletePlan(p); } })
+          )
+        );
+      })
+    ));
+  }
+
+  function renderPlannedScreen(container) {
+    var wrap = el('div', { className: 'plan-wrap' });
+    container.appendChild(wrap);
+
+    function paint() {
+      Wallet.clear(wrap);
+      if (typeof loansRenderer === 'function') {
+        wrap.appendChild(Wallet.ui.segmented([
+          { value: 'planned', label: 'Planned' },
+          { value: 'loans', label: 'Loans' }
+        ], activeSubTab, function (val) { activeSubTab = val; paint(); }));
+      } else {
+        activeSubTab = 'planned';
+      }
+      if (activeSubTab === 'loans' && typeof loansRenderer === 'function') {
+        loansRenderer(wrap);
+      } else {
+        renderPlannedList(wrap);
+      }
+    }
+
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.plannedHub = {
+    registerLoansRenderer: function (fn) {
+      loansRenderer = fn;
+      if (Wallet.nav && Wallet.nav.current().id === 'planned' && Wallet.shell) Wallet.shell.refresh();
+    },
+    setSubTab: function (t) { activeSubTab = t; }
+  };
+
+  Wallet.registerScreen('planned', { title: 'Planned', largeTitle: true, render: renderPlannedScreen });
+})(window.Wallet);
+// --- END 049 ---
+// --- BEGIN 050 ---
+(function (Wallet) {
+  if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
+  var el = Wallet.el;
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function findCatSub(data, type, catName, subName) {
+    var list = type === 'income' ? (data.incomeCategories || []) : (data.expenseCategories || []);
+    if (!list.length) return { cat: null, sub: null };
+    var cat = (catName && list.find(function (c) { return c.name === catName; })) || list[0];
+    var subs = cat.subcategories || [];
+    var sub = (subName && subs.find(function (s) { return s.name === subName; })) || subs[0] || { name: cat.name, icon: cat.icon };
+    return { cat: cat, sub: sub };
+  }
+
+  function renderAddPlan(container, params) {
+    params = params || {};
+    var data = Wallet.data.get();
+    var accounts = data.accounts || [];
+    var existing = params.planId ? (data.planned || []).find(function (p) { return p.id === params.planId; }) : null;
+    var isEdit = Boolean(existing);
+
+    var initType = isEdit ? existing.type : 'expense';
+    var initAcc = isEdit ? (Wallet.ledger.findAccount(data, existing.account) || accounts[0]) : accounts[0];
+    var initCS = findCatSub(data, initType, existing && existing.category && existing.category.name, existing && existing.subcategory && existing.subcategory.name);
+    var today = Wallet.todayISO();
+    var initDue = isEdit ? existing.dueDate : today;
+    var dueObj = Wallet.parseISO(initDue);
+
+    var state = {
+      title: isEdit ? existing.title : '',
+      type: initType,
+      amount: isEdit ? existing.amount : 0,
+      dueDate: initDue,
+      accountId: initAcc ? initAcc.id : '',
+      cat: initCS.cat,
+      sub: initCS.sub,
+      repeat: isEdit ? (existing.repeat || 'one-time') : 'one-time',
+      repeatDay: isEdit && existing.repeatDay != null ? existing.repeatDay : null,
+      remindBefore: isEdit ? Boolean(existing.remindBefore) : false
+    };
+
+    var titleInput = el('input', {
+      type: 'text', className: 'input', value: state.title, maxLength: 48,
+      placeholder: 'e.g. House Rent, Internet Bill',
+      onInput: function (ev) { state.title = ev.target.value; }
+    });
+
+    var amtNum = el('div', { className: 'tx-amount-num tnum' });
+    var amtHero = el('button', {
+      type: 'button', className: 'tx-amount-hero',
+      onClick: function () {
+        Wallet.ui.numpad({
+          title: 'Planned amount', initial: state.amount,
+          onConfirm: function (v) { state.amount = v; paintHero(); }
+        });
+      }
+    }, amtNum, el('div', { className: 'tx-amount-hint' }, Wallet.icons.get('edit', 14), el('span', { text: 'Tap to enter amount' })));
+
+    function paintHero() {
+      amtHero.style.setProperty('--tx-col', state.type === 'income' ? 'var(--income)' : 'var(--expense)');
+      amtNum.textContent = Wallet.formatBDT(state.amount);
+    }
+
+    var catBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        var cats = state.type === 'income' ? (data.incomeCategories || []) : (data.expenseCategories || []);
+        var groups = cats.map(function (c) {
+          return {
+            label: c.name, icon: c.icon, color: c.color,
+            items: (c.subcategories || []).map(function (s) {
+              return { value: c.id + '::' + s.name, label: s.name, icon: s.icon || c.icon, color: c.color, cat: c, sub: s };
+            })
+          };
+        });
+        Wallet.ui.dropdown({
+          title: 'Category & Subcategory', groups: groups, searchable: true,
+          value: state.cat && state.sub ? (state.cat.id + '::' + state.sub.name) : null,
+          onSelect: function (val, item) {
+            if (!item) return;
+            state.cat = item.cat;
+            state.sub = item.sub;
+            paintCatBtn();
+          }
+        });
+      }
+    });
+
+    function paintCatBtn() {
+      Wallet.clear(catBtn);
+      var lbl = state.cat && state.sub ? (state.cat.name + ' \u00B7 ' + state.sub.name) : 'Select category';
+      catBtn.appendChild(el('span', { className: 'row-gap' },
+        state.cat ? Wallet.ui.itemIcon((state.sub && state.sub.icon) || state.cat.icon, state.cat.color, true) : null,
+        el('span', { className: 'dd-item-label', text: lbl })
+      ));
+      catBtn.appendChild(Wallet.icons.get('chevron-down', 18));
+    }
+
+    var accBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.dropdown({
+          title: 'Account', value: state.accountId,
+          items: accounts.map(function (a) { return { value: a.id, label: a.name, subtitle: Wallet.formatBDT(a.balance), icon: a.icon, color: a.color }; }),
+          onSelect: function (v) { state.accountId = v; paintAccBtn(); }
+        });
+      }
+    });
+
+    function paintAccBtn() {
+      Wallet.clear(accBtn);
+      var acc = accounts.find(function (a) { return a.id === state.accountId; });
+      accBtn.appendChild(el('span', { className: 'row-gap' },
+        acc ? Wallet.ui.itemIcon(acc.icon, acc.color, true) : null,
+        el('span', { className: 'dd-item-label', text: acc ? acc.name : 'Select account' })
+      ));
+      accBtn.appendChild(Wallet.icons.get('chevron-down', 18));
+    }
+
+    var dueLabel = el('span', { text: Wallet.formatFullDate(state.dueDate) });
+    var dueBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.calendar({
+          title: 'Due date', value: state.dueDate,
+          onSelect: function (iso) { state.dueDate = iso; dueLabel.textContent = Wallet.formatFullDate(iso); }
+        });
+      }
+    }, el('span', { className: 'row-gap' }, Wallet.icons.get('calendar', 18), dueLabel), Wallet.icons.get('chevron-down', 18));
+
+    var repeatDetailWrap = el('div', { className: 'field' });
+    function paintRepeatDetail() {
+      Wallet.clear(repeatDetailWrap);
+      if (state.repeat === 'one-time') {
+        repeatDetailWrap.classList.add('hidden');
+        return;
+      }
+      repeatDetailWrap.classList.remove('hidden');
+      if (state.repeat === 'weekly') {
+        if (WEEKDAYS.indexOf(state.repeatDay) === -1) state.repeatDay = WEEKDAYS[Wallet.parseISO(state.dueDate).getDay()];
+        repeatDetailWrap.appendChild(el('label', { className: 'field-label', text: 'Repeat weekday' }));
+        repeatDetailWrap.appendChild(el('div', { className: 'weekday-grid' },
+          WEEKDAYS.map(function (wd) {
+            return el('button', {
+              type: 'button',
+              dataset: { haptic: 'select' },
+              className: 'day-pill' + (state.repeatDay === wd ? ' is-selected' : ''),
+              text: wd,
+              onClick: function () { state.repeatDay = wd; paintRepeatDetail(); }
+            });
+          })
+        ));
+      } else if (state.repeat === 'monthly') {
+        var curDay = parseInt(state.repeatDay, 10);
+        if (!curDay || curDay < 1 || curDay > 31) curDay = Wallet.parseISO(state.dueDate).getDate();
+        state.repeatDay = curDay;
+        repeatDetailWrap.appendChild(el('label', { className: 'field-label', text: 'Day of month (1\u201331)' }));
+        var pills = [];
+        for (var d = 1; d <= 31; d++) {
+          (function (dayNum) {
+            pills.push(el('button', {
+              type: 'button',
+              dataset: { haptic: 'select' },
+              className: 'day-pill' + (state.repeatDay === dayNum ? ' is-selected' : ''),
+              text: String(dayNum),
+              onClick: function () { state.repeatDay = dayNum; paintRepeatDetail(); }
+            }));
+          })(d);
+        }
+        repeatDetailWrap.appendChild(el('div', { className: 'monthday-grid' }, pills));
+      }
+    }
+
+    var typeSeg = Wallet.ui.segmented([
+      { value: 'expense', label: 'Expense' },
+      { value: 'income', label: 'Income' }
+    ], state.type, function (v) {
+      state.type = v;
+      var nextCS = findCatSub(data, v, null, null);
+      state.cat = nextCS.cat;
+      state.sub = nextCS.sub;
+      paintCatBtn();
+      paintHero();
+    });
+
+    var repeatSeg = Wallet.ui.segmented([
+      { value: 'one-time', label: 'One-time' },
+      { value: 'weekly', label: 'Weekly' },
+      { value: 'monthly', label: 'Monthly' }
+    ], state.repeat, function (v) {
+      state.repeat = v;
+      if (v === 'one-time') state.repeatDay = null;
+      else if (v === 'weekly') state.repeatDay = WEEKDAYS[dueObj.getDay()];
+      else state.repeatDay = dueObj.getDate();
+      paintRepeatDetail();
+    });
+
+    var remindRow = el('div', { className: 'list-group' },
+      Wallet.ui.row({
+        icon: 'bell', iconColor: '#D9A574', smallIcon: true,
+        title: 'Remind me a day before',
+        subtitle: '9:00 AM notification before due date',
+        toggle: { checked: state.remindBefore, onChange: function (v) { state.remindBefore = v; } }
+      })
+    );
+
+    function onSave() {
+      var title = state.title.trim();
+      if (!title) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter a title for this plan'); return; }
+      if (!(state.amount > 0)) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter an amount greater than 0'); return; }
+      if (!state.accountId) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Select an account'); return; }
+
+      var savedPlan = null;
+      Wallet.data.mutate(function (d) {
+        var id = isEdit ? existing.id : Wallet.uid('pln');
+        savedPlan = {
+          id: id,
+          title: title,
+          type: state.type,
+          amount: Wallet.ledger.round2(state.amount),
+          dueDate: state.dueDate,
+          account: state.accountId,
+          category: state.cat ? { name: state.cat.name, icon: state.cat.icon, color: state.cat.color } : { name: 'Other', icon: 'tag', color: '#9B96A3' },
+          subcategory: state.sub ? { name: state.sub.name, icon: state.sub.icon || (state.cat && state.cat.icon) || 'tag' } : { name: 'Other', icon: 'tag' },
+          repeat: state.repeat,
+          repeatDay: state.repeat === 'one-time' ? null : state.repeatDay,
+          seriesId: state.repeat === 'one-time' ? null : (isEdit && existing.seriesId ? existing.seriesId : id),
+          status: 'pending',
+          remindBefore: state.remindBefore
+        };
+        if (isEdit) {
+          var idx = d.planned.findIndex(function (p) { return p.id === existing.id; });
+          if (idx > -1) d.planned[idx] = savedPlan;
+        } else {
+          d.planned.push(savedPlan);
+        }
+      });
+
+      if (Wallet.haptics) Wallet.haptics.success();
+      Wallet.emit('planned:changed', { action: isEdit ? 'edit' : 'add', plan: savedPlan });
+      Wallet.ui.toast(isEdit ? 'Plan updated' : 'Plan added');
+      Wallet.nav.back();
+    }
+
+    paintHero();
+    paintCatBtn();
+    paintAccBtn();
+    paintRepeatDetail();
+
+    container.appendChild(el('div', { className: 'tx-form' },
+      typeSeg,
+      amtHero,
+      el('div', { className: 'card stack-md' },
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Title' }), titleInput),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Due Date' }), dueBtn),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Account' }), accBtn),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Category' }), catBtn),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Repeat' }), repeatSeg),
+        repeatDetailWrap
+      ),
+      remindRow,
+      Wallet.ui.button({ label: isEdit ? 'Save Plan' : 'Add Plan', variant: 'primary', block: true, onClick: onSave })
+    ));
+  }
+
+  Wallet.registerScreen('add-plan', { title: 'Add Plan', largeTitle: false, render: renderAddPlan });
+})(window.Wallet);
+// --- END 050 ---
 // === MARKER 052 | F8 Loans tab list & FIFO settlement logic | JS | TODO ===
 // === MARKER 053 | F8 Add / Edit Loan full page | JS | TODO ===
 // === MARKER 055 | F9 Analytics data engine & formulas | JS | TODO ===
