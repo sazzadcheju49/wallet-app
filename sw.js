@@ -1,47 +1,46 @@
 const CACHE_NAME = 'wallet-v1';
-const MAX_CACHE_ENTRIES = 60;
-
+const CACHE_PREFIX = 'wallet-';
+const MAX_CACHE_ITEMS = 40;
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
-  'https://sazzadcheju49.github.io/portal-app/portalBridge.js?v=1',
-  'https://sazzadcheju49.github.io/portal-app/dataSync.js?v=1'
+  './bridge.js',
+  './icon.svg'
 ];
 
-async function trimCache(cache) {
-  const keys = await cache.keys();
-  if (keys.length > MAX_CACHE_ENTRIES) {
-    const excess = keys.length - MAX_CACHE_ENTRIES;
-    for (let i = 0; i < excess; i++) {
-      await cache.delete(keys[i]);
-    }
-  }
+function putCapped(cache, request, response) {
+  return cache.put(request, response).then(() => cache.keys()).then((keys) => {
+    if (keys.length <= MAX_CACHE_ITEMS) return;
+    const excess = keys.slice(0, keys.length - MAX_CACHE_ITEMS);
+    return Promise.all(excess.map((k) => cache.delete(k)));
+  });
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.all(
-      PRECACHE_URLS.map((url) =>
-        cache.add(url).catch(() => {})
-      )
-    );
-    await self.skipWaiting();
-  })());
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter((k) => k.startsWith('wallet-') && k !== CACHE_NAME)
-        .map((k) => caches.delete(k))
-    );
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    caches.keys()
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -49,46 +48,34 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept cross-origin requests (e.g. api.github.com, googleapis.com)
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests (ignoreSearch: true so ?syncToken=...&autosync=1 loads offline)
-  if (req.mode === 'navigate' || req.destination === 'document') {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached =
-        (await cache.match(req, { ignoreSearch: true })) ||
-        (await cache.match('./index.html')) ||
-        (await cache.match('./'));
-      if (cached) return cached;
-
-      try {
-        const fresh = await fetch(req);
-        if (fresh && fresh.ok) {
-          cache.put('./index.html', fresh.clone()).then(() => trimCache(cache));
-        }
-        return fresh;
-      } catch (err) {
-        return new Response('Offline', { status: 503, statusText: 'Offline' });
-      }
-    })());
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      caches.match('./index.html', { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((resp) => {
+          if (resp && resp.ok && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => putCapped(c, './index.html', copy));
+          }
+          return resp;
+        });
+      })
+    );
     return;
   }
 
-  // Same-origin non-navigation GET requests: cache-first, exact URL match (no ignoreSearch)
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(req);
-    if (cached) return cached;
-
-    try {
-      const fresh = await fetch(req);
-      if (fresh && fresh.ok && url.pathname.startsWith('/wallet-app/')) {
-        cache.put(req, fresh.clone()).then(() => trimCache(cache));
-      }
-      return fresh;
-    } catch (err) {
-      return Response.error();
-    }
-  })());
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((resp) => {
+        if (resp && resp.ok && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => putCapped(c, req, copy));
+        }
+        return resp;
+      });
+    })
+  );
 });
