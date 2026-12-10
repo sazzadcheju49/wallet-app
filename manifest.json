@@ -1,12 +1,12 @@
 {
   "name": "Wallet",
   "short_name": "Wallet",
-  "description": "Money, plans and loans",
-  "start_url": "./",
+  "description": "Personal finance tracker in BDT",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#a8c8ff",
   "background_color": "#141318",
+  "theme_color": "#a8c8ff",
   "icons": [
     {
       "src": "./icon.svg",
