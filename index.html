@@ -532,6 +532,7 @@ svg {
   padding-top: var(--safe-top);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
+  border-bottom: 0.5px solid transparent;
   transition: background var(--dur-fade) var(--ease-out), border-color var(--dur-fade) var(--ease-out);
 }
 
@@ -559,16 +560,13 @@ svg {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: opacity var(--dur-fade) var(--ease-out), transform var(--dur-fade) var(--ease-out);
+  transition: opacity var(--dur-fade) var(--ease-out);
 }
 
 .header-large-wrap {
-  padding: 2px var(--sp-4) var(--sp-3);
+  padding: 2px calc(var(--sp-4) + var(--safe-right)) var(--sp-3) calc(var(--sp-4) + var(--safe-left));
   margin: 0 auto;
   width: 100%;
-  transition: opacity var(--dur-fade) var(--ease-out), max-height var(--dur-slide) var(--ease-out), padding var(--dur-slide) var(--ease-out);
-  max-height: 72px;
-  overflow: hidden;
 }
 
 .header-large-title {
@@ -577,13 +575,6 @@ svg {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
-}
-
-.app-header.is-scrolled .header-large-wrap {
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
 }
 
 .app-header:not(.is-scrolled).has-large .header-title-sm {
@@ -658,6 +649,7 @@ svg {
   right: max(var(--sp-4), var(--safe-right));
   bottom: max(var(--sp-3), var(--safe-bottom));
   justify-content: center;
+  will-change: transform;
 }
 [data-layout="compact"] .app-nav.nav-hidden {
   transform: translateY(calc(100% + 28px + var(--safe-bottom)));
@@ -670,9 +662,13 @@ svg {
 [data-layout="compact"] .app-fab {
   right: max(var(--sp-4), var(--safe-right));
   bottom: calc(84px + max(var(--sp-3), var(--safe-bottom)));
+  will-change: transform;
 }
 [data-layout="compact"] .app-fab.nav-hidden {
-  bottom: max(var(--sp-4), var(--safe-bottom));
+  transform: translateY(72px);
+}
+[data-layout="compact"] .app-fab.nav-hidden:active {
+  transform: translateY(72px) scale(var(--press-scale));
 }
 
 /* Medium: tablet & phone landscape */
@@ -693,6 +689,7 @@ svg {
 [data-layout="medium"] .header-bar,
 [data-layout="medium"] .header-large-wrap,
 [data-layout="medium"] .app-content { max-width: 840px; }
+[data-layout="medium"] .header-large-wrap,
 [data-layout="medium"] .app-content { padding-left: var(--sp-5); padding-right: calc(var(--sp-5) + var(--safe-right)); }
 [data-layout="medium"] .app-fab { right: max(var(--sp-6), var(--safe-right)); bottom: max(var(--sp-6), var(--safe-bottom)); }
 
@@ -716,6 +713,7 @@ svg {
 [data-layout="expanded"] .header-bar,
 [data-layout="expanded"] .header-large-wrap,
 [data-layout="expanded"] .app-content { max-width: 1200px; }
+[data-layout="expanded"] .header-large-wrap,
 [data-layout="expanded"] .app-content { padding-left: var(--sp-6); padding-right: calc(var(--sp-6) + var(--safe-right)); }
 [data-layout="expanded"] .app-fab { display: none !important; }
 
@@ -1130,20 +1128,56 @@ svg {
 }
 .item-icon-sm { width: 32px; height: 32px; flex: 0 0 32px; }
 
-.seg { display: flex; align-items: stretch; padding: 3px; border-radius: var(--r-pill); background: var(--surface-tonal); gap: 3px; width: 100%; }
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count, 2), minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  --seg-pad: 4px;
+  padding: var(--seg-pad);
+  border-radius: var(--r-pill);
+  background: var(--surface-tonal);
+  box-sizing: border-box;
+}
+.seg-thumb {
+  position: absolute;
+  top: var(--seg-pad);
+  bottom: var(--seg-pad);
+  left: var(--seg-pad);
+  width: calc((100% - (var(--seg-pad) * 2)) / var(--seg-count, 2));
+  border-radius: var(--r-pill);
+  transform: translateX(calc(var(--seg-index, 0) * 100%));
+  transition: transform var(--dur-slide) var(--ease-spring);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
 .seg-btn {
-  flex: 1 1 0;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  width: 100%;
   min-height: 38px;
-  padding: 6px var(--sp-3);
+  padding: 6px var(--sp-2);
   border-radius: var(--r-pill);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-2);
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out), transform var(--dur-fade) var(--ease-spring);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: color var(--dur-fade) var(--ease-out), transform var(--dur-fade) var(--ease-spring);
+}
+.seg-btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .seg-btn:active { transform: scale(var(--press-scale)); }
 
@@ -1251,18 +1285,23 @@ svg {
 }
 
 [data-mode="android"] .seg {
-  padding: 4px;
+  --seg-pad: 4px;
   background: var(--surface-tonal);
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  gap: 4px;
+}
+
+[data-mode="android"] .seg-thumb {
+  background: var(--accent-container);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 
 [data-mode="android"] .seg-btn {
   min-height: 40px;
+  color: var(--text-2);
 }
 
 [data-mode="android"] .seg-btn.is-active {
-  background: var(--accent-container);
+  background: transparent;
   color: var(--accent);
 }
 
@@ -1372,27 +1411,36 @@ svg {
 }
 
 [data-mode="ios"] .seg {
-  padding: 2px;
+  --seg-pad: 4px;
   background: var(--surface2);
   border-radius: var(--r-pill);
-  gap: 2px;
+}
+
+[data-mode="ios"] .seg-thumb {
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+[data-mode="ios"][data-theme="dark"] .seg-thumb {
+  background: #636366;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 [data-mode="ios"] .seg-btn {
-  min-height: 34px;
-  color: var(--text);
+  min-height: 36px;
+  color: var(--text-2);
   font-weight: 500;
 }
 
 [data-mode="ios"] .seg-btn.is-active {
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
 }
 
 [data-mode="ios"][data-theme="dark"] .seg-btn.is-active {
-  background: #636366;
+  background: transparent;
   color: #FFFFFF;
 }
 
@@ -3781,8 +3829,7 @@ svg {
   var headerLargeWrapEl = el('div', { className: 'header-large-wrap' }, headerLargeTitleEl);
 
   var headerEl = el('header', { className: 'app-header' },
-    el('div', { className: 'header-bar' }, headerLeftEl, headerTitleSmEl, headerRightEl),
-    headerLargeWrapEl
+    el('div', { className: 'header-bar' }, headerLeftEl, headerTitleSmEl, headerRightEl)
   );
 
   var contentEl = el('main', { className: 'app-content' });
@@ -3795,10 +3842,47 @@ svg {
 
   var shellEl = el('div', { className: 'app-shell' },
     navEl,
-    el('div', { className: 'app-main' }, headerEl, contentEl),
+    el('div', { className: 'app-main' }, headerEl, headerLargeWrapEl, contentEl),
     fabEl
   );
   root.appendChild(shellEl);
+
+  var lastY = 0;
+  var lastDir = 0;
+  var dirAccum = 0;
+  var navHidden = false;
+  var headerScrolled = false;
+  var lastScrollHeight = 0;
+  var lastInnerHeight = 0;
+  var scrollRaf = null;
+  var HIDE_THRESHOLD = 18;
+  var SHOW_THRESHOLD = 14;
+  var NEAR_TOP_HIDE = 96;
+  var NEAR_TOP_SHOW = 48;
+  var MIN_SCROLLABLE = 160;
+
+  function setNavHidden(hidden) {
+    if (navHidden === hidden) return;
+    navHidden = hidden;
+    navEl.classList.toggle('nav-hidden', hidden);
+    fabEl.classList.toggle('nav-hidden', hidden);
+  }
+
+  function setHeaderScrolled(scrolled) {
+    if (headerScrolled === scrolled) return;
+    headerScrolled = scrolled;
+    headerEl.classList.toggle('is-scrolled', scrolled);
+  }
+
+  function resetScrollState() {
+    lastY = 0;
+    lastDir = 0;
+    dirAccum = 0;
+    setNavHidden(false);
+    setHeaderScrolled(false);
+    lastScrollHeight = document.documentElement.scrollHeight || 0;
+    lastInnerHeight = window.innerHeight || 0;
+  }
 
   function triggerAdd(source) {
     if (typeof addHandler === 'function') { addHandler(source); return; }
@@ -3866,9 +3950,6 @@ svg {
     });
 
     fabEl.classList.toggle('hidden', cur.id !== 'home');
-    navEl.classList.remove('nav-hidden');
-    fabEl.classList.remove('nav-hidden');
-    headerEl.classList.remove('is-scrolled');
     renderHeader(cur, prev);
 
     Wallet.clear(contentEl);
@@ -3880,31 +3961,69 @@ svg {
       if (typeof cleanup === 'function') activeCleanup = cleanup;
     }
     window.scrollTo(0, 0);
+    resetScrollState();
   }
 
-  var lastY = 0;
-  window.addEventListener('scroll', function () {
-    var y = window.scrollY || 0;
-    headerEl.classList.toggle('is-scrolled', y > 24);
-    if (Wallet.device && Wallet.device.getLayout() === 'compact') {
-      var delta = y - lastY;
-      if (y > 56 && delta > 10) {
-        navEl.classList.add('nav-hidden');
-        fabEl.classList.add('nav-hidden');
-      } else if (delta < -6 || y < 24) {
-        navEl.classList.remove('nav-hidden');
-        fabEl.classList.remove('nav-hidden');
-      }
+  function handleScrollFrame() {
+    scrollRaf = null;
+    var curSH = document.documentElement.scrollHeight || 0;
+    var curIH = window.innerHeight || 0;
+    var maxScroll = Math.max(0, curSH - curIH);
+    var y = Wallet.clamp(window.scrollY || 0, 0, maxScroll);
+
+    if (Math.abs(curSH - lastScrollHeight) > 1 || Math.abs(curIH - lastInnerHeight) > 1) {
+      lastScrollHeight = curSH;
+      lastInnerHeight = curIH;
+      lastY = y;
+      dirAccum = 0;
+      lastDir = 0;
+      if (maxScroll < MIN_SCROLLABLE || y <= NEAR_TOP_SHOW) setNavHidden(false);
+      if (y <= 16) setHeaderScrolled(false);
+      return;
     }
+
+    if (!headerScrolled && y >= 44) setHeaderScrolled(true);
+    else if (headerScrolled && y <= 16) setHeaderScrolled(false);
+
+    if (Wallet.device && Wallet.device.getLayout() === 'compact') {
+      if (maxScroll < MIN_SCROLLABLE || y <= NEAR_TOP_SHOW) {
+        setNavHidden(false);
+        dirAccum = 0;
+        lastDir = 0;
+      } else {
+        var delta = y - lastY;
+        if (Math.abs(delta) >= 1) {
+          var dir = delta > 0 ? 1 : -1;
+          if (dir !== lastDir) {
+            lastDir = dir;
+            dirAccum = Math.abs(delta);
+          } else {
+            dirAccum += Math.abs(delta);
+          }
+          if (dir === 1 && y > NEAR_TOP_HIDE && dirAccum >= HIDE_THRESHOLD) {
+            setNavHidden(true);
+            dirAccum = 0;
+          } else if (dir === -1 && dirAccum >= SHOW_THRESHOLD) {
+            setNavHidden(false);
+            dirAccum = 0;
+          }
+        }
+      }
+    } else {
+      setNavHidden(false);
+    }
+
     lastY = y;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (scrollRaf != null) return;
+    scrollRaf = window.requestAnimationFrame(handleScrollFrame);
   }, { passive: true });
 
   Wallet.on('nav:change', renderActive);
   Wallet.on('device:change', function () { renderHeader(Wallet.nav.current(), Wallet.nav.previous()); });
-  Wallet.on('layout:change', function () {
-    navEl.classList.remove('nav-hidden');
-    fabEl.classList.remove('nav-hidden');
-  });
+  Wallet.on('layout:change', resetScrollState);
   Wallet.on('screen:registered', function (id) {
     if (Wallet.nav.current().id === id) renderActive();
   });
@@ -4714,6 +4833,7 @@ svg {
 (function (Wallet) {
   if (!Wallet) return;
   var el = Wallet.el;
+  var segTransitions = Object.create(null);
 
   function itemIcon(iconName, color, small) {
     return el('span', {
@@ -4749,26 +4869,45 @@ svg {
   }
 
   function segmented(options, value, onChange) {
+    var list = Array.isArray(options) ? options : [];
     var cur = value;
     var buttons = [];
-    var wrap = el('div', { className: 'seg', role: 'radiogroup' });
+    var sig = list.map(function (o) { return String(o.value); }).join('|');
+    var thumb = el('span', { className: 'seg-thumb', 'aria-hidden': 'true' });
+    var wrap = el('div', {
+      className: 'seg',
+      role: 'radiogroup',
+      style: { '--seg-count': String(Math.max(1, list.length)), '--seg-index': '0' }
+    }, thumb);
+
+    function activeIndex() {
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].val === cur) return i;
+      }
+      return 0;
+    }
 
     function paint() {
-      buttons.forEach(function (item) {
-        var on = item.val === cur;
+      var idx = activeIndex();
+      wrap.style.setProperty('--seg-index', String(idx));
+      buttons.forEach(function (item, i) {
+        var on = i === idx;
         item.btn.classList.toggle('is-active', on);
         item.btn.setAttribute('aria-checked', on ? 'true' : 'false');
       });
     }
 
-    (options || []).forEach(function (opt) {
+    list.forEach(function (opt) {
       var btn = el('button', {
         type: 'button',
         role: 'radio',
         className: 'seg-btn',
         onClick: function () {
           if (cur === opt.value) return;
+          var prevIdx = activeIndex();
           cur = opt.value;
+          var nextIdx = activeIndex();
+          segTransitions[sig] = { from: prevIdx, to: nextIdx, at: Date.now() };
           paint();
           if (typeof onChange === 'function') onChange(cur);
         }
@@ -4782,6 +4921,21 @@ svg {
 
     wrap.setValue = function (v) { cur = v; paint(); };
     paint();
+
+    var pending = segTransitions[sig];
+    var finalIdx = activeIndex();
+    if (pending && Date.now() - pending.at < 150 && pending.to === finalIdx && pending.from !== finalIdx) {
+      delete segTransitions[sig];
+      thumb.style.transition = 'none';
+      wrap.style.setProperty('--seg-index', String(pending.from));
+      window.requestAnimationFrame(function () {
+        if (!wrap.isConnected) return;
+        void thumb.offsetWidth;
+        thumb.style.transition = '';
+        wrap.style.setProperty('--seg-index', String(finalIdx));
+      });
+    }
+
     return wrap;
   }
 
@@ -5349,10 +5503,16 @@ svg {
   function dropdownField(opts) {
     opts = opts || {};
     var labelEl = el('span', { className: 'dd-item-label' });
-    var iconWrap = el('span', { className: 'row-gap' });
+    var iconWrap = el('span', { className: 'row-gap', style: { minWidth: '0', flex: '1 1 auto' } });
+    var btnStyle = opts.active ? {
+      borderColor: 'color-mix(in srgb, var(--accent) 55%, var(--border))',
+      background: 'var(--accent-soft)'
+    } : null;
     var btn = el('button', {
       type: 'button',
       className: 'field-btn',
+      'aria-label': opts.ariaLabel || opts.title || 'Select',
+      style: btnStyle,
       onClick: function () { dropdown(opts); }
     },
       iconWrap,
@@ -5367,7 +5527,8 @@ svg {
       iconWrap.appendChild(labelEl);
     };
 
-    btn.setDisplay(opts.displayText, opts.displayIcon, opts.displayColor, !opts.displayText);
+    var isPh = opts.isPlaceholder !== undefined ? Boolean(opts.isPlaceholder) : !opts.displayText;
+    btn.setDisplay(opts.displayText, opts.displayIcon, opts.displayColor, isPh);
     return btn;
   }
 
@@ -7238,33 +7399,44 @@ svg {
   }
 
   function buildPeriodStrip(periodKey, customRange, onChange) {
-    return el('div', { className: 'period-strip', role: 'tablist', 'aria-label': 'Period filter' },
-      PERIODS.map(function (p) {
-        var on = p.id === periodKey;
-        var label = p.label;
-        if (p.id === 'range' && on && customRange && customRange.start) {
-          label = Wallet.formatShortDate(customRange.start) + ' \u2013 ' + Wallet.formatShortDate(customRange.end || customRange.start);
+    var cur = PERIODS.find(function (p) { return p.id === periodKey; }) || PERIODS[3];
+    var displayText = cur.label;
+    if (periodKey === 'range' && customRange && customRange.start) {
+      displayText = Wallet.formatShortDate(customRange.start) + ' \u2013 ' + Wallet.formatShortDate(customRange.end || customRange.start);
+    }
+
+    return Wallet.ui.dropdownField({
+      title: 'Period',
+      ariaLabel: 'Period filter',
+      value: periodKey,
+      displayText: displayText,
+      displayIcon: 'calendar',
+      displayColor: 'var(--accent)',
+      items: PERIODS.map(function (p) {
+        return {
+          value: p.id,
+          label: p.label,
+          icon: p.id === 'range' ? 'calendar' : 'clock',
+          color: 'var(--accent)'
+        };
+      }),
+      onSelect: function (val) {
+        if (!val) return;
+        if (val === 'range') {
+          setTimeout(function () {
+            Wallet.ui.calendar({
+              title: 'Select date range',
+              range: true,
+              start: customRange && customRange.start,
+              end: customRange && customRange.end,
+              onSelect: function (r) { onChange('range', r); }
+            });
+          }, 50);
+        } else {
+          onChange(val, null);
         }
-        return el('button', {
-          type: 'button',
-          role: 'tab',
-          'aria-selected': on ? 'true' : 'false',
-          className: 'chip' + (on ? ' is-active' : ''),
-          onClick: function () {
-            if (p.id === 'range') {
-              Wallet.ui.calendar({
-                title: 'Select date range', range: true,
-                start: customRange && customRange.start, end: customRange && customRange.end,
-                onSelect: function (r) { onChange('range', r); }
-              });
-            } else {
-              onChange(p.id, null);
-            }
-          },
-          text: label
-        });
-      })
-    );
+      }
+    });
   }
 
   function buildTotalsRow(data, txs) {
@@ -7388,11 +7560,19 @@ svg {
     }).sort(function (a, b) { return b.amount - a.amount; });
   }
 
-  function drawColumnChart(wrap, items) {
+  function drawColumnChart(wrap, items, measuredWidth) {
     Wallet.clear(wrap);
-    if (!items.length) return;
-    var W = Math.max(260, Math.round(wrap.clientWidth || 320));
     var H = 156;
+    if (!items.length) {
+      wrap.style.height = '0px';
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = '';
+    wrap.style.height = H + 'px';
+    wrap.style.overflow = 'hidden';
+
+    var W = Math.max(260, Math.round(measuredWidth || wrap.clientWidth || 320));
     var padTop = 10, padBottom = 26, padX = 8;
     var plotH = H - padTop - padBottom;
     var maxVal = Math.max.apply(null, items.map(function (x) { return x.amount; })) || 1;
@@ -7402,10 +7582,12 @@ svg {
 
     var svg = svgNode('svg', {
       class: 'cat-chart-svg',
+      width: '100%',
+      height: H,
       viewBox: '0 0 ' + W + ' ' + H,
       role: 'img',
       'aria-label': 'Spending by category column chart',
-      style: 'pointer-events:none'
+      style: 'pointer-events:none;height:' + H + 'px'
     });
 
     svg.appendChild(svgNode('line', {
@@ -7445,11 +7627,12 @@ svg {
     var drillCat = opts.initialDrill || null;
     var cleanups = opts.cleanups || [];
 
-    var chartWrap = el('div', { className: 'cat-chart-wrap' });
+    var chartWrap = el('div', { className: 'cat-chart-wrap', style: { height: '156px', overflow: 'hidden' } });
     var listWrap = el('div', { className: 'cat-spend-list' });
     var headAction = el('div');
     var titleEl = el('h3', { className: 'card-title', text: opts.title || 'Spending by Category' });
     var currentItems = [];
+    var lastW = 0;
 
     function paint() {
       currentItems = groupExpenses(data, txs, drillCat);
@@ -7464,12 +7647,13 @@ svg {
 
       Wallet.clear(listWrap);
       if (!currentItems.length) {
-        Wallet.clear(chartWrap);
+        drawColumnChart(chartWrap, [], 0);
         listWrap.appendChild(Wallet.ui.empty('analytics', 'No expenses', 'Expenses for this period will appear here.'));
         return;
       }
 
-      drawColumnChart(chartWrap, currentItems);
+      lastW = Math.round(chartWrap.clientWidth || 0);
+      drawColumnChart(chartWrap, currentItems, lastW);
 
       currentItems.forEach(function (it) {
         var rowEl = el(drillCat ? 'div' : 'button', {
@@ -7498,10 +7682,15 @@ svg {
     paint();
 
     if (typeof ResizeObserver === 'function') {
-      var redraw = Wallet.debounce(function () {
-        if (currentItems.length && chartWrap.isConnected) drawColumnChart(chartWrap, currentItems);
+      var redraw = Wallet.debounce(function (w) {
+        if (currentItems.length && chartWrap.isConnected) drawColumnChart(chartWrap, currentItems, w);
       }, 120);
-      var ro = new ResizeObserver(redraw);
+      var ro = new ResizeObserver(function (entries) {
+        var w = Math.round((entries && entries[0] && entries[0].contentRect ? entries[0].contentRect.width : chartWrap.clientWidth) || 0);
+        if (w <= 0 || Math.abs(w - lastW) < 2) return;
+        lastW = w;
+        redraw(w);
+      });
       ro.observe(chartWrap);
       cleanups.push(function () { ro.disconnect(); });
     }
@@ -7599,14 +7788,14 @@ svg {
     items.sort(function (a, b) { return a.dueDate < b.dueDate ? -1 : (a.dueDate > b.dueDate ? 1 : 0); });
     var top5 = items.slice(0, 5);
 
-    var dayToggle = el('div', { className: 'row-gap', style: { marginBottom: '10px' } },
-      [7, 14, 30].map(function (d) {
-        return el('button', {
-          type: 'button',
-          className: 'chip' + (state.upcomingDays === d ? ' is-active' : ''),
-          text: d + 'd',
-          onClick: function () { state.upcomingDays = d; onDaysChange(); }
-        });
+    var dayToggle = el('div', { style: { marginBottom: '12px' } },
+      Wallet.ui.segmented([
+        { value: 7, label: '7d' },
+        { value: 14, label: '14d' },
+        { value: 30, label: '30d' }
+      ], state.upcomingDays, function (d) {
+        state.upcomingDays = d;
+        onDaysChange();
       })
     );
 
@@ -7658,17 +7847,19 @@ svg {
       var topGrid = el('div', { className: 'home-grid' },
         el('div', { className: 'stack-md' },
           Wallet.home.buildBalanceCard(data),
+          Wallet.home.buildAccountsCard(data, state.accountId, function (accId) {
+            state.accountId = accId;
+            paint();
+          })
+        ),
+        el('div', { className: 'stack-md' },
           Wallet.home.buildPeriodStrip(state.period, state.range, function (p, r) {
             state.period = p;
             state.range = r;
             paint();
           }),
           Wallet.home.buildTotalsRow(data, filteredTxs)
-        ),
-        Wallet.home.buildAccountsCard(data, state.accountId, function (accId) {
-          state.accountId = accId;
-          paint();
-        })
+        )
       );
       root.appendChild(topGrid);
 
@@ -7719,9 +7910,20 @@ svg {
   var el = Wallet.el;
   var PAGE_SIZE = 30;
 
+  var DATE_PRESETS = [
+    { id: 'today', label: 'Today', icon: 'clock' },
+    { id: 'this-week', label: 'This Week', icon: 'clock' },
+    { id: 'last-7', label: 'Last 7 Days', icon: 'clock' },
+    { id: 'this-month', label: 'This Month', icon: 'clock' },
+    { id: 'last-30', label: 'Last 30 Days', icon: 'clock' },
+    { id: 'last-month', label: 'Last Month', icon: 'clock' },
+    { id: 'range', label: 'Custom Date Range', icon: 'calendar' }
+  ];
+
   function renderSeeAll(container, params) {
     params = params || {};
     var filters = {
+      periodKey: null,
       range: null,
       type: null,
       category: null,
@@ -7737,22 +7939,6 @@ svg {
 
     function hasAnyFilter() {
       return Boolean(filters.range || filters.type || filters.category || filters.subcategory || filters.tag || filters.accountId);
-    }
-
-    function makeChip(label, active, onOpen, onClear) {
-      return el('button', {
-        type: 'button',
-        className: 'chip' + (active ? ' is-active' : ''),
-        onClick: onOpen
-      },
-        el('span', { text: label }),
-        active ? el('span', {
-          className: 'filter-chip-clear',
-          role: 'button',
-          'aria-label': 'Clear ' + label,
-          onClick: function (ev) { ev.stopPropagation(); onClear(); resetPage(); paint(); }
-        }, Wallet.icons.get('close', 12, 2.4)) : Wallet.icons.get('chevron-down', 14)
-      );
     }
 
     function getFiltered(data) {
@@ -7783,87 +7969,175 @@ svg {
       var data = Wallet.data.get();
       var allCats = (data.expenseCategories || []).concat(data.incomeCategories || []);
 
-      var dateLabel = filters.range
-        ? (Wallet.formatShortDate(filters.range.start) + ' \u2013 ' + Wallet.formatShortDate(filters.range.end || filters.range.start))
-        : 'Date Range';
-      var typeLabels = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
+      var dateLabel = 'Date: All';
+      if (filters.range) {
+        if (filters.periodKey && filters.periodKey !== 'range') {
+          var preset = DATE_PRESETS.find(function (p) { return p.id === filters.periodKey; });
+          dateLabel = preset ? preset.label : 'Date Range';
+        } else {
+          dateLabel = Wallet.formatShortDate(filters.range.start) + ' \u2013 ' + Wallet.formatShortDate(filters.range.end || filters.range.start);
+        }
+      }
+
+      var typeMeta = {
+        expense: { label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
+        income: { label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
+        transfer: { label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
+      };
       var tagLabels = { N: 'Needs', W: 'Wants', I: 'Invest', loan: 'Loan' };
       var accObj = filters.accountId ? Wallet.ledger.findAccount(data, filters.accountId) : null;
+      var catObj = filters.category ? allCats.find(function (c) { return c.name === filters.category; }) : null;
 
-      var bar = el('div', { className: 'filter-bar' },
-        makeChip(dateLabel, Boolean(filters.range), function () {
-          Wallet.ui.calendar({
-            title: 'Filter by date range', range: true,
-            start: filters.range && filters.range.start, end: filters.range && filters.range.end,
-            onSelect: function (r) { filters.range = r; resetPage(); paint(); }
-          });
-        }, function () { filters.range = null; }),
+      var catSeen = Object.create(null);
+      var catItems = [];
+      allCats.forEach(function (c) {
+        if (catSeen[c.name]) return;
+        catSeen[c.name] = true;
+        catItems.push({ value: c.name, label: c.name, icon: c.icon, color: c.color });
+      });
 
-        makeChip(filters.type ? typeLabels[filters.type] : 'Type', Boolean(filters.type), function () {
-          Wallet.ui.dropdown({
-            title: 'Transaction type', allowClear: true, clearLabel: 'All types', value: filters.type,
-            items: [
-              { value: 'expense', label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
-              { value: 'income', label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
-              { value: 'transfer', label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
-            ],
-            onSelect: function (v) { filters.type = v; resetPage(); paint(); }
-          });
-        }, function () { filters.type = null; }),
+      var subSeen = Object.create(null);
+      var subItems = [];
+      allCats.forEach(function (c) {
+        if (filters.category && c.name !== filters.category) return;
+        (c.subcategories || []).forEach(function (s) {
+          if (subSeen[s.name]) return;
+          subSeen[s.name] = true;
+          subItems.push({ value: s.name, label: s.name, subtitle: c.name, icon: s.icon || c.icon, color: c.color });
+        });
+      });
 
-        makeChip(filters.category || 'Category', Boolean(filters.category), function () {
-          var seen = Object.create(null);
-          var items = [];
-          allCats.forEach(function (c) {
-            if (seen[c.name]) return;
-            seen[c.name] = true;
-            items.push({ value: c.name, label: c.name, icon: c.icon, color: c.color });
-          });
-          Wallet.ui.dropdown({
-            title: 'Category', allowClear: true, clearLabel: 'All categories', searchable: true, value: filters.category,
-            items: items,
-            onSelect: function (v) { filters.category = v; resetPage(); paint(); }
-          });
-        }, function () { filters.category = null; }),
+      var bar = el('div', {
+        className: 'filter-bar',
+        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }
+      },
+        Wallet.ui.dropdownField({
+          title: 'Date Range',
+          allowClear: true,
+          clearLabel: 'All dates',
+          value: filters.periodKey,
+          displayText: dateLabel,
+          displayIcon: 'calendar',
+          displayColor: 'var(--accent)',
+          isPlaceholder: !filters.range,
+          active: Boolean(filters.range),
+          items: DATE_PRESETS.map(function (p) {
+            return { value: p.id, label: p.label, icon: p.icon, color: 'var(--accent)' };
+          }),
+          onSelect: function (val) {
+            if (!val) {
+              filters.periodKey = null;
+              filters.range = null;
+              resetPage();
+              paint();
+              return;
+            }
+            if (val === 'range') {
+              setTimeout(function () {
+                Wallet.ui.calendar({
+                  title: 'Filter by date range',
+                  range: true,
+                  start: filters.range && filters.range.start,
+                  end: filters.range && filters.range.end,
+                  onSelect: function (r) {
+                    filters.periodKey = 'range';
+                    filters.range = r;
+                    resetPage();
+                    paint();
+                  }
+                });
+              }, 50);
+              return;
+            }
+            filters.periodKey = val;
+            filters.range = Wallet.home.getPeriodBounds(val, null);
+            resetPage();
+            paint();
+          }
+        }),
 
-        makeChip(filters.subcategory || 'Subcategory', Boolean(filters.subcategory), function () {
-          var seen = Object.create(null);
-          var items = [];
-          allCats.forEach(function (c) {
-            if (filters.category && c.name !== filters.category) return;
-            (c.subcategories || []).forEach(function (s) {
-              if (seen[s.name]) return;
-              seen[s.name] = true;
-              items.push({ value: s.name, label: s.name, subtitle: c.name, icon: s.icon || c.icon, color: c.color });
-            });
-          });
-          Wallet.ui.dropdown({
-            title: 'Subcategory', allowClear: true, clearLabel: 'All subcategories', searchable: true, value: filters.subcategory,
-            items: items,
-            onSelect: function (v) { filters.subcategory = v; resetPage(); paint(); }
-          });
-        }, function () { filters.subcategory = null; }),
+        Wallet.ui.dropdownField({
+          title: 'Transaction Type',
+          allowClear: true,
+          clearLabel: 'All types',
+          value: filters.type,
+          displayText: filters.type ? typeMeta[filters.type].label : 'Type: All',
+          displayIcon: filters.type ? typeMeta[filters.type].icon : 'filter',
+          displayColor: filters.type ? typeMeta[filters.type].color : 'var(--text-2)',
+          isPlaceholder: !filters.type,
+          active: Boolean(filters.type),
+          items: [
+            { value: 'expense', label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
+            { value: 'income', label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
+            { value: 'transfer', label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
+          ],
+          onSelect: function (v) { filters.type = v; resetPage(); paint(); }
+        }),
 
-        makeChip(filters.tag ? tagLabels[filters.tag] : 'Tag', Boolean(filters.tag), function () {
-          Wallet.ui.dropdown({
-            title: 'Tag', allowClear: true, clearLabel: 'All tags', value: filters.tag,
-            items: [
-              { value: 'N', label: 'Needs', badge: 'N' },
-              { value: 'W', label: 'Wants', badge: 'W' },
-              { value: 'I', label: 'Invest', badge: 'I' },
-              { value: 'loan', label: 'Loan', badge: 'loan' }
-            ],
-            onSelect: function (v) { filters.tag = v; resetPage(); paint(); }
-          });
-        }, function () { filters.tag = null; }),
+        Wallet.ui.dropdownField({
+          title: 'Category',
+          allowClear: true,
+          clearLabel: 'All categories',
+          searchable: true,
+          value: filters.category,
+          displayText: filters.category || 'Category: All',
+          displayIcon: catObj ? catObj.icon : 'grid',
+          displayColor: catObj ? catObj.color : 'var(--text-2)',
+          isPlaceholder: !filters.category,
+          active: Boolean(filters.category),
+          items: catItems,
+          onSelect: function (v) { filters.category = v; resetPage(); paint(); }
+        }),
 
-        accObj ? makeChip(accObj.name, true, function () {
-          Wallet.ui.dropdown({
-            title: 'Account', allowClear: true, clearLabel: 'All accounts', value: filters.accountId,
-            items: (data.accounts || []).map(function (a) { return { value: a.id, label: a.name, icon: a.icon, color: a.color }; }),
-            onSelect: function (v) { filters.accountId = v; resetPage(); paint(); }
-          });
-        }, function () { filters.accountId = null; }) : null
+        Wallet.ui.dropdownField({
+          title: 'Subcategory',
+          allowClear: true,
+          clearLabel: 'All subcategories',
+          searchable: true,
+          value: filters.subcategory,
+          displayText: filters.subcategory || 'Subcategory: All',
+          displayIcon: 'list',
+          displayColor: catObj ? catObj.color : 'var(--text-2)',
+          isPlaceholder: !filters.subcategory,
+          active: Boolean(filters.subcategory),
+          items: subItems,
+          onSelect: function (v) { filters.subcategory = v; resetPage(); paint(); }
+        }),
+
+        Wallet.ui.dropdownField({
+          title: 'Tag',
+          allowClear: true,
+          clearLabel: 'All tags',
+          value: filters.tag,
+          displayText: filters.tag ? tagLabels[filters.tag] : 'Tag: All',
+          displayIcon: 'tag',
+          displayColor: filters.tag ? 'var(--accent)' : 'var(--text-2)',
+          isPlaceholder: !filters.tag,
+          active: Boolean(filters.tag),
+          items: [
+            { value: 'N', label: 'Needs', badge: 'N' },
+            { value: 'W', label: 'Wants', badge: 'W' },
+            { value: 'I', label: 'Invest', badge: 'I' },
+            { value: 'loan', label: 'Loan', badge: 'loan' }
+          ],
+          onSelect: function (v) { filters.tag = v; resetPage(); paint(); }
+        }),
+
+        Wallet.ui.dropdownField({
+          title: 'Account',
+          allowClear: true,
+          clearLabel: 'All accounts',
+          value: filters.accountId,
+          displayText: accObj ? accObj.name : 'Account: All',
+          displayIcon: accObj ? accObj.icon : 'wallet',
+          displayColor: accObj ? accObj.color : 'var(--text-2)',
+          isPlaceholder: !accObj,
+          active: Boolean(accObj),
+          items: (data.accounts || []).map(function (a) {
+            return { value: a.id, label: a.name, icon: a.icon, color: a.color };
+          }),
+          onSelect: function (v) { filters.accountId = v; resetPage(); paint(); }
+        })
       );
 
       var list = getFiltered(data);
@@ -7873,7 +8147,7 @@ svg {
         hasAnyFilter() ? Wallet.ui.button({
           label: 'Clear all', variant: 'ghost', size: 'sm',
           onClick: function () {
-            filters = { range: null, type: null, category: null, subcategory: null, tag: null, accountId: null };
+            filters = { periodKey: null, range: null, type: null, category: null, subcategory: null, tag: null, accountId: null };
             resetPage();
             paint();
           }
@@ -9137,13 +9411,16 @@ svg {
 
   function healthScoreFor(data, ym, txsOverride) {
     var st = txsOverride ? periodStats(txsOverride) : monthStats(data, ym);
+    if (!(st.expense > 0)) {
+      return { hasData: false, score: null, label: null, reasons: [], stats: st };
+    }
     var score = 100;
     var reasons = [];
-    if (st.expense > 0 && st.wantsPct > 60) {
+    if (st.wantsPct > 60) {
       score -= 30;
       reasons.push('Wants at ' + Math.round(st.wantsPct) + '% (over 60% limit)');
     }
-    if (st.expense > 0 && st.investPct < 20) {
+    if (st.investPct < 20) {
       score -= 25;
       reasons.push('Invest at ' + Math.round(st.investPct) + '% (under 20% target)');
     }
@@ -9154,7 +9431,7 @@ svg {
     }
     score = Wallet.clamp(score, 0, 100);
     var label = score >= 80 ? 'Excellent' : (score >= 60 ? 'Good' : (score >= 40 ? 'Fair' : 'Needs Attention'));
-    return { score: score, label: label, reasons: reasons, stats: st };
+    return { hasData: true, score: score, label: label, reasons: reasons, stats: st };
   }
 
   function assetsAndLiabilities(data) {
@@ -9340,10 +9617,18 @@ svg {
   }
 
   function observe(node, drawFn, cleanups) {
-    drawFn();
+    var lastW = Math.round(node.clientWidth || 0);
+    drawFn(lastW);
     if (typeof ResizeObserver === 'function') {
-      var fn = Wallet.debounce(function () { if (node.isConnected) drawFn(); }, 120);
-      var ro = new ResizeObserver(fn);
+      var redraw = Wallet.debounce(function (w) {
+        if (node.isConnected) drawFn(w);
+      }, 120);
+      var ro = new ResizeObserver(function (entries) {
+        var w = Math.round((entries && entries[0] && entries[0].contentRect ? entries[0].contentRect.width : node.clientWidth) || 0);
+        if (w <= 0 || Math.abs(w - lastW) < 2) return;
+        lastW = w;
+        redraw(w);
+      });
       ro.observe(node);
       if (Array.isArray(cleanups)) cleanups.push(function () { ro.disconnect(); });
     }
@@ -9354,12 +9639,13 @@ svg {
     var pts = opts.points || [];
     var color = opts.color || 'var(--accent)';
     var fmt = opts.formatVal || function (v) { return Wallet.formatBDT(v); };
+    var H = opts.height || 168;
     var activeIdx = pts.length ? pts.length - 1 : -1;
 
     var tipLabel = el('span', { className: 'muted' });
     var tipVal = el('strong', { className: 'tnum' });
     var tipBar = opts.interactive ? el('div', { className: 'chart-tooltip' }, tipLabel, tipVal) : null;
-    var svgWrap = el('div', { className: 'chart-box' });
+    var svgWrap = el('div', { className: 'chart-box', style: { height: H + 'px', overflow: 'hidden' } });
     var root = el('div', null, tipBar, svgWrap);
 
     function paintTip() {
@@ -9368,11 +9654,10 @@ svg {
       tipVal.textContent = fmt(pts[activeIdx].value);
     }
 
-    function draw() {
+    function draw(measuredW) {
       Wallet.clear(svgWrap);
       if (!pts.length) return;
-      var W = Math.max(260, Math.round(svgWrap.clientWidth || 320));
-      var H = opts.height || 168;
+      var W = Math.max(260, Math.round(measuredW || svgWrap.clientWidth || 320));
       var pL = 12, pR = 12, pT = 14, pB = 26;
       var plotW = W - pL - pR, plotH = H - pT - pB;
 
@@ -9385,7 +9670,15 @@ svg {
       var xAt = function (i) { return pL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW); };
       var yAt = function (v) { return pT + plotH - ((v - minV) / span) * plotH; };
 
-      var svg = sEl('svg', { class: 'chart-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.ariaLabel || 'Line chart' });
+      var svg = sEl('svg', {
+        class: 'chart-svg',
+        width: '100%',
+        height: H,
+        viewBox: '0 0 ' + W + ' ' + H,
+        style: 'height:' + H + 'px',
+        role: 'img',
+        'aria-label': opts.ariaLabel || 'Line chart'
+      });
 
       [0, 0.5, 1].forEach(function (f) {
         var y = pT + plotH * f;
@@ -9418,7 +9711,7 @@ svg {
             activeIdx = i;
             if (Wallet.haptics) Wallet.haptics.select();
             paintTip();
-            draw();
+            draw(svgWrap.clientWidth);
           });
           svg.appendChild(hit);
         }
@@ -9435,13 +9728,13 @@ svg {
   function stackedBarChart(opts, cleanups) {
     opts = opts || {};
     var bars = opts.bars || [];
-    var svgWrap = el('div', { className: 'chart-box' });
+    var H = opts.height || 160;
+    var svgWrap = el('div', { className: 'chart-box', style: { height: H + 'px', overflow: 'hidden' } });
 
-    function draw() {
+    function draw(measuredW) {
       Wallet.clear(svgWrap);
       if (!bars.length) return;
-      var W = Math.max(260, Math.round(svgWrap.clientWidth || 320));
-      var H = opts.height || 160;
+      var W = Math.max(260, Math.round(measuredW || svgWrap.clientWidth || 320));
       var pL = 8, pR = 8, pT = 10, pB = 26;
       var plotH = H - pT - pB;
       var maxTot = Math.max.apply(null, bars.map(function (b) {
@@ -9450,7 +9743,15 @@ svg {
       var slotW = (W - pL - pR) / bars.length;
       var barW = Math.max(10, Math.min(30, slotW * 0.58));
 
-      var svg = sEl('svg', { class: 'chart-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.ariaLabel || 'Stacked bar chart' });
+      var svg = sEl('svg', {
+        class: 'chart-svg',
+        width: '100%',
+        height: H,
+        viewBox: '0 0 ' + W + ' ' + H,
+        style: 'height:' + H + 'px',
+        role: 'img',
+        'aria-label': opts.ariaLabel || 'Stacked bar chart'
+      });
       svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1 }));
 
       bars.forEach(function (b, i) {
@@ -9475,13 +9776,13 @@ svg {
   function groupedBarChart(opts, cleanups) {
     opts = opts || {};
     var groups = opts.groups || [];
-    var svgWrap = el('div', { className: 'chart-box' });
+    var H = opts.height || 160;
+    var svgWrap = el('div', { className: 'chart-box', style: { height: H + 'px', overflow: 'hidden' } });
 
-    function draw() {
+    function draw(measuredW) {
       Wallet.clear(svgWrap);
       if (!groups.length) return;
-      var W = Math.max(260, Math.round(svgWrap.clientWidth || 320));
-      var H = opts.height || 160;
+      var W = Math.max(260, Math.round(measuredW || svgWrap.clientWidth || 320));
       var pL = 10, pR = 10, pT = 12, pB = 26;
       var plotH = H - pT - pB;
       var allVals = [];
@@ -9489,7 +9790,15 @@ svg {
       var maxV = Math.max.apply(null, allVals.concat([1]));
       var slotW = (W - pL - pR) / groups.length;
 
-      var svg = sEl('svg', { class: 'chart-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.ariaLabel || 'Grouped bar chart' });
+      var svg = sEl('svg', {
+        class: 'chart-svg',
+        width: '100%',
+        height: H,
+        viewBox: '0 0 ' + W + ' ' + H,
+        style: 'height:' + H + 'px',
+        role: 'img',
+        'aria-label': opts.ariaLabel || 'Grouped bar chart'
+      });
       svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1 }));
 
       groups.forEach(function (g, gi) {
@@ -9551,6 +9860,8 @@ svg {
     var ym = eng.monthKey(Wallet.todayISO());
     var hs = eng.healthScoreFor(data, ym, txs);
     var st = hs.stats;
+    var hasScore = hs.score != null;
+    var hasFlow = st.income > 0 || st.expense > 0;
     var today = new Date();
     var bal = Wallet.ledger.totalBalance(data);
     var deltaByDay = Object.create(null);
@@ -9566,16 +9877,26 @@ svg {
       pts.unshift({ date: iso, label: i % 7 === 0 ? Wallet.formatShortDate(iso) : '', tipLabel: Wallet.formatFullDate(iso), value: Wallet.ledger.round2(running) });
       running -= (deltaByDay[iso] || 0);
     }
-    var scoreCls = hs.score >= 80 ? 'amt-inc' : (hs.score >= 60 ? '' : (hs.score >= 40 ? '' : 'amt-exp'));
-    return Wallet.ui.card('Financial Health', el('div', { className: 'stack-sm' },
-      el('div', { className: 'score-row' },
-        el('div', { className: 'row-gap' },
+    var scoreCls = !hasScore ? '' : (hs.score >= 80 ? 'amt-inc' : (hs.score >= 40 ? '' : 'amt-exp'));
+    var scoreLeft = hasScore
+      ? el('div', { className: 'row-gap' },
           el('span', { className: 'score-num tnum ' + scoreCls, text: String(hs.score) }),
           el('span', { className: 'chip', text: hs.label })
-        ),
-        el('span', { className: 'muted tnum', text: 'Savings rate ' + Math.round(st.savingsRate) + '%' })
+        )
+      : el('div', { className: 'row-gap' },
+          el('span', { className: 'score-num tnum', text: '\u2014' }),
+          el('span', { className: 'muted', text: 'No data' })
+        );
+    var rateText = hasFlow ? ('Savings rate ' + Math.round(st.savingsRate) + '%') : 'Savings rate \u2014';
+    var meterCls = hasScore ? ('meter-fill ' + eng.rateColor(st.savingsRate)) : 'meter-fill';
+    var meterW = hasScore ? Wallet.clamp(st.savingsRate, 0, 100) : 0;
+
+    return Wallet.ui.card('Financial Health', el('div', { className: 'stack-sm' },
+      el('div', { className: 'score-row' },
+        scoreLeft,
+        el('span', { className: 'muted tnum', text: rateText })
       ),
-      el('div', { className: 'meter' }, el('div', { className: 'meter-fill ' + eng.rateColor(st.savingsRate), style: { width: Wallet.clamp(st.savingsRate, 0, 100) + '%' } })),
+      el('div', { className: 'meter' }, el('div', { className: meterCls, style: { width: meterW + '%' } })),
       Wallet.charts.line({
         points: pts, interactive: true, color: 'var(--accent)', ariaLabel: '30-day financial health',
         formatVal: function (v) { return Wallet.formatBDT(v, { hidden: hidden }); }
@@ -9607,7 +9928,15 @@ svg {
     for (var i = 5; i >= 0; i--) {
       var m = eng.shiftMonth(curYM, -i);
       var h = eng.healthScoreFor(data, m);
-      pts.push({ label: m.slice(5), tipLabel: m + ' (' + h.label + ')', value: h.score });
+      if (h.score != null) {
+        pts.push({ label: m.slice(5), tipLabel: m + ' (' + h.label + ')', value: h.score });
+      }
+    }
+    if (!pts.length) {
+      return Wallet.ui.card('Health Score Trend', el('div', { className: 'row-gap' },
+        el('span', { className: 'score-num tnum', text: '\u2014' }),
+        el('span', { className: 'muted', text: 'No data' })
+      ));
     }
     return Wallet.ui.card('Health Score Trend', Wallet.charts.line({
       points: pts, interactive: true, min: 0, max: 100, color: 'var(--invest)', ariaLabel: 'Health score trend',
@@ -9659,6 +9988,12 @@ svg {
   function buildBehaviorInsights(data, txs) {
     var ym = eng.monthKey(Wallet.todayISO());
     var hs = eng.healthScoreFor(data, ym, txs);
+    if (hs.score == null) {
+      return Wallet.ui.card('Behavior Insights', el('div', { className: 'row-gap' },
+        el('span', { className: 'tnum', text: '\u2014' }),
+        el('span', { className: 'muted', text: 'No data' })
+      ));
+    }
     var st = hs.stats;
     var notes = hs.reasons.slice();
     if (st.income > 0) {
@@ -9720,6 +10055,7 @@ svg {
   registerCard('overview-streaks', 'Positive Streaks', 'overview', buildStreaksCard);
 
   function renderAnalytics(container) {
+    state.section = 'overview';
     var root = el('div', { className: 'an-wrap' });
     container.appendChild(root);
     var cleanups = [];
@@ -9730,49 +10066,37 @@ svg {
       Wallet.clear(root);
       var data = Wallet.data.get();
       var txs = Wallet.home.filterTransactions(data, state.period, null, null);
-      var layout = Wallet.device ? Wallet.device.getLayout() : 'compact';
 
-      var topControls = el('div', { className: 'an-top-bar' });
-      if (sections.length > 1) {
-        if (layout === 'compact') {
-          var curSec = sections.find(function (s) { return s.id === state.section; }) || sections[0];
-          topControls.appendChild(Wallet.ui.button({
-            label: curSec.label, icon: 'menu', variant: 'tonal', size: 'sm',
-            onClick: function () {
-              Wallet.ui.dropdown({
-                title: 'Analytics Section', value: state.section,
-                items: sections.map(function (s) { return { value: s.id, label: s.label }; }),
-                onSelect: function (v) { state.section = v; paint(); }
-              });
-            }
-          }));
-        } else {
-          topControls.appendChild(el('div', { style: { flex: '1 1 280px', maxWidth: '420px' } },
-            Wallet.ui.segmented(sections.map(function (s) { return { value: s.id, label: s.label }; }), state.section, function (v) {
-              state.section = v;
-              paint();
-            })
-          ));
+      var segOptions = sections.length
+        ? sections.map(function (s) { return { value: s.id, label: s.label }; })
+        : [
+            { value: 'overview', label: 'Overview' },
+            { value: 'spending', label: 'Spending' },
+            { value: 'cashflow', label: 'Cash Flow' }
+          ];
+
+      root.appendChild(Wallet.ui.segmented(segOptions, state.section, function (v) {
+        state.section = v;
+        paint();
+      }));
+
+      var curPeriod = AN_PERIODS.find(function (p) { return p.id === state.period; }) || AN_PERIODS[3];
+      root.appendChild(Wallet.ui.dropdownField({
+        title: 'Period',
+        ariaLabel: 'Analytics period filter',
+        value: state.period,
+        displayText: curPeriod.label,
+        displayIcon: 'calendar',
+        displayColor: 'var(--accent)',
+        items: AN_PERIODS.map(function (p) {
+          return { value: p.id, label: p.label, icon: 'clock', color: 'var(--accent)' };
+        }),
+        onSelect: function (val) {
+          if (!val) return;
+          state.period = val;
+          paint();
         }
-      }
-      if (Wallet.screens['generate-report']) {
-        topControls.appendChild(Wallet.ui.button({
-          label: 'Report', icon: 'file-text', variant: 'tonal', size: 'sm',
-          onClick: function () { Wallet.nav.open('generate-report'); }
-        }));
-      }
-      if (topControls.childNodes.length) root.appendChild(topControls);
-
-      root.appendChild(el('div', { className: 'period-strip', role: 'tablist' },
-        AN_PERIODS.map(function (p) {
-          return el('button', {
-            type: 'button', role: 'tab',
-            className: 'chip' + (state.period === p.id ? ' is-active' : ''),
-            text: p.label,
-            onClick: function () { state.period = p.id; paint(); }
-          });
-        })
-      ));
+      }));
 
       var grid = el('div', { className: 'an-grid' });
       cardOrder.forEach(function (cid) {
@@ -9785,9 +10109,8 @@ svg {
     }
 
     paint();
-    var off1 = Wallet.on('data:change', paint);
-    var off2 = Wallet.on('layout:change', paint);
-    return function () { off1(); off2(); flushCleanups(); };
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); flushCleanups(); };
   }
 
   Wallet.analyticsHub = {
@@ -9809,7 +10132,21 @@ svg {
     });
   }
 
-  Wallet.registerScreen('analytics', { title: 'Analytics', largeTitle: true, render: renderAnalytics });
+  Wallet.registerScreen('analytics', {
+    title: 'Analytics',
+    largeTitle: true,
+    headerActions: function () {
+      if (!Wallet.screens['generate-report']) return null;
+      return Wallet.ui.button({
+        label: 'Report',
+        icon: 'file-text',
+        variant: 'tonal',
+        size: 'sm',
+        onClick: function () { Wallet.nav.open('generate-report'); }
+      });
+    },
+    render: renderAnalytics
+  });
 })(window.Wallet);
 // --- END 057 ---
 // --- BEGIN 058 ---
@@ -10241,7 +10578,7 @@ svg {
       'Income:       ' + fmt(st.income),
       'Expense:      ' + fmt(st.expense),
       'Net Savings:  ' + fmt(st.savings) + ' (' + Math.round(st.savingsRate) + '%)',
-      'Health Score: ' + hs.score + '/100 (' + hs.label + ')',
+      'Health Score: ' + (hs.score != null ? (hs.score + '/100 (' + hs.label + ')') : '\u2014 No data'),
       '',
       'NATURE OF SPENDING (Target 50/30/20)',
       'Needs:  ' + Math.round(st.needsPct) + '% (' + fmt(st.needs) + ')',
@@ -11750,6 +12087,7 @@ svg {
 
     var top3 = Array.isArray(snap.top3Categories) ? snap.top3Categories : [];
     var loans = snap.activeLoans || {};
+    var hasScore = snap.healthScore != null && Number(snap.expense) > 0;
 
     printRoot.appendChild(el('div', { className: 'pr-header' },
       el('h1', { className: 'pr-title', text: 'Wallet Monthly Report \u2014 ' + formatYM(snap.month) }),
@@ -11762,7 +12100,7 @@ svg {
         row('Income', fmt(snap.income)),
         row('Expense', fmt(snap.expense)),
         row('Savings', fmt(snap.savings) + ' (' + Math.round(snap.savingsPct || 0) + '%)'),
-        row('Health Score', (snap.healthScore != null ? snap.healthScore : 0) + ' / 100' + (snap.healthLabel ? ' (' + snap.healthLabel + ')' : '')),
+        row('Health Score', hasScore ? (snap.healthScore + ' / 100' + (snap.healthLabel ? ' (' + snap.healthLabel + ')' : '')) : '\u2014 No data'),
         row('Net Worth', fmt(snap.netWorth))
       )
     ));
@@ -11847,13 +12185,16 @@ svg {
       wrap.appendChild(el('div', { className: 'plan-list' },
         snaps.map(function (s) {
           var top3 = Array.isArray(s.top3Categories) ? s.top3Categories : [];
+          var hasScore = s.healthScore != null && Number(s.expense) > 0;
           return el('div', { className: 'plan-card' },
             el('div', { className: 'plan-card-top' },
               el('div', { className: 'row-main' },
                 el('div', { className: 'row-title', text: formatYM(s.month) }),
                 el('div', { className: 'row-sub', text: 'Net Worth ' + Wallet.formatBDT(s.netWorth, { hidden: hidden }) })
               ),
-              el('span', { className: 'chip tnum', text: 'Score ' + (s.healthScore != null ? s.healthScore : 0) })
+              hasScore
+                ? el('span', { className: 'chip tnum', text: 'Score ' + s.healthScore })
+                : el('span', { className: 'muted', text: '\u2014 No data' })
             ),
             el('div', { className: 'kpi-grid' },
               el('div', { className: 'kpi-box' }, el('span', { className: 'kpi-label', text: 'Income' }), el('span', { className: 'kpi-val tnum amt-inc', text: Wallet.formatBDT(s.income, { hidden: hidden }) })),
@@ -12131,16 +12472,28 @@ svg {
   if (!Wallet || !Wallet.ui || !Wallet.dataSettings) return;
   var el = Wallet.el;
 
+  function isInShell() {
+    var pb = window.PortalBridge;
+    return Boolean(pb && typeof pb.isInsideShell === 'function' && pb.isInsideShell());
+  }
+
   function hasBridgeFiles() {
     var pb = window.PortalBridge;
-    return Boolean(pb && typeof pb.isInsideShell === 'function' && pb.isInsideShell() &&
-      typeof pb.hasCapability === 'function' && pb.hasCapability('files'));
+    return Boolean(isInShell() &&
+      typeof pb.hasCapability === 'function' && pb.hasCapability('files') &&
+      pb.files && typeof pb.files.save === 'function');
   }
 
   function cleanBackupPayload(data) {
     var copy = JSON.parse(JSON.stringify(data || Wallet.data.get()));
     copy.schemaVersion = 2;
     return copy;
+  }
+
+  function makeErr(message, code) {
+    var err = new Error(message);
+    err.code = code;
+    return err;
   }
 
   var WalletBackup = {
@@ -12150,12 +12503,21 @@ svg {
       try {
         jsonText = JSON.stringify(cleanBackupPayload(data), null, 2);
       } catch (e) {
-        return Promise.reject(new Error('Failed to serialize Wallet backup data.'));
+        return Promise.reject(makeErr('Failed to serialize Wallet backup data.', 'SERIALIZE_ERROR'));
       }
 
-      if (hasBridgeFiles()) {
-        return window.PortalBridge.files.save(fname, jsonText, 'application/json').then(function (res) {
-          if (!res) throw new Error('Save did not confirm completion.');
+      if (isInShell()) {
+        var readyP = (!Wallet.bridgeCapsLoaded && Wallet.bridge && Wallet.bridge.ready)
+          ? Wallet.bridge.ready
+          : Promise.resolve();
+        return readyP.then(function () {
+          if (!hasBridgeFiles()) {
+            throw makeErr('File saving is not permitted or unavailable in the Wallet app shell.', 'NOT_PERMITTED');
+          }
+          return window.PortalBridge.files.save(fname, jsonText, 'application/json');
+        }).then(function (res) {
+          if (!res) throw makeErr('Save did not confirm completion.', 'SAVE_UNCONFIRMED');
+          if (res && res.cancelled) throw makeErr('Backup save was cancelled.', 'CANCELLED');
           return res;
         });
       }
@@ -12167,30 +12529,41 @@ svg {
           var a = document.createElement('a');
           a.href = url;
           a.download = fname;
+          a.rel = 'noopener';
+          a.style.display = 'none';
           document.body.appendChild(a);
           a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          setTimeout(function () {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 1500);
           resolve({ filename: fname });
         } catch (err) {
-          reject(new Error('Browser download failed: ' + (err && err.message || 'Unknown error')));
+          reject(makeErr('Browser download failed: ' + ((err && err.message) || 'Unknown error'), 'DOWNLOAD_ERROR'));
         }
       });
     },
 
     importJSON: function (file) {
       return new Promise(function (resolve, reject) {
-        if (!file) { reject(new Error('No file selected.')); return; }
+        if (!file) { reject(makeErr('No backup file was chosen.', 'NO_FILE')); return; }
         var reader = new FileReader();
         reader.onload = function () {
+          var text = String(reader.result || '');
+          if (!text.trim()) {
+            reject(makeErr('The selected file is empty and is not valid JSON.', 'INVALID_JSON'));
+            return;
+          }
           try {
-            var obj = JSON.parse(String(reader.result || ''));
+            var obj = JSON.parse(text);
             resolve(obj);
           } catch (e) {
-            reject(new Error('Selected file is not valid JSON.'));
+            reject(makeErr('The selected file is not valid JSON.', 'INVALID_JSON'));
           }
         };
-        reader.onerror = function () { reject(new Error('Could not read the selected file.')); };
+        reader.onerror = function () {
+          reject(makeErr('Could not read the selected file.', 'FILE_READ_ERROR'));
+        };
         reader.readAsText(file);
       });
     }
@@ -12198,9 +12571,10 @@ svg {
 
   window.WalletBackup = WalletBackup;
 
-  function formatErr(err) {
-    if (Wallet.bridgeErrorText) return Wallet.bridgeErrorText(err);
-    return (err && err.message) || 'Operation failed.';
+  function formatErrWithCode(err) {
+    var base = Wallet.bridgeErrorText ? Wallet.bridgeErrorText(err) : ((err && err.message) || 'Operation failed.');
+    var code = (err && err.code) || (err && err.name) || 'UNKNOWN_ERROR';
+    return base.indexOf(code) > -1 ? base : (base + ' (Error code: ' + code + ')');
   }
 
   function handleDownload(btn) {
@@ -12209,18 +12583,27 @@ svg {
     var subEl = btn.querySelector('.row-sub');
     var prevSub = subEl ? subEl.textContent : '';
     if (subEl) subEl.textContent = 'Saving...';
+    var dismissSaving = Wallet.ui.toast('Saving...', { duration: 15000 });
 
-    WalletBackup.exportJSON(Wallet.data.get(), 'wallet-backup.json').then(function () {
-      Wallet.data.mutate(function (d) { d.settings.lastBackupAt = Date.now(); }, { immediate: true });
-      if (Wallet.haptics) Wallet.haptics.success();
-      Wallet.ui.toast('Backup saved (wallet-backup.json)');
-    }).catch(function (err) {
-      if (Wallet.haptics) Wallet.haptics.error();
-      Wallet.ui.dialog({ title: 'Backup failed', message: formatErr(err) });
-    }).finally(function () {
-      btn.disabled = false;
-      if (subEl) subEl.textContent = prevSub;
-    });
+    Promise.resolve()
+      .then(function () {
+        return WalletBackup.exportJSON(Wallet.data.get(), 'wallet-backup.json');
+      })
+      .then(function () {
+        Wallet.data.mutate(function (d) { d.settings.lastBackupAt = Date.now(); }, { immediate: true });
+        if (Wallet.haptics) Wallet.haptics.success();
+        Wallet.ui.toast('Backup saved (wallet-backup.json)');
+      })
+      .catch(function (err) {
+        console.error('[Wallet] Download Backup failed:', err);
+        if (dismissSaving) dismissSaving();
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.dialog({ title: 'Backup failed', message: formatErrWithCode(err) });
+      })
+      .finally(function () {
+        btn.disabled = false;
+        if (subEl) subEl.textContent = prevSub;
+      });
   }
 
   function handleDriveShare(btn) {
@@ -12229,33 +12612,54 @@ svg {
     var subEl = btn.querySelector('.row-sub');
     var prevSub = subEl ? subEl.textContent : '';
     if (subEl) subEl.textContent = 'Saving...';
+    var dismissSaving = Wallet.ui.toast('Saving...', { duration: 15000 });
 
     var jsonText = JSON.stringify(cleanBackupPayload(Wallet.data.get()), null, 2);
-    window.PortalBridge.files.save('wallet-backup.json', jsonText, 'application/json').then(function (saved) {
-      var uri = saved && typeof saved === 'object' ? (saved.uri || saved.fileUri || saved.path) : saved;
-      if (!uri) throw Object.assign(new Error('Native save did not return a file URI.'), { code: 'NATIVE_ERROR' });
-      return window.PortalBridge.files.share(uri, 'Save Wallet backup');
-    }).then(function (shareRes) {
-      if (shareRes && shareRes.cancelled) return;
-      Wallet.data.mutate(function (d) { d.settings.lastBackupAt = Date.now(); }, { immediate: true });
-      if (Wallet.haptics) Wallet.haptics.success();
-      Wallet.ui.toast('Backup ready in share sheet');
-    }).catch(function (err) {
-      var code = String((err && err.code) || '');
-      var msg = String((err && err.message) || '');
-      if (/cancel/i.test(code) || /cancel/i.test(msg)) return;
-      if (Wallet.haptics) Wallet.haptics.error();
-      Wallet.ui.dialog({ title: 'Save to Google Drive failed', message: formatErr(err) });
-    }).finally(function () {
-      btn.disabled = false;
-      if (subEl) subEl.textContent = prevSub;
-    });
+    Promise.resolve()
+      .then(function () {
+        return window.PortalBridge.files.save('wallet-backup.json', jsonText, 'application/json');
+      })
+      .then(function (saved) {
+        var uri = saved && typeof saved === 'object' ? (saved.uri || saved.fileUri || saved.path) : saved;
+        if (!uri) throw makeErr('Native save did not return a file URI.', 'NATIVE_ERROR');
+        return window.PortalBridge.files.share(uri, 'Save Wallet backup');
+      })
+      .then(function (shareRes) {
+        if (shareRes && shareRes.cancelled) {
+          if (dismissSaving) dismissSaving();
+          return;
+        }
+        Wallet.data.mutate(function (d) { d.settings.lastBackupAt = Date.now(); }, { immediate: true });
+        if (Wallet.haptics) Wallet.haptics.success();
+        Wallet.ui.toast('Backup ready in share sheet');
+      })
+      .catch(function (err) {
+        var code = String((err && err.code) || '');
+        var msg = String((err && err.message) || '');
+        if (/cancel/i.test(code) || /cancel/i.test(msg)) {
+          if (dismissSaving) dismissSaving();
+          return;
+        }
+        console.error('[Wallet] Save to Google Drive failed:', err);
+        if (dismissSaving) dismissSaving();
+        if (Wallet.haptics) Wallet.haptics.error();
+        Wallet.ui.dialog({ title: 'Save to Google Drive failed', message: formatErrWithCode(err) });
+      })
+      .finally(function () {
+        btn.disabled = false;
+        if (subEl) subEl.textContent = prevSub;
+      });
   }
 
   function handleImportFile(file) {
+    if (!file) {
+      Wallet.ui.toast('No backup file was chosen.');
+      return;
+    }
     WalletBackup.importJSON(file).then(function (raw) {
       var check = Wallet.validateBackup(raw);
       if (!check.ok) {
+        console.error('[Wallet] Invalid backup file shape:', check.error, raw);
         if (Wallet.haptics) Wallet.haptics.error();
         Wallet.ui.dialog({ title: 'Invalid backup file', message: check.error });
         return;
@@ -12274,8 +12678,9 @@ svg {
         Wallet.ui.toast('Backup imported successfully');
       });
     }).catch(function (err) {
+      console.error('[Wallet] Import Backup failed:', err);
       if (Wallet.haptics) Wallet.haptics.error();
-      Wallet.ui.dialog({ title: 'Import failed', message: formatErr(err) });
+      Wallet.ui.dialog({ title: 'Import failed', message: formatErrWithCode(err) });
     });
   }
 
@@ -12285,11 +12690,30 @@ svg {
     var lastText = lastAt ? ('Last backup: ' + Wallet.formatFullDate(Wallet.toISO(new Date(lastAt))) + ' ' + Wallet.formatTime(lastAt)) : 'Works offline, no account needed';
 
     var fileInput = el('input', {
-      type: 'file', accept: '.json,application/json', className: 'sr-only',
+      type: 'file',
+      accept: '.json,application/json',
+      'aria-label': 'Choose Wallet backup JSON file',
+      style: {
+        display: 'block',
+        width: '100%',
+        padding: '10px 16px',
+        fontSize: 'var(--fs-sm)',
+        color: 'var(--text-2)',
+        background: 'transparent',
+        borderTop: '1px solid color-mix(in srgb, var(--border) 55%, transparent)',
+        cursor: 'pointer'
+      },
+      onCancel: function () {
+        Wallet.ui.toast('No backup file was chosen.');
+      },
       onChange: function (ev) {
         var f = ev.target.files && ev.target.files[0];
         ev.target.value = '';
-        if (f) handleImportFile(f);
+        if (!f) {
+          Wallet.ui.toast('No backup file was chosen.');
+          return;
+        }
+        handleImportFile(f);
       }
     });
 
@@ -12319,8 +12743,7 @@ svg {
 
     return el('section', { className: 'card-section' },
       el('div', { className: 'card-title-row' }, el('h3', { className: 'card-title', text: 'Backup & Restore' })),
-      fileInput,
-      el('div', { className: 'list-group' }, dlRow, driveRow, impRow)
+      el('div', { className: 'list-group' }, dlRow, driveRow, impRow, fileInput)
     );
   });
 })(window, window.Wallet);
@@ -12355,6 +12778,12 @@ svg {
     }
   }
 
+  function warnBridge(command, err) {
+    if (err && err.code === 'NOT_IN_SHELL') return;
+    var code = (err && err.code) || 'UNKNOWN';
+    console.warn('[Wallet] Bridge ' + command + ' failed (' + code + ')', err);
+  }
+
   function isInShell() {
     try {
       return Boolean(window.PortalBridge && typeof window.PortalBridge.isInsideShell === 'function' && window.PortalBridge.isInsideShell());
@@ -12373,6 +12802,7 @@ svg {
   }
 
   function initBridge() {
+    var cmd = 'waitForReady';
     try {
       if (!isInShell()) {
         Wallet.bridgeCapsLoaded = true;
@@ -12380,7 +12810,10 @@ svg {
         return Promise.resolve(null);
       }
       return window.PortalBridge.waitForReady()
-        .then(function () { return window.PortalBridge.getCapabilities(); })
+        .then(function () {
+          cmd = 'getCapabilities';
+          return window.PortalBridge.getCapabilities();
+        })
         .then(function (caps) {
           Wallet.bridgeCapsLoaded = true;
           Wallet.emit('bridge:ready', { inShell: true, capabilities: (caps && caps.capabilities) || [] });
@@ -12388,16 +12821,14 @@ svg {
         })
         .catch(function (err) {
           Wallet.bridgeCapsLoaded = true;
-          if (err && err.code === 'NOT_IN_SHELL') return null;
-          if (Wallet.ui && Wallet.ui.toast) Wallet.ui.toast(bridgeErrorText(err));
+          warnBridge(cmd, err);
           Wallet.emit('bridge:ready', { inShell: true, capabilities: [], error: err });
           return null;
         });
     } catch (err) {
       Wallet.bridgeCapsLoaded = true;
-      if (err && err.code !== 'NOT_IN_SHELL' && Wallet.ui && Wallet.ui.toast) {
-        Wallet.ui.toast(bridgeErrorText(err));
-      }
+      warnBridge(cmd, err);
+      Wallet.emit('bridge:ready', { inShell: true, capabilities: [], error: err });
       return Promise.resolve(null);
     }
   }
@@ -12406,6 +12837,7 @@ svg {
   Wallet.bridge = {
     isInShell: isInShell,
     can: can,
+    warn: warnBridge,
     ready: initBridge()
   };
 })(window, window.Wallet);
@@ -12415,9 +12847,24 @@ svg {
   if (!Wallet || !Wallet.bridge) return;
 
   var MAP_KEY = 'wallet:notifMap';
+  var PERM_KEY = 'wallet:notifPerm';
   var permChecked = false;
-  var permGranted = false;
+  var permGranted = readStoredPerm();
+  var permInFlight = null;
+  var refusalExplained = false;
   var dismissedInApp = Object.create(null);
+
+  function readStoredPerm() {
+    try { return localStorage.getItem(PERM_KEY) === 'granted'; } catch (e) { return false; }
+  }
+
+  function writeStoredPerm(granted) {
+    permGranted = Boolean(granted);
+    try {
+      if (permGranted) localStorage.setItem(PERM_KEY, 'granted');
+      else localStorage.removeItem(PERM_KEY);
+    } catch (e) {}
+  }
 
   function loadMap() {
     try {
@@ -12436,26 +12883,47 @@ svg {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 9, 0, 0, 0).getTime();
   }
 
-  function ensurePermission() {
+  function explainRefusalOnce() {
+    if (refusalExplained) return;
+    refusalExplained = true;
+    if (Wallet.ui && Wallet.ui.toast) {
+      Wallet.ui.toast('Notifications are turned off. Due-bill reminders will appear inside Wallet instead.');
+    }
+  }
+
+  function requestPermissionForUser(forceRecheck) {
     if (!Wallet.bridge.can('notifications')) return Promise.resolve(false);
-    if (permChecked) return Promise.resolve(permGranted);
+    if (permGranted) return Promise.resolve(true);
+    if (permChecked && !forceRecheck) return Promise.resolve(false);
+    if (permInFlight) return permInFlight;
+
     try {
-      return window.PortalBridge.notifications.requestPermission().then(function (res) {
-        permChecked = true;
-        permGranted = Boolean(res === true || (res && (res.granted === true || res.status === 'granted')));
-        if (!permGranted && Wallet.ui) {
-          Wallet.ui.toast('Notification permission was not granted — reminders will show in-app.');
-        }
-        return permGranted;
-      }).catch(function (err) {
-        permChecked = true;
-        permGranted = false;
-        if (err && err.code !== 'NOT_IN_SHELL' && Wallet.ui) {
-          Wallet.ui.toast(Wallet.bridgeErrorText(err));
-        }
-        return false;
-      });
-    } catch (e) {
+      permInFlight = Promise.resolve(window.PortalBridge.notifications.requestPermission())
+        .then(function (res) {
+          permChecked = true;
+          var ok = Boolean(res === true || (res && (res.granted === true || res.status === 'granted')));
+          writeStoredPerm(ok);
+          if (!ok) explainRefusalOnce();
+          return ok;
+        })
+        .catch(function (err) {
+          permChecked = true;
+          writeStoredPerm(false);
+          Wallet.bridge.warn('notifications.requestPermission', err);
+          if (!err || err.code !== 'NOT_IN_SHELL') {
+            explainRefusalOnce();
+          }
+          return false;
+        })
+        .finally(function () {
+          permInFlight = null;
+        });
+      return permInFlight;
+    } catch (err) {
+      permChecked = true;
+      writeStoredPerm(false);
+      Wallet.bridge.warn('notifications.requestPermission', err);
+      explainRefusalOnce();
       return Promise.resolve(false);
     }
   }
@@ -12468,41 +12936,46 @@ svg {
     delete map[planId];
     saveMap(map);
     try {
-      return window.PortalBridge.notifications.cancel(notifId).catch(function (err) {
-        if (err && err.code !== 'NOT_IN_SHELL' && Wallet.ui) Wallet.ui.toast(Wallet.bridgeErrorText(err));
+      return Promise.resolve(window.PortalBridge.notifications.cancel(notifId)).catch(function (err) {
+        Wallet.bridge.warn('notifications.cancel', err);
       });
-    } catch (e) { return Promise.resolve(); }
+    } catch (err) {
+      Wallet.bridge.warn('notifications.cancel', err);
+      return Promise.resolve();
+    }
   }
 
   function schedulePlanNotif(plan) {
     if (!plan || plan.status === 'confirmed' || !plan.remindBefore || !plan.dueDate) return Promise.resolve();
-    if (!Wallet.bridge.can('notifications')) return Promise.resolve();
+    if (!Wallet.bridge.can('notifications') || !permGranted) return Promise.resolve();
     var triggerAt = calcTriggerMs(plan.dueDate);
     if (triggerAt <= Date.now()) return Promise.resolve();
 
-    return ensurePermission().then(function (ok) {
-      if (!ok) return;
-      var payload = {
-        id: 'wallet-plan-' + plan.id,
-        title: 'Due tomorrow: ' + plan.title,
-        body: Wallet.formatBDT(plan.amount) + ' (' + plan.type + ') due ' + Wallet.formatFullDate(plan.dueDate),
-        triggerAt: triggerAt
-      };
-      try {
-        return window.PortalBridge.notifications.schedule(payload).then(function (res) {
-          var assigned = (res && (res.notificationId || res.id)) || payload.id;
-          var map = loadMap();
-          map[plan.id] = String(assigned);
-          saveMap(map);
-        }).catch(function (err) {
-          if (err && err.code !== 'NOT_IN_SHELL' && Wallet.ui) Wallet.ui.toast(Wallet.bridgeErrorText(err));
-        });
-      } catch (e) {}
-    });
+    var payload = {
+      id: 'wallet-plan-' + plan.id,
+      title: 'Due tomorrow: ' + plan.title,
+      body: Wallet.formatBDT(plan.amount) + ' (' + plan.type + ') due ' + Wallet.formatFullDate(plan.dueDate),
+      triggerAt: triggerAt
+    };
+    try {
+      return Promise.resolve(window.PortalBridge.notifications.schedule(payload)).then(function (res) {
+        var assigned = (res && (res.notificationId || res.id)) || payload.id;
+        var map = loadMap();
+        map[plan.id] = String(assigned);
+        saveMap(map);
+      }).catch(function (err) {
+        if (err && err.code === 'NOT_PERMITTED') writeStoredPerm(false);
+        Wallet.bridge.warn('notifications.schedule', err);
+      });
+    } catch (err) {
+      if (err && err.code === 'NOT_PERMITTED') writeStoredPerm(false);
+      Wallet.bridge.warn('notifications.schedule', err);
+      return Promise.resolve();
+    }
   }
 
   function syncAllReminders() {
-    if (!Wallet.bridge.can('notifications')) return;
+    if (!Wallet.bridge.can('notifications') || !permGranted) return;
     var data = Wallet.data.get();
     var pending = (data.planned || []).filter(function (p) { return p.status !== 'confirmed' && p.remindBefore; });
     var activeIds = Object.create(null);
@@ -12517,6 +12990,16 @@ svg {
     });
   }
 
+  document.addEventListener('click', function (ev) {
+    var sw = ev.target && ev.target.closest && ev.target.closest('[role="switch"][aria-label="Remind me a day before"]');
+    if (!sw) return;
+    Promise.resolve().then(function () {
+      if (sw.getAttribute('aria-checked') === 'true') {
+        requestPermissionForUser(true);
+      }
+    });
+  }, true);
+
   Wallet.on('planned:changed', function (ev) {
     if (!ev || !ev.plan) return;
     if (!Wallet.bridge.can('notifications')) return;
@@ -12530,13 +13013,20 @@ svg {
     }
     if (ev.action === 'confirm') {
       cancelPlanNotif(ev.plan.id).then(function () {
-        if (ev.nextPlan && ev.nextPlan.remindBefore) schedulePlanNotif(ev.nextPlan);
+        if (ev.nextPlan && ev.nextPlan.remindBefore && permGranted) schedulePlanNotif(ev.nextPlan);
       });
       return;
     }
     if (ev.action === 'add' || ev.action === 'edit') {
       cancelPlanNotif(ev.plan.id).then(function () {
-        if (ev.plan.remindBefore) schedulePlanNotif(ev.plan);
+        if (!ev.plan.remindBefore) return;
+        if (permGranted) {
+          schedulePlanNotif(ev.plan);
+        } else if (!permChecked) {
+          requestPermissionForUser(false).then(function (ok) {
+            if (ok) schedulePlanNotif(ev.plan);
+          });
+        }
       });
     }
   });
@@ -12597,7 +13087,17 @@ svg {
   function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-  function isConfigured() { return Boolean(lsGet(K_URL) && lsGet(K_SEC)); }
+  function cleanCred(val) {
+    return String(val == null ? '' : val).replace(/[\r\n\u200B-\u200D\uFEFF]+/g, '').trim();
+  }
+
+  function isDotsOnly(val) {
+    return /^[\u2022*]+$/.test(val);
+  }
+
+  function getStoredUrl() { return cleanCred(lsGet(K_URL)); }
+  function getStoredSecret() { return cleanCred(lsGet(K_SEC)); }
+  function isConfigured() { return Boolean(getStoredUrl() && getStoredSecret()); }
   function getSyncBase() { return Number(lsGet(K_BASE)) || 0; }
   function setSyncBase(n) { lsSet(K_BASE, Number(n) || 0); }
   function getLastSynced() { return Number(lsGet(K_LAST)) || 0; }
@@ -12608,27 +13108,32 @@ svg {
     Wallet.emit('sync:status', status);
   }
 
-  function errorText(code, serverMsg) {
+  function errorText(code, serverMsg, raw) {
+    var msg;
     switch (code) {
-      case 'unauthorized': return 'Secret key was rejected by the server (unauthorized). Check your secret key.';
-      case 'not_configured': return 'Your Apps Script server is not configured yet. Check its script properties.';
-      case 'invalid_data': return 'The server rejected the data format (invalid data).';
-      case 'invalid_name': return 'The selected version name is invalid.';
-      case 'not_found': return 'The requested backup version was not found on Google Drive.';
-      case 'unknown_action': return 'Your Apps Script deployment does not recognize this sync action.';
-      case 'conflict': return 'Both this device and Google Drive have newer changes.';
-      case 'server_error': return 'Server error' + (serverMsg ? ': ' + serverMsg : '. Check Apps Script logs.');
-      case 'offline': return 'No internet connection. Sync will resume when you are back online.';
-      case 'timeout': return 'Sync timed out after 30 seconds. Check your connection and try again.';
-      case 'not_json': return 'The server reply was not JSON — double-check that your Web App URL is correct and deployed as a Web App.';
-      case 'network': return 'Network error — could not reach your Google Apps Script URL.';
-      default: return serverMsg || 'Cloud Sync failed.';
+      case 'unauthorized': msg = 'Secret key was rejected by the server (unauthorized). Check your secret key.'; break;
+      case 'not_configured': msg = 'Your Apps Script server is not configured yet. Check its script properties.'; break;
+      case 'invalid_data': msg = 'The server rejected the data format (invalid data).'; break;
+      case 'invalid_name': msg = 'The selected version name is invalid.'; break;
+      case 'not_found': msg = 'The requested backup version was not found on Google Drive.'; break;
+      case 'unknown_action': msg = 'Your Apps Script deployment does not recognize this sync action.'; break;
+      case 'conflict': msg = 'Both this device and Google Drive have newer changes.'; break;
+      case 'server_error': msg = 'Server error' + (serverMsg ? ': ' + serverMsg : '. Check Apps Script logs.'); break;
+      case 'offline': msg = 'No internet connection. Sync will resume when you are back online.'; break;
+      case 'timeout': msg = 'Sync timed out after 30 seconds. Check your connection and try again.'; break;
+      case 'not_json': msg = 'The server reply was not JSON — double-check that your Web App URL is correct and deployed as a Web App.'; break;
+      case 'network': msg = 'Network error — could not reach your Google Apps Script URL.'; break;
+      default: msg = serverMsg || 'Cloud Sync failed.'; break;
     }
+    if (raw && raw.receivedLength != null && isFinite(Number(raw.receivedLength))) {
+      msg += ' The server received a key of ' + Number(raw.receivedLength) + ' characters.';
+    }
+    return msg;
   }
 
   function request(action, payload, overrideCfg) {
-    var url = (overrideCfg && overrideCfg.url) || lsGet(K_URL);
-    var secret = (overrideCfg && overrideCfg.secret) || lsGet(K_SEC);
+    var url = cleanCred((overrideCfg && overrideCfg.url) || getStoredUrl());
+    var secret = cleanCred((overrideCfg && overrideCfg.secret) || getStoredSecret());
     if (!url || !secret) return Promise.reject({ code: 'not_configured', message: 'Enter both Web App URL and Secret key first.' });
     if (navigator.onLine === false) return Promise.reject({ code: 'offline', message: errorText('offline') });
 
@@ -12650,7 +13155,7 @@ svg {
         }
         if (!parsed || typeof parsed !== 'object') throw { code: 'not_json', message: errorText('not_json') };
         if (parsed.ok === false) {
-          throw { code: parsed.error || 'server_error', message: errorText(parsed.error, parsed.message), raw: parsed };
+          throw { code: parsed.error || 'server_error', message: errorText(parsed.error, parsed.message, parsed), raw: parsed };
         }
         return parsed;
       });
@@ -12663,14 +13168,16 @@ svg {
   }
 
   function saveConfig(url, newSecret) {
-    var cleanUrl = String(url || '').trim();
+    var cleanUrl = cleanCred(url);
     if (!/^https:\/\/.+/i.test(cleanUrl)) {
       return { ok: false, error: 'Web App URL must start with https://' };
     }
-    var existingSec = lsGet(K_SEC);
-    var secToStore = String(newSecret || '').trim() || existingSec;
+    var existingSec = getStoredSecret();
+    var cleanedNew = cleanCred(newSecret);
+    if (cleanedNew && isDotsOnly(cleanedNew)) cleanedNew = '';
+    var secToStore = cleanedNew || existingSec;
     if (!secToStore) return { ok: false, error: 'Enter your Secret key.' };
-    if (lsGet(K_URL) && lsGet(K_URL) !== cleanUrl) lsSet(K_BASE, 0);
+    if (getStoredUrl() && getStoredUrl() !== cleanUrl) lsSet(K_BASE, 0);
     lsSet(K_URL, cleanUrl);
     lsSet(K_SEC, secToStore);
     Wallet.emit('sync:status', status);
@@ -12695,7 +13202,7 @@ svg {
       Wallet.ui.toast('Connected to Google Drive sync');
       return true;
     }).catch(function (err) {
-      var msg = (err && err.message) || errorText(err && err.code);
+      var msg = (err && err.message) || errorText(err && err.code, null, err && err.raw);
       setStatus(err && err.code === 'offline' ? 'offline' : 'error', msg);
       if (Wallet.haptics) Wallet.haptics.error();
       Wallet.ui.dialog({ title: 'Connection failed', message: msg });
@@ -12731,14 +13238,17 @@ svg {
   function renderSyncScreen(container) {
     var wrap = el('div', { className: 'settings-wrap' });
     container.appendChild(wrap);
-    var draftUrl = lsGet(K_URL);
+    var draftUrl = getStoredUrl();
+    var urlEdited = false;
     var draftSecret = '';
+    var secretEdited = false;
 
     function paint() {
       Wallet.clear(wrap);
       var connected = isConfigured();
       var info = statusSummary();
-      var hasSavedSec = Boolean(lsGet(K_SEC));
+      var hasSavedSec = Boolean(getStoredSecret());
+      if (!urlEdited) draftUrl = getStoredUrl();
 
       wrap.appendChild(Wallet.ui.card('Status', el('div', { className: 'sync-status-row' },
         el('span', { className: 'sync-dot ' + info.dot }),
@@ -12751,15 +13261,15 @@ svg {
       var urlInp = el('input', {
         type: 'url', className: 'input', value: draftUrl,
         placeholder: 'https://script.google.com/macros/s/.../exec',
-        autocomplete: 'off', spellcheck: 'false',
-        onInput: function (e) { draftUrl = e.target.value; }
+        autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', autocomplete: 'off',
+        onInput: function (e) { urlEdited = true; draftUrl = e.target.value; }
       });
 
       var secInp = el('input', {
-        type: 'password', className: 'input', value: draftSecret,
+        type: 'password', className: 'input', value: secretEdited ? draftSecret : '',
         placeholder: hasSavedSec ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (saved \u2014 type to replace)' : 'Enter secret key',
-        autocomplete: 'new-password',
-        onInput: function (e) { draftSecret = e.target.value; }
+        autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', autocomplete: 'off',
+        onInput: function (e) { secretEdited = true; draftSecret = e.target.value; }
       });
 
       wrap.appendChild(Wallet.ui.card('Google Apps Script Connection', el('div', { className: 'stack-md' },
@@ -12769,8 +13279,11 @@ svg {
           Wallet.ui.button({
             label: 'Save', variant: 'primary',
             onClick: function () {
-              var res = saveConfig(draftUrl, draftSecret);
+              var res = saveConfig(draftUrl, secretEdited ? draftSecret : '');
               if (!res.ok) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast(res.error); return; }
+              urlEdited = false;
+              draftUrl = getStoredUrl();
+              secretEdited = false;
               draftSecret = '';
               if (Wallet.haptics) Wallet.haptics.success();
               Wallet.ui.toast('Sync settings saved on this device');
@@ -12795,7 +13308,8 @@ svg {
               }).then(function (ok) {
                 if (!ok) return;
                 disconnect();
-                draftUrl = ''; draftSecret = '';
+                urlEdited = false; draftUrl = '';
+                secretEdited = false; draftSecret = '';
                 if (Wallet.haptics) Wallet.haptics.success();
                 Wallet.ui.toast('Cloud Sync disconnected on this device');
                 paint();
@@ -12818,8 +13332,8 @@ svg {
 
   Wallet.sync = {
     isConfigured: isConfigured,
-    getUrl: function () { return lsGet(K_URL); },
-    getSecretForCode: function () { return lsGet(K_SEC); },
+    getUrl: getStoredUrl,
+    getSecretForCode: getStoredSecret,
     getSyncBase: getSyncBase,
     setSyncBase: setSyncBase,
     getLastSynced: getLastSynced,
