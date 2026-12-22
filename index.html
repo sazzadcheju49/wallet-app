@@ -2274,24 +2274,261 @@ svg {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
-.balance-card {
+/* Premium Credit-Card Balance Card */
+.bcard-wrap {
+  width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+  justify-content: center;
 }
 
-.balance-top {
+.bcard {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1.586 / 1;
+  min-height: 196px;
+  padding: 20px 22px;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+  background: #1B1E28;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.28),
+    0 4px 12px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24);
+  transition: box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.bcard-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 52%, #0B0E18) 0%,
+    color-mix(in srgb, var(--accent) 36%, #111524) 55%,
+    color-mix(in srgb, var(--accent) 68%, #0F1426) 100%
+  );
+  filter: saturate(1) brightness(1);
+  transition: filter 300ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+
+[data-theme="light"] .bcard {
+  box-shadow:
+    0 14px 30px color-mix(in srgb, var(--accent) 26%, rgba(15, 23, 42, 0.22)),
+    0 4px 12px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+[data-theme="light"] .bcard-bg {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 74%, #0C1224) 0%,
+    color-mix(in srgb, var(--accent) 88%, #15203B) 55%,
+    color-mix(in srgb, var(--accent) 62%, #1E2E52) 100%
+  );
+}
+
+/* Dull state when not synced */
+.bcard.is-dull {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+}
+
+.bcard.is-dull .bcard-bg {
+  filter: saturate(0.32) brightness(0.72);
+  opacity: 0.78;
+}
+
+.bcard.is-dull .bcard-chip {
+  filter: saturate(0.35);
+  opacity: 0.82;
+}
+
+.bcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 36%,
+    rgba(255, 255, 255, 0) 56%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.bcard.is-dull::before {
+  opacity: 0.55;
+}
+
+[data-mode="ios"] .bcard {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+[data-mode="ios"] .bcard.is-dull {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+[data-mode="ios"] .bcard::before {
+  background: linear-gradient(128deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.10) 32%,
+    rgba(255, 255, 255, 0.02) 52%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+.bcard::after {
+  content: '';
+  position: absolute;
+  width: 72%;
+  height: 92%;
+  right: -22%;
+  top: -36%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 68%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.bcard.is-dull::after {
+  opacity: 0.35;
+}
+
+.bcard-top,
+.bcard-mid,
+.bcard-foot {
+  position: relative;
+  z-index: 1;
+}
+
+.bcard-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
 }
 
+.bcard-chip {
+  width: 38px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(255, 240, 198, 0.42) 0%, rgba(226, 200, 138, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.78);
+  flex-shrink: 0;
+  transition: filter 300ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+
+.bcard-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bcard-nfc {
+  color: rgba(255, 255, 255, 0.82);
+  display: inline-flex;
+  align-items: center;
+}
+
+.bcard-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bcard-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .balance-amt {
-  font-size: clamp(1.8rem, 1.45rem + 1.4vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.45rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.bcard .balance-amt.amt-neg {
+  color: #FFD1D9;
+}
+
+.balance-hint {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.22);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+}
+
+.bcard-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.bcard-brand {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.bcard-sync {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bcard,
+  .bcard-bg,
+  .bcard-chip,
+  .bcard::before,
+  .bcard::after {
+    transition: none !important;
+  }
 }
 
 .eye-btn {
@@ -2309,30 +2546,88 @@ svg {
 
 .acc-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
 }
 
 .acc-tile {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 14px;
+  border-radius: 18px;
   background: var(--surface-tonal);
-  border: 1.5px solid transparent;
-  text-align: left;
+  border: 1.5px solid color-mix(in srgb, var(--border) 45%, transparent);
+  text-align: right;
   min-width: 0;
   transition: transform var(--dur-fade) var(--ease-spring), border-color var(--dur-fade) var(--ease-out), background var(--dur-fade) var(--ease-out);
+}
+[data-mode="ios"] .acc-tile {
+  border-width: 1px;
 }
 .acc-tile:active { transform: scale(var(--press-scale)); }
 .acc-tile.is-selected {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.acc-tile-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.acc-tile-name { font-size: var(--fs-sm); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acc-tile-bal { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.acc-tile-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --ic-color: var(--accent);
+  background: color-mix(in srgb, var(--ic-color) 18%, var(--surface));
+  color: var(--ic-color);
+}
+[data-theme="light"] .acc-tile-icon {
+  background: color-mix(in srgb, var(--ic-color) 20%, var(--surface));
+  color: color-mix(in srgb, var(--ic-color) 78%, #1D1B20);
+}
+[data-mode="ios"] .acc-tile-icon {
+  border-radius: 14px;
+}
+
+.acc-tile-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: right;
+}
+
+.acc-tile-name {
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acc-tile-bal {
+  max-width: 100%;
+  font-size: clamp(1.16rem, 1.06rem + 0.45vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acc-tile-bal.amt-neg {
+  color: var(--danger);
+}
 
 .period-strip {
   display: flex;
@@ -2430,14 +2725,115 @@ svg {
   margin-left: 2px;
 }
 
+.txf-scroll-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.txf-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.txf-type-seg {
+  flex: 0 0 auto;
+  min-width: 272px;
+}
+
+.txf-type-seg .seg {
+  --seg-pad: 3px;
+}
+
+.txf-type-seg .seg-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: var(--fs-xs);
+}
+
+.txf-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-radius: var(--r-pill);
+  background: var(--surface-tonal);
+  border: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+  color: var(--text);
+  overflow: hidden;
+  transition: background var(--dur-fade) var(--ease-out), border-color var(--dur-fade) var(--ease-out), color var(--dur-fade) var(--ease-out);
+}
+
+[data-mode="ios"] .txf-chip {
+  background: var(--surface);
+  border-width: 0.5px;
+}
+
+.txf-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.txf-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  transition: transform var(--dur-fade) var(--ease-spring);
+}
+
+.txf-chip.is-active .txf-chip-btn {
+  padding-right: 6px;
+}
+
+.txf-chip-btn:active,
+.txf-chip-x:active {
+  transform: scale(var(--press-scale));
+}
+
+.txf-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 5px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--on-accent) 20%, transparent);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+
 .result-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
+  flex-wrap: wrap;
   font-size: var(--fs-sm);
   color: var(--text-2);
-  padding: 0 2px;
+  padding: 2px 2px 0;
+}
+
+.result-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.result-total {
+  font-weight: 700;
+  color: var(--text);
 }
 
 .search-box {
@@ -2477,6 +2873,15 @@ svg {
   display: flex;
   justify-content: center;
   padding-top: var(--sp-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .txf-chip:not(.is-active):hover {
+    background: var(--surface2);
+  }
+  .txf-chip-x:hover {
+    background: color-mix(in srgb, var(--on-accent) 30%, transparent);
+  }
 }
 /* --- END 045 --- */
 /* --- BEGIN 048 --- */
@@ -4809,7 +5214,7 @@ svg {
 
   function createEmpty() {
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       defaultsVersion: 0,
       lastModified: 0,
       accounts: [],
@@ -4818,6 +5223,7 @@ svg {
       transactions: [],
       planned: [],
       loans: [],
+      adjustments: [],
       snapshots: [],
       shoppingLists: [],
       goals: [],
@@ -4893,7 +5299,7 @@ svg {
         base[k] = raw[k];
       }
     });
-    base.schemaVersion = 2;
+    base.schemaVersion = 3;
     base.defaultsVersion = typeof raw.defaultsVersion === 'number' && isFinite(raw.defaultsVersion) && raw.defaultsVersion >= 0
       ? Math.floor(raw.defaultsVersion) : 0;
     base.lastModified = typeof raw.lastModified === 'number' ? raw.lastModified : 0;
@@ -4953,7 +5359,7 @@ svg {
   function mutate(fn, opts) {
     if (typeof fn !== 'function') return dataCache;
     fn(dataCache);
-    dataCache.schemaVersion = 2;
+    dataCache.schemaVersion = 3;
     dataCache.lastModified = Date.now();
     if (opts && opts.immediate) writeNow();
     else scheduleSave();
@@ -5016,6 +5422,10 @@ svg {
   function num(v, fallback) {
     var n = Number(v);
     return isFinite(n) ? n : (fallback || 0);
+  }
+
+  function round2(v) {
+    return Math.round((num(v, 0)) * 100) / 100;
   }
 
   function normRepeat(r) {
@@ -5143,7 +5553,26 @@ svg {
         dueDate: l.dueDate ? String(l.dueDate).slice(0, 10) : '',
         note: String(l.note || ''),
         account: String(l.account || ''),
-        status: remaining <= 0 || settled ? 'settled' : 'active'
+        status: remaining <= 0 || settled ? 'settled' : 'active',
+        preApp: Boolean(l.preApp)
+      };
+    });
+  }
+
+  function normAdjustments(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(Boolean).map(function (a) {
+      var prev = round2(a.previousBalance);
+      var next = round2(a.newBalance);
+      var diff = a.difference != null ? round2(a.difference) : round2(next - prev);
+      return {
+        id: String(a.id || Wallet.uid('adj')),
+        accountId: String(a.accountId || ''),
+        date: typeof a.date === 'string' && a.date ? a.date : new Date().toISOString(),
+        previousBalance: prev,
+        newBalance: next,
+        difference: diff,
+        note: String(a.note || '')
       };
     });
   }
@@ -5151,7 +5580,7 @@ svg {
   function migrateData(raw) {
     var out = Wallet.data.createEmpty();
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-    out.schemaVersion = 2;
+    out.schemaVersion = 3;
     var dv = raw.defaultsVersion != null ? Math.floor(num(raw.defaultsVersion, 0)) : 0;
     out.defaultsVersion = dv >= 0 ? dv : 0;
     out.lastModified = num(raw.lastModified, 0);
@@ -5161,6 +5590,7 @@ svg {
     out.transactions = normTransactions(raw.transactions);
     out.planned = normPlanned(raw.planned || raw.plannedItems);
     out.loans = normLoans(raw.loans);
+    out.adjustments = normAdjustments(raw.adjustments);
     out.snapshots = Array.isArray(raw.snapshots) ? raw.snapshots.filter(Boolean).map(function (s) { return Object.assign({}, s); }) : [];
     out.shoppingLists = Array.isArray(raw.shoppingLists) ? raw.shoppingLists.filter(Boolean) : [];
     out.goals = Array.isArray(raw.goals || raw.savingsGoals) ? (raw.goals || raw.savingsGoals).filter(Boolean) : [];
@@ -5189,10 +5619,10 @@ svg {
     }
     var ver = raw.schemaVersion == null ? 1 : Number(raw.schemaVersion);
     if (!isFinite(ver) || ver < 1) return { ok: false, error: 'Invalid schemaVersion in backup.' };
-    if (ver > 2) return { ok: false, error: 'This backup was created by a newer version of Wallet.' };
+    if (ver > 3) return { ok: false, error: 'This backup was created by a newer version of Wallet.' };
     var hasKnown = Array.isArray(raw.accounts) || Array.isArray(raw.transactions) ||
       Array.isArray(raw.expenseCategories) || Array.isArray(raw.categories) ||
-      Array.isArray(raw.planned) || Array.isArray(raw.loans);
+      Array.isArray(raw.planned) || Array.isArray(raw.loans) || Array.isArray(raw.adjustments);
     if (!hasKnown) return { ok: false, error: 'File does not contain recognizable Wallet data.' };
     var migrated = migrateData(raw);
     return {
@@ -5203,7 +5633,8 @@ svg {
         accounts: migrated.accounts.length,
         transactions: migrated.transactions.length,
         planned: migrated.planned.length,
-        loans: migrated.loans.length
+        loans: migrated.loans.length,
+        adjustments: migrated.adjustments.length
       }
     };
   }
@@ -5229,6 +5660,14 @@ svg {
     return null;
   }
 
+  function findGoal(data, goalId) {
+    if (!goalId || !data || !Array.isArray(data.goals)) return null;
+    for (var i = 0; i < data.goals.length; i++) {
+      if (data.goals[i] && data.goals[i].id === goalId) return data.goals[i];
+    }
+    return null;
+  }
+
   function totalBalance(data) {
     var list = (data && data.accounts) || [];
     var sum = 0;
@@ -5250,12 +5689,25 @@ svg {
         var dst = findAccount(data, tx.destAccount);
         if (dst) dst.balance = round2(dst.balance + amt);
       }
+      if (tx.goalId) {
+        var goal = findGoal(data, tx.goalId);
+        if (goal) {
+          var isWithdraw = Boolean(tx.destAccount && !tx.account);
+          var delta = isWithdraw ? -amt : amt;
+          goal.currentAmount = round2(Math.max(0, (Number(goal.currentAmount) || 0) + delta));
+        }
+      }
     }
   }
 
   function validateTx(data, input) {
     var amt = Math.abs(Number(input.amount) || 0);
     if (!(amt > 0)) return 'Enter an amount greater than 0.';
+    if (input.type === 'transfer' && input.goalId && !input.account && input.destAccount) {
+      var goalDst = findAccount(data, input.destAccount);
+      if (!goalDst) return 'Please select a valid destination account.';
+      return null;
+    }
     var src = findAccount(data, input.account);
     if (!src) return 'Please select a valid account.';
     if (input.type === 'transfer' && !input.goalId) {
@@ -5269,6 +5721,9 @@ svg {
   function buildTx(data, input, existing) {
     var src = findAccount(data, input.account);
     var dst = input.destAccount ? findAccount(data, input.destAccount) : null;
+    var resolvedTag = input.type === 'expense'
+      ? (input.tag || null)
+      : (input.isLoan ? 'loan' : (input.goalId ? (input.tag || 'goal') : null));
     return {
       id: existing ? existing.id : (input.id || Wallet.uid('tx')),
       amount: round2(Math.abs(Number(input.amount) || 0)),
@@ -5283,7 +5738,7 @@ svg {
       subcategory: input.subcategory && typeof input.subcategory === 'object'
         ? { name: String(input.subcategory.name || ''), icon: String(input.subcategory.icon || 'tag') }
         : { name: '', icon: 'tag' },
-      tag: input.type === 'expense' ? (input.tag || null) : (input.isLoan ? 'loan' : null),
+      tag: resolvedTag,
       createdAt: existing ? existing.createdAt : (input.createdAt || Date.now()),
       itemizedLines: Array.isArray(input.itemizedLines) ? input.itemizedLines.map(function (ln) {
         return { label: String(ln.label || ''), amount: round2(Math.abs(Number(ln.amount) || 0)) };
@@ -7604,6 +8059,192 @@ svg {
     }
   });
 
+  Wallet.settingsHub.addItem('manage', 'Manage', 20, {
+    id: 'manage-adjust-log',
+    order: 15,
+    build: function () {
+      var list = (Wallet.data.get().adjustments) || [];
+      return {
+        icon: 'sliders',
+        iconColor: '#E0B070',
+        title: 'Balance Adjustment Log',
+        subtitle: list.length ? (list.length + (list.length === 1 ? ' adjustment' : ' adjustments')) : 'No adjustments yet',
+        chevron: true,
+        onClick: function () { Wallet.nav.open('settings-adjust-log'); }
+      };
+    }
+  });
+
+  function recordBalanceAdjustment(accountId, newBalance, note) {
+    var data = Wallet.data.get();
+    var acc = Wallet.ledger.findAccount(data, accountId);
+    if (!acc) return { ok: false, error: 'Account not found.' };
+    var prev = Wallet.ledger.round2(acc.balance);
+    var next = Wallet.ledger.round2(newBalance);
+    var diff = Wallet.ledger.round2(next - prev);
+    if (diff === 0) return { ok: false, error: 'No balance change to save.' };
+
+    var entry = null;
+    Wallet.data.mutate(function (d) {
+      var target = Wallet.ledger.findAccount(d, acc.id);
+      if (!target) return;
+      target.balance = next;
+      if (!Array.isArray(d.adjustments)) d.adjustments = [];
+      entry = {
+        id: Wallet.uid('adj'),
+        accountId: target.id,
+        date: new Date().toISOString(),
+        previousBalance: prev,
+        newBalance: next,
+        difference: diff,
+        note: String(note || '').trim()
+      };
+      d.adjustments.unshift(entry);
+    }, { immediate: true });
+
+    return { ok: true, adjustment: entry };
+  }
+
+  function openAdjustBalanceSheet(account) {
+    var data = Wallet.data.get();
+    var acc = Wallet.ledger.findAccount(data, account && account.id ? account.id : account);
+    if (!acc) return;
+
+    var prevBal = Wallet.ledger.round2(acc.balance);
+    var state = {
+      absAmount: Math.abs(prevBal),
+      isNeg: prevBal < 0,
+      note: ''
+    };
+
+    function currentNewBal() {
+      var v = Wallet.ledger.round2(Math.abs(state.absAmount));
+      return state.isNeg && v > 0 ? -v : v;
+    }
+
+    var actualText = el('span', { className: 'tnum' });
+    var negChip = el('button', {
+      type: 'button',
+      className: 'chip',
+      onClick: function () {
+        state.isNeg = !state.isNeg;
+        paintPreview();
+      }
+    });
+    var diffValEl = el('strong', { className: 'tnum' });
+    var saveBtn = null;
+
+    function paintPreview() {
+      var nextBal = currentNewBal();
+      var diff = Wallet.ledger.round2(nextBal - prevBal);
+
+      actualText.textContent = Wallet.formatBDT(nextBal);
+      actualText.className = 'tnum' + (nextBal < 0 ? ' amt-neg' : '');
+      negChip.textContent = state.isNeg ? 'Negative (-)' : 'Positive (+)';
+      negChip.classList.toggle('is-active', state.isNeg);
+
+      if (diff > 0) {
+        diffValEl.textContent = '+' + Wallet.formatBDT(diff);
+        diffValEl.className = 'tnum amt-inc';
+      } else if (diff < 0) {
+        diffValEl.textContent = '-' + Wallet.formatBDT(Math.abs(diff));
+        diffValEl.className = 'tnum amt-exp';
+      } else {
+        diffValEl.textContent = Wallet.formatBDT(0) + ' (no change)';
+        diffValEl.className = 'tnum muted';
+      }
+      if (saveBtn) saveBtn.disabled = diff === 0;
+    }
+
+    var actualBtn = el('button', {
+      type: 'button',
+      className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.numpad({
+          title: 'Actual balance now',
+          subtitle: acc.name + ' \u00B7 Current: ' + Wallet.formatBDT(prevBal),
+          initial: state.absAmount,
+          allowZero: true,
+          onConfirm: function (v) {
+            state.absAmount = v;
+            if (v === 0) state.isNeg = false;
+            paintPreview();
+          }
+        });
+      }
+    }, actualText, Wallet.icons.get('edit', 16));
+
+    var noteInput = el('input', {
+      type: 'text',
+      className: 'input',
+      maxLength: 120,
+      placeholder: 'Optional note (e.g. Cash count)',
+      onInput: function (ev) { state.note = ev.target.value; }
+    });
+
+    var body = el('div', { className: 'stack-md' },
+      el('div', { className: 'card stack-sm' },
+        el('div', { className: 'row-between' },
+          el('div', { className: 'row-gap' },
+            Wallet.ui.itemIcon(acc.icon, acc.color, true),
+            el('div', { className: 'row-main' },
+              el('div', { className: 'row-title', text: acc.name }),
+              el('div', { className: 'row-sub', text: 'Current app balance' })
+            )
+          ),
+          el('strong', { className: 'tnum' + (prevBal < 0 ? ' amt-neg' : ''), text: Wallet.formatBDT(prevBal) })
+        )
+      ),
+      el('div', { className: 'field' },
+        el('div', { className: 'row-between' },
+          el('label', { className: 'field-label', text: 'Actual balance now' }),
+          negChip
+        ),
+        actualBtn
+      ),
+      el('div', { className: 'card row-between' },
+        el('span', { className: 'muted', text: 'Difference' }),
+        diffValEl
+      ),
+      el('div', { className: 'field' },
+        el('label', { className: 'field-label', text: 'Note (optional)' }),
+        noteInput
+      ),
+      Wallet.ui.banner({
+        variant: 'info',
+        icon: 'info',
+        text: 'This only corrects the balance. It is not income or expense.'
+      })
+    );
+
+    Wallet.ui.sheet({
+      title: 'Adjust Balance',
+      body: body,
+      footer: function (close) {
+        saveBtn = Wallet.ui.button({
+          label: 'Save Adjustment',
+          variant: 'primary',
+          block: true,
+          disabled: true,
+          onClick: function () {
+            var res = recordBalanceAdjustment(acc.id, currentNewBal(), state.note);
+            if (!res.ok) {
+              if (Wallet.haptics) Wallet.haptics.error();
+              Wallet.ui.toast(res.error || 'Could not adjust balance');
+              return;
+            }
+            if (Wallet.haptics) Wallet.haptics.success();
+            close('adjusted');
+            var d = res.adjustment.difference;
+            Wallet.ui.toast('Balance adjusted (' + (d > 0 ? '+' : '-') + Wallet.formatBDT(Math.abs(d)) + ')');
+          }
+        });
+        paintPreview();
+        return saveBtn;
+      }
+    });
+  }
+
   function openAccountEditor(existing) {
     var isEdit = Boolean(existing);
     var state = {
@@ -7792,14 +8433,28 @@ svg {
       var listEl = el('div', { className: 'list-group' },
         accounts.map(function (acc) {
           var neg = Number(acc.balance) < 0;
-          return Wallet.ui.row({
-            icon: acc.icon,
-            iconColor: acc.color,
-            title: acc.name,
-            trailing: el('span', { className: 'tnum' + (neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance) }),
-            chevron: true,
-            onClick: function () { openAccountEditor(acc); }
-          });
+          return el('div', { className: 'list-row has-icon' },
+            el('button', {
+              type: 'button',
+              className: 'row-gap',
+              style: { flex: '1 1 auto', minWidth: '0', textAlign: 'left', gap: 'var(--sp-3)', padding: '2px 0' },
+              onClick: function () { openAccountEditor(acc); }
+            },
+              Wallet.ui.itemIcon(acc.icon, acc.color, false),
+              el('div', { className: 'row-main' },
+                el('div', { className: 'row-title', text: acc.name }),
+                el('div', { className: 'row-sub tnum' + (neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance) })
+              )
+            ),
+            el('div', { className: 'row-end' },
+              Wallet.ui.button({
+                label: 'Adjust balance',
+                variant: 'tonal',
+                size: 'sm',
+                onClick: function () { openAdjustBalanceSheet(acc); }
+              })
+            )
+          );
         })
       );
       wrap.appendChild(listEl);
@@ -7817,10 +8472,101 @@ svg {
     return function () { off(); };
   }
 
+  function renderAdjustmentLog(container) {
+    var filterAccId = null;
+    var wrap = el('div', { className: 'settings-wrap' });
+    container.appendChild(wrap);
+
+    function formatDateTime(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso || '');
+      return Wallet.formatFullDate(Wallet.toISO(d)) + ' \u00B7 ' + Wallet.formatTime(d.getTime());
+    }
+
+    function paint() {
+      Wallet.clear(wrap);
+      var data = Wallet.data.get();
+      var accounts = data.accounts || [];
+      var selectedAcc = filterAccId ? Wallet.ledger.findAccount(data, filterAccId) : null;
+
+      wrap.appendChild(Wallet.ui.dropdownField({
+        title: 'Filter by Account',
+        ariaLabel: 'Filter adjustment log by account',
+        allowClear: true,
+        clearLabel: 'All accounts',
+        value: filterAccId,
+        displayText: selectedAcc ? selectedAcc.name : 'All accounts',
+        displayIcon: selectedAcc ? selectedAcc.icon : 'wallet',
+        displayColor: selectedAcc ? selectedAcc.color : 'var(--text-2)',
+        isPlaceholder: !selectedAcc,
+        active: Boolean(selectedAcc),
+        items: accounts.map(function (a) {
+          return { value: a.id, label: a.name, icon: a.icon, color: a.color };
+        }),
+        onSelect: function (val) {
+          filterAccId = val || null;
+          paint();
+        }
+      }));
+
+      var list = (data.adjustments || []).filter(function (adj) {
+        return !filterAccId || adj.accountId === filterAccId;
+      }).slice().sort(function (a, b) {
+        var ta = new Date(a.date).getTime() || 0;
+        var tb = new Date(b.date).getTime() || 0;
+        return tb - ta;
+      });
+
+      if (!list.length) {
+        wrap.appendChild(el('div', { className: 'card' },
+          Wallet.ui.empty('sliders', 'No balance adjustments', filterAccId ? 'No adjustments recorded for this account.' : 'Balance corrections you make on accounts will be logged here.')
+        ));
+        return;
+      }
+
+      wrap.appendChild(el('div', { className: 'list-group' },
+        list.map(function (adj) {
+          var acc = Wallet.ledger.findAccount(data, adj.accountId);
+          var diff = Number(adj.difference) || 0;
+          var diffText = (diff > 0 ? '+' : (diff < 0 ? '-' : '')) + Wallet.formatBDT(Math.abs(diff));
+          var diffCls = 'tx-amt tnum ' + (diff > 0 ? 'amt-inc' : (diff < 0 ? 'amt-exp' : 'muted'));
+
+          return el('div', { className: 'list-row has-icon' },
+            Wallet.ui.itemIcon(acc ? acc.icon : 'wallet', acc ? acc.color : '#9B96A3', true),
+            el('div', { className: 'row-main' },
+              el('div', { className: 'row-title', text: acc ? acc.name : 'Account' }),
+              el('div', { className: 'row-sub', text: formatDateTime(adj.date) }),
+              el('div', { className: 'row-sub tnum', text: Wallet.formatBDT(adj.previousBalance) + ' \u2192 ' + Wallet.formatBDT(adj.newBalance) }),
+              adj.note ? el('div', { className: 'row-sub', text: adj.note }) : null
+            ),
+            el('div', { className: 'row-end' },
+              el('span', { className: diffCls, text: diffText })
+            )
+          );
+        })
+      ));
+    }
+
+    paint();
+    var off = Wallet.on('data:change', paint);
+    return function () { off(); };
+  }
+
+  Wallet.accounts = {
+    openAdjustSheet: openAdjustBalanceSheet,
+    adjustBalance: recordBalanceAdjustment
+  };
+
   Wallet.registerScreen('settings-accounts', {
     title: 'Accounts',
     largeTitle: false,
     render: renderAccounts
+  });
+
+  Wallet.registerScreen('settings-adjust-log', {
+    title: 'Balance Adjustment Log',
+    largeTitle: false,
+    render: renderAdjustmentLog
   });
 })(window.Wallet);
 // --- END 035 ---
@@ -9253,6 +9999,21 @@ svg {
 (function (Wallet) {
   if (!Wallet || !Wallet.ui || !Wallet.ledger) return;
   var el = Wallet.el;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var MASKED_TOTAL = '\u09F3 \u2022\u2022\u2022\u2022';
+  var HOLD_MS = 400;
+  var REVEAL_MS = 5000;
+  var MOVE_CANCEL_PX = 10;
+
+  var balanceRevealed = false;
+  var holdTimer = null;
+  var hideTimer = null;
+  var activeCardEl = null;
+  var activeAmtEl = null;
+  var activeHintEl = null;
+  var activeSyncEl = null;
+  var activeTotal = 0;
 
   var PERIODS = [
     { id: 'today', label: 'Today' },
@@ -9264,6 +10025,132 @@ svg {
     { id: 'range', label: 'Date Range' },
     { id: 'all', label: 'All' }
   ];
+
+  function makeCardSVG(w, h, vb, paths) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', String(w));
+    svg.setAttribute('height', String(h));
+    svg.setAttribute('viewBox', vb);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < paths.length; i++) {
+      var p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', paths[i]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
+  function makeCardChipSVG() {
+    return makeCardSVG(30, 20, '0 0 30 20', [
+      'M1 7h9M1 13h9M20 7h9M20 13h9M10 1v18M20 1v18M10 10h10'
+    ]);
+  }
+
+  function makeContactlessSVG() {
+    return makeCardSVG(22, 22, '0 0 24 24', [
+      'M8.5 9.5a4 4 0 0 1 0 5',
+      'M11.8 7a7.5 7.5 0 0 1 0 10',
+      'M15.2 4.5a11 11 0 0 1 0 15'
+    ]);
+  }
+
+  function formatTimeAgo(ts) {
+    var diffSec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+    if (diffSec < 60) return 'just now';
+    var mins = Math.floor(diffSec / 60);
+    if (mins < 60) return mins + 'm ago';
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  }
+
+  function getSyncVisualState() {
+    var sync = Wallet.sync;
+    var configured = Boolean(sync && typeof sync.isConfigured === 'function' && sync.isConfigured());
+    if (!configured) return { synced: false, text: 'Not synced' };
+
+    var st = (typeof sync.getStatus === 'function' && sync.getStatus()) || { state: 'idle' };
+    if (navigator.onLine === false || st.state === 'offline') {
+      return { synced: false, text: 'Offline' };
+    }
+    if (st.state === 'syncing') {
+      return { synced: false, text: 'Syncing...' };
+    }
+    if (st.state === 'error') {
+      return { synced: false, text: 'Not synced' };
+    }
+
+    var lastAt = (typeof sync.getLastSynced === 'function' && sync.getLastSynced()) || 0;
+    var base = (typeof sync.getSyncBase === 'function' && sync.getSyncBase()) || 0;
+    var localLM = Number((Wallet.data.get() || {}).lastModified) || 0;
+    var hasUnsynced = localLM > base;
+
+    if (st.state === 'ok' && lastAt > 0 && !hasUnsynced) {
+      return { synced: true, text: 'Synced \u00B7 ' + formatTimeAgo(lastAt) };
+    }
+    return { synced: false, text: 'Not synced' };
+  }
+
+  function paintBalanceSync() {
+    if (!activeCardEl || !activeCardEl.isConnected || !activeSyncEl) return;
+    var info = getSyncVisualState();
+    activeCardEl.classList.toggle('is-dull', !info.synced);
+    activeSyncEl.textContent = info.text;
+  }
+
+  function paintBalanceAmt() {
+    if (!activeAmtEl) return;
+    if (balanceRevealed) {
+      activeAmtEl.textContent = Wallet.formatBDT(activeTotal);
+      activeAmtEl.classList.toggle('amt-neg', activeTotal < 0);
+      if (activeHintEl) activeHintEl.textContent = 'Visible for 5s';
+    } else {
+      activeAmtEl.textContent = MASKED_TOTAL;
+      activeAmtEl.classList.remove('amt-neg');
+      if (activeHintEl) activeHintEl.textContent = 'Hold to reveal';
+    }
+  }
+
+  function hideBalanceNow() {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    clearTimeout(hideTimer);
+    hideTimer = null;
+    if (!balanceRevealed) return;
+    balanceRevealed = false;
+    paintBalanceAmt();
+  }
+
+  function scheduleAutoHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideBalanceNow, REVEAL_MS);
+  }
+
+  Wallet.on('nav:change', function (ev) {
+    if (!ev || !ev.current || ev.current.id !== 'home') {
+      hideBalanceNow();
+    } else {
+      paintBalanceSync();
+    }
+  });
+
+  Wallet.on('sync:status', paintBalanceSync);
+  Wallet.on('data:change', paintBalanceSync);
+  window.addEventListener('online', paintBalanceSync);
+  window.addEventListener('offline', paintBalanceSync);
+  setInterval(paintBalanceSync, 60000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') hideBalanceNow();
+    else paintBalanceSync();
+  });
+
+  window.addEventListener('pagehide', hideBalanceNow);
 
   function getPeriodBounds(key, customRange) {
     var now = new Date();
@@ -9322,31 +10209,139 @@ svg {
   }
 
   function buildBalanceCard(data) {
-    var hidden = Boolean(data.settings && data.settings.hideAmounts);
-    var total = Wallet.ledger.totalBalance(data);
-    var eyeBtn = el('button', {
-      type: 'button',
-      className: 'eye-btn',
-      'aria-label': hidden ? 'Show amounts' : 'Hide amounts',
-      onClick: function () {
-        Wallet.data.mutate(function (d) { d.settings.hideAmounts = !d.settings.hideAmounts; });
-      }
-    }, Wallet.icons.get(hidden ? 'eye-off' : 'eye', 20));
+    activeTotal = Wallet.ledger.totalBalance(data);
+    var holding = false;
+    var startX = 0;
+    var startY = 0;
 
-    return Wallet.ui.card(null, el('div', { className: 'balance-card' },
-      el('div', { className: 'balance-top' },
-        el('span', { className: 'muted', text: 'Total Balance' }),
-        eyeBtn
+    var syncInfo = getSyncVisualState();
+    var amtEl = el('div', { className: 'balance-amt tnum' });
+    var hintEl = el('span', { className: 'balance-hint' });
+    var syncEl = el('span', { className: 'bcard-sync', text: syncInfo.text });
+
+    function cancelHold() {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      if (holding) {
+        holding = false;
+        if (balanceRevealed) scheduleAutoHide();
+      }
+    }
+
+    var cardEl = el('div', {
+      className: 'bcard' + (syncInfo.synced ? '' : ' is-dull'),
+      tabindex: '0',
+      role: 'button',
+      'aria-label': 'Total Balance. Press and hold to reveal.',
+      dataset: { haptic: 'none' },
+      onContextMenu: function (ev) { ev.preventDefault(); },
+      onPointerDown: function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        holding = true;
+        startX = ev.clientX;
+        startY = ev.clientY;
+        clearTimeout(holdTimer);
+        holdTimer = null;
+        if (balanceRevealed) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+          return;
+        }
+        holdTimer = setTimeout(function () {
+          holdTimer = null;
+          if (!holding) return;
+          balanceRevealed = true;
+          paintBalanceAmt();
+          if (Wallet.haptics) Wallet.haptics.tap();
+        }, HOLD_MS);
+      },
+      onPointerMove: function (ev) {
+        if (!holding) return;
+        var dx = ev.clientX - startX;
+        var dy = ev.clientY - startY;
+        if (Math.sqrt(dx * dx + dy * dy) > MOVE_CANCEL_PX) {
+          cancelHold();
+        }
+      },
+      onPointerUp: cancelHold,
+      onPointerCancel: cancelHold,
+      onPointerLeave: function (ev) {
+        if (ev.pointerType === 'mouse') cancelHold();
+      }
+    },
+      el('div', { className: 'bcard-bg', 'aria-hidden': 'true' }),
+      el('div', { className: 'bcard-top' },
+        el('span', { className: 'bcard-chip' }, makeCardChipSVG()),
+        el('div', { className: 'bcard-top-right' },
+          hintEl,
+          el('span', { className: 'bcard-nfc' }, makeContactlessSVG())
+        )
       ),
-      el('div', {
-        className: 'balance-amt tnum' + (!hidden && total < 0 ? ' amt-neg' : ''),
-        text: Wallet.formatBDT(total, { hidden: hidden })
-      })
-    ));
+      el('div', { className: 'bcard-mid' },
+        el('span', { className: 'bcard-label', text: 'Total Balance' }),
+        amtEl
+      ),
+      el('div', { className: 'bcard-foot' },
+        el('span', { className: 'bcard-brand', text: 'Wallet' }),
+        syncEl
+      )
+    );
+
+    activeCardEl = cardEl;
+    activeAmtEl = amtEl;
+    activeHintEl = hintEl;
+    activeSyncEl = syncEl;
+    paintBalanceAmt();
+
+    return el('div', { className: 'bcard-wrap' }, cardEl);
+  }
+
+  function openHomeAccountSheet(acc, isSelected, onSelectAccount) {
+    var neg = Number(acc.balance) < 0;
+    Wallet.ui.sheet({
+      title: acc.name,
+      body: function (close) {
+        return el('div', { className: 'stack-md' },
+          el('div', { className: 'card row-between' },
+            el('div', { className: 'row-gap' },
+              Wallet.ui.itemIcon(acc.icon, acc.color, false),
+              el('div', { className: 'row-main' },
+                el('div', { className: 'row-title', text: acc.name }),
+                el('div', { className: 'row-sub', text: 'Current balance' })
+              )
+            ),
+            el('strong', { className: 'tnum' + (neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance) })
+          ),
+          Wallet.ui.button({
+            label: 'Adjust balance',
+            icon: 'sliders',
+            variant: 'primary',
+            block: true,
+            onClick: function () {
+              close('adjust');
+              setTimeout(function () {
+                if (Wallet.accounts && Wallet.accounts.openAdjustSheet) {
+                  Wallet.accounts.openAdjustSheet(acc);
+                }
+              }, 50);
+            }
+          }),
+          Wallet.ui.button({
+            label: isSelected ? 'Clear Home filter' : 'Filter Home by this account',
+            icon: 'filter',
+            variant: 'tonal',
+            block: true,
+            onClick: function () {
+              close('filter');
+              onSelectAccount(isSelected ? null : acc.id);
+            }
+          })
+        );
+      }
+    });
   }
 
   function buildAccountsCard(data, selectedAccId, onSelectAccount) {
-    var hidden = Boolean(data.settings && data.settings.hideAmounts);
     var accounts = data.accounts || [];
     var clearBtn = selectedAccId ? Wallet.ui.button({
       label: 'Clear filter', variant: 'ghost', size: 'sm',
@@ -9360,16 +10355,18 @@ svg {
         return el('button', {
           type: 'button',
           className: 'acc-tile card-tap' + (on ? ' is-selected' : ''),
-          onClick: function () { onSelectAccount(on ? null : acc.id); }
+          onClick: function () { openHomeAccountSheet(acc, on, onSelectAccount); }
         },
-          el('div', { className: 'acc-tile-head' },
-            Wallet.ui.itemIcon(acc.icon, acc.color, true),
-            el('span', { className: 'acc-tile-name', text: acc.name })
+          el('span', { className: 'acc-tile-icon', style: { '--ic-color': acc.color || 'var(--accent)' } },
+            Wallet.icons.get(acc.icon || 'wallet', 28)
           ),
-          el('div', {
-            className: 'acc-tile-bal tnum' + (!hidden && neg ? ' amt-neg' : ''),
-            text: Wallet.formatBDT(acc.balance, { hidden: hidden })
-          })
+          el('div', { className: 'acc-tile-info' },
+            el('span', { className: 'acc-tile-name', text: acc.name }),
+            el('span', {
+              className: 'acc-tile-bal tnum' + (neg ? ' amt-neg' : ''),
+              text: Wallet.formatBDT(acc.balance)
+            })
+          )
         );
       })
     );
@@ -9898,9 +10895,66 @@ svg {
     { id: 'range', label: 'Custom Date Range', icon: 'calendar' }
   ];
 
+  function matchesSearch(data, tx, q, numericQ) {
+    if (!q) return true;
+    var note = String(tx.note || '').toLowerCase();
+    var cat = String((tx.category && tx.category.name) || '').toLowerCase();
+    var sub = String((tx.subcategory && tx.subcategory.name) || '').toLowerCase();
+    if (note.indexOf(q) > -1 || cat.indexOf(q) > -1 || sub.indexOf(q) > -1) return true;
+
+    var acc = Wallet.ledger.findAccount(data, tx.account);
+    if (acc && String(acc.name || '').toLowerCase().indexOf(q) > -1) return true;
+    if (tx.destAccount) {
+      var dst = Wallet.ledger.findAccount(data, tx.destAccount);
+      if (dst && String(dst.name || '').toLowerCase().indexOf(q) > -1) return true;
+    }
+
+    if (Array.isArray(tx.itemizedLines)) {
+      for (var i = 0; i < tx.itemizedLines.length; i++) {
+        if (String(tx.itemizedLines[i].label || '').toLowerCase().indexOf(q) > -1) return true;
+      }
+    }
+
+    var amtRaw = String(tx.amount || '');
+    var amtFmt = Wallet.formatBDT(tx.amount, { noSymbol: true }).toLowerCase();
+    if (amtRaw.indexOf(q) > -1 || amtFmt.indexOf(q) > -1) return true;
+    if (numericQ && amtRaw.indexOf(numericQ) > -1) return true;
+    return false;
+  }
+
+  function calcFilteredTotal(list, filters) {
+    var sum = 0;
+    if (filters.type === 'expense') {
+      list.forEach(function (tx) { sum += Number(tx.amount) || 0; });
+      return { value: Wallet.ledger.round2(sum), sign: '-', cls: 'amt-exp' };
+    }
+    if (filters.type === 'income') {
+      list.forEach(function (tx) { sum += Number(tx.amount) || 0; });
+      return { value: Wallet.ledger.round2(sum), sign: '+', cls: 'amt-inc' };
+    }
+    if (filters.type === 'transfer' || filters.tag === 'loan' || filters.tag === 'goal') {
+      list.forEach(function (tx) { sum += Number(tx.amount) || 0; });
+      return { value: Wallet.ledger.round2(sum), sign: '', cls: '' };
+    }
+    var net = 0;
+    list.forEach(function (tx) {
+      if (tx.type === 'transfer') return;
+      if (tx.isLoan && !tx.isLoanInterest) return;
+      if (tx.type === 'income') net += Number(tx.amount) || 0;
+      else if (tx.type === 'expense') net -= Number(tx.amount) || 0;
+    });
+    net = Wallet.ledger.round2(net);
+    return {
+      value: Math.abs(net),
+      sign: net > 0 ? '+' : (net < 0 ? '-' : ''),
+      cls: net > 0 ? 'amt-inc' : (net < 0 ? 'amt-exp' : '')
+    };
+  }
+
   function renderSeeAll(container, params) {
     params = params || {};
     var filters = {
+      query: '',
       periodKey: null,
       range: null,
       type: null,
@@ -9911,16 +10965,83 @@ svg {
     };
     var limit = PAGE_SIZE;
     var wrap = el('div', { className: 'settings-wrap' });
-    container.appendChild(wrap);
+    var bodyEl = el('div', { className: 'stack-md' });
 
     function resetPage() { limit = PAGE_SIZE; }
 
     function hasAnyFilter() {
-      return Boolean(filters.range || filters.type || filters.category || filters.subcategory || filters.tag || filters.accountId);
+      return Boolean(
+        filters.query || filters.range || filters.type ||
+        filters.category || filters.subcategory || filters.tag || filters.accountId
+      );
+    }
+
+    var searchClearBtn = el('button', {
+      type: 'button',
+      className: 'search-clear-btn hidden',
+      'aria-label': 'Clear search',
+      onClick: function () {
+        searchInput.value = '';
+        filters.query = '';
+        searchClearBtn.classList.add('hidden');
+        resetPage();
+        paint();
+        searchInput.focus();
+      }
+    }, Wallet.icons.get('close', 18));
+
+    var searchInput = el('input', {
+      type: 'search',
+      className: 'input',
+      placeholder: 'Search notes, categories, accounts, amounts...',
+      'aria-label': 'Search transactions'
+    });
+
+    var onSearch = Wallet.debounce(function () {
+      filters.query = searchInput.value.trim().toLowerCase();
+      searchClearBtn.classList.toggle('hidden', !searchInput.value);
+      resetPage();
+      paint();
+    }, 100);
+    searchInput.addEventListener('input', onSearch);
+
+    var searchBox = el('div', { className: 'search-box' },
+      el('span', { className: 'search-box-icon' }, Wallet.icons.get('search', 18)),
+      searchInput,
+      searchClearBtn
+    );
+
+    wrap.appendChild(searchBox);
+    wrap.appendChild(bodyEl);
+    container.appendChild(wrap);
+
+    function makeCapsuleChip(label, active, onOpen, onClear) {
+      return el('div', { className: 'txf-chip' + (active ? ' is-active' : '') },
+        el('button', {
+          type: 'button',
+          className: 'txf-chip-btn',
+          onClick: onOpen
+        },
+          el('span', { text: label }),
+          !active ? Wallet.icons.get('chevron-down', 14) : null
+        ),
+        active ? el('button', {
+          type: 'button',
+          className: 'txf-chip-x',
+          'aria-label': 'Clear ' + label,
+          onClick: function () {
+            onClear();
+            resetPage();
+            paint();
+          }
+        }, Wallet.icons.get('close', 13, 2.4)) : null
+      );
     }
 
     function getFiltered(data) {
       var accObj = filters.accountId ? Wallet.ledger.findAccount(data, filters.accountId) : null;
+      var q = filters.query;
+      var numericQ = q ? q.replace(/[^0-9.]/g, '') : '';
       return (data.transactions || []).filter(function (tx) {
         if (filters.range && filters.range.start) {
           if (tx.date < filters.range.start) return false;
@@ -9935,6 +11056,7 @@ svg {
           var m2 = tx.destAccount === accObj.id || tx.destAccount === accObj.name;
           if (!m1 && !m2) return false;
         }
+        if (q && !matchesSearch(data, tx, q, numericQ)) return false;
         return true;
       }).sort(function (a, b) {
         if (a.date !== b.date) return a.date < b.date ? 1 : -1;
@@ -9943,28 +11065,23 @@ svg {
     }
 
     function paint() {
-      Wallet.clear(wrap);
+      Wallet.clear(bodyEl);
       var data = Wallet.data.get();
+      var hidden = Boolean(data.settings && data.settings.hideAmounts);
       var allCats = (data.expenseCategories || []).concat(data.incomeCategories || []);
 
-      var dateLabel = 'Date: All';
+      var periodLabel = 'Period';
       if (filters.range) {
         if (filters.periodKey && filters.periodKey !== 'range') {
           var preset = DATE_PRESETS.find(function (p) { return p.id === filters.periodKey; });
-          dateLabel = preset ? preset.label : 'Date Range';
+          periodLabel = preset ? preset.label : 'Period';
         } else {
-          dateLabel = Wallet.formatShortDate(filters.range.start) + ' \u2013 ' + Wallet.formatShortDate(filters.range.end || filters.range.start);
+          periodLabel = Wallet.formatShortDate(filters.range.start) + ' \u2013 ' + Wallet.formatShortDate(filters.range.end || filters.range.start);
         }
       }
 
-      var typeMeta = {
-        expense: { label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
-        income: { label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
-        transfer: { label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
-      };
-      var tagLabels = { N: 'Needs', W: 'Wants', I: 'Invest', loan: 'Loan' };
+      var tagLabels = { N: 'Needs', W: 'Wants', I: 'Invest', loan: 'Loan', goal: 'Goal' };
       var accObj = filters.accountId ? Wallet.ledger.findAccount(data, filters.accountId) : null;
-      var catObj = filters.category ? allCats.find(function (c) { return c.name === filters.category; }) : null;
 
       var catSeen = Object.create(null);
       var catItems = [];
@@ -9985,171 +11102,164 @@ svg {
         });
       });
 
-      var bar = el('div', {
-        className: 'filter-bar',
-        style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }
-      },
-        Wallet.ui.dropdownField({
-          title: 'Date Range',
-          allowClear: true,
-          clearLabel: 'All dates',
-          value: filters.periodKey,
-          displayText: dateLabel,
-          displayIcon: 'calendar',
-          displayColor: 'var(--accent)',
-          isPlaceholder: !filters.range,
-          active: Boolean(filters.range),
-          items: DATE_PRESETS.map(function (p) {
-            return { value: p.id, label: p.label, icon: p.icon, color: 'var(--accent)' };
-          }),
-          onSelect: function (val) {
-            if (!val) {
-              filters.periodKey = null;
-              filters.range = null;
-              resetPage();
-              paint();
-              return;
-            }
-            if (val === 'range') {
-              setTimeout(function () {
-                Wallet.ui.calendar({
-                  title: 'Filter by date range',
-                  range: true,
-                  start: filters.range && filters.range.start,
-                  end: filters.range && filters.range.end,
-                  onSelect: function (r) {
-                    filters.periodKey = 'range';
-                    filters.range = r;
-                    resetPage();
-                    paint();
-                  }
-                });
-              }, 50);
-              return;
-            }
-            filters.periodKey = val;
-            filters.range = Wallet.home.getPeriodBounds(val, null);
-            resetPage();
-            paint();
-          }
-        }),
-
-        Wallet.ui.dropdownField({
-          title: 'Transaction Type',
-          allowClear: true,
-          clearLabel: 'All types',
-          value: filters.type,
-          displayText: filters.type ? typeMeta[filters.type].label : 'Type: All',
-          displayIcon: filters.type ? typeMeta[filters.type].icon : 'filter',
-          displayColor: filters.type ? typeMeta[filters.type].color : 'var(--text-2)',
-          isPlaceholder: !filters.type,
-          active: Boolean(filters.type),
-          items: [
-            { value: 'expense', label: 'Expense', icon: 'arrow-up', color: '#D98B8B' },
-            { value: 'income', label: 'Income', icon: 'arrow-down', color: '#7FB89A' },
-            { value: 'transfer', label: 'Transfer', icon: 'transfer', color: '#7FA8D9' }
-          ],
-          onSelect: function (v) { filters.type = v; resetPage(); paint(); }
-        }),
-
-        Wallet.ui.dropdownField({
-          title: 'Category',
-          allowClear: true,
-          clearLabel: 'All categories',
-          searchable: true,
-          value: filters.category,
-          displayText: filters.category || 'Category: All',
-          displayIcon: catObj ? catObj.icon : 'grid',
-          displayColor: catObj ? catObj.color : 'var(--text-2)',
-          isPlaceholder: !filters.category,
-          active: Boolean(filters.category),
-          items: catItems,
-          onSelect: function (v) { filters.category = v; resetPage(); paint(); }
-        }),
-
-        Wallet.ui.dropdownField({
-          title: 'Subcategory',
-          allowClear: true,
-          clearLabel: 'All subcategories',
-          searchable: true,
-          value: filters.subcategory,
-          displayText: filters.subcategory || 'Subcategory: All',
-          displayIcon: 'list',
-          displayColor: catObj ? catObj.color : 'var(--text-2)',
-          isPlaceholder: !filters.subcategory,
-          active: Boolean(filters.subcategory),
-          items: subItems,
-          onSelect: function (v) { filters.subcategory = v; resetPage(); paint(); }
-        }),
-
-        Wallet.ui.dropdownField({
-          title: 'Tag',
-          allowClear: true,
-          clearLabel: 'All tags',
-          value: filters.tag,
-          displayText: filters.tag ? tagLabels[filters.tag] : 'Tag: All',
-          displayIcon: 'tag',
-          displayColor: filters.tag ? 'var(--accent)' : 'var(--text-2)',
-          isPlaceholder: !filters.tag,
-          active: Boolean(filters.tag),
-          items: [
-            { value: 'N', label: 'Needs', badge: 'N' },
-            { value: 'W', label: 'Wants', badge: 'W' },
-            { value: 'I', label: 'Invest', badge: 'I' },
-            { value: 'loan', label: 'Loan', badge: 'loan' }
-          ],
-          onSelect: function (v) { filters.tag = v; resetPage(); paint(); }
-        }),
-
-        Wallet.ui.dropdownField({
-          title: 'Account',
-          allowClear: true,
-          clearLabel: 'All accounts',
-          value: filters.accountId,
-          displayText: accObj ? accObj.name : 'Account: All',
-          displayIcon: accObj ? accObj.icon : 'wallet',
-          displayColor: accObj ? accObj.color : 'var(--text-2)',
-          isPlaceholder: !accObj,
-          active: Boolean(accObj),
-          items: (data.accounts || []).map(function (a) {
-            return { value: a.id, label: a.name, icon: a.icon, color: a.color };
-          }),
-          onSelect: function (v) { filters.accountId = v; resetPage(); paint(); }
+      var typeToggle = el('div', { className: 'txf-type-seg' },
+        Wallet.ui.segmented([
+          { value: '', label: 'All' },
+          { value: 'expense', label: 'Expense' },
+          { value: 'income', label: 'Income' },
+          { value: 'transfer', label: 'Transfer' }
+        ], filters.type || '', function (val) {
+          filters.type = val || null;
+          resetPage();
+          paint();
         })
       );
 
+      var filterRow = el('div', { className: 'txf-scroll-row', 'aria-label': 'Transaction filters' },
+        typeToggle,
+
+        makeCapsuleChip(periodLabel, Boolean(filters.range), function () {
+          Wallet.ui.dropdown({
+            title: 'Period',
+            allowClear: true,
+            clearLabel: 'All dates',
+            value: filters.periodKey,
+            items: DATE_PRESETS.map(function (p) {
+              return { value: p.id, label: p.label, icon: p.icon, color: 'var(--accent)' };
+            }),
+            onSelect: function (val) {
+              if (!val) {
+                filters.periodKey = null;
+                filters.range = null;
+                resetPage();
+                paint();
+                return;
+              }
+              if (val === 'range') {
+                setTimeout(function () {
+                  Wallet.ui.calendar({
+                    title: 'Select date range',
+                    range: true,
+                    start: filters.range && filters.range.start,
+                    end: filters.range && filters.range.end,
+                    onSelect: function (r) {
+                      filters.periodKey = 'range';
+                      filters.range = r;
+                      resetPage();
+                      paint();
+                    }
+                  });
+                }, 50);
+                return;
+              }
+              filters.periodKey = val;
+              filters.range = Wallet.home.getPeriodBounds(val, null);
+              resetPage();
+              paint();
+            }
+          });
+        }, function () {
+          filters.periodKey = null;
+          filters.range = null;
+        }),
+
+        makeCapsuleChip(accObj ? accObj.name : 'Account', Boolean(accObj), function () {
+          Wallet.ui.dropdown({
+            title: 'Account',
+            allowClear: true,
+            clearLabel: 'All accounts',
+            value: filters.accountId,
+            items: (data.accounts || []).map(function (a) {
+              return { value: a.id, label: a.name, icon: a.icon, color: a.color };
+            }),
+            onSelect: function (v) { filters.accountId = v; resetPage(); paint(); }
+          });
+        }, function () { filters.accountId = null; }),
+
+        makeCapsuleChip(filters.category || 'Category', Boolean(filters.category), function () {
+          Wallet.ui.dropdown({
+            title: 'Category',
+            allowClear: true,
+            clearLabel: 'All categories',
+            searchable: true,
+            value: filters.category,
+            items: catItems,
+            onSelect: function (v) { filters.category = v; resetPage(); paint(); }
+          });
+        }, function () { filters.category = null; }),
+
+        makeCapsuleChip(filters.subcategory || 'Subcategory', Boolean(filters.subcategory), function () {
+          Wallet.ui.dropdown({
+            title: 'Subcategory',
+            allowClear: true,
+            clearLabel: 'All subcategories',
+            searchable: true,
+            value: filters.subcategory,
+            items: subItems,
+            onSelect: function (v) { filters.subcategory = v; resetPage(); paint(); }
+          });
+        }, function () { filters.subcategory = null; }),
+
+        makeCapsuleChip(filters.tag ? (tagLabels[filters.tag] || filters.tag) : 'Tag', Boolean(filters.tag), function () {
+          Wallet.ui.dropdown({
+            title: 'Tag',
+            allowClear: true,
+            clearLabel: 'All tags',
+            value: filters.tag,
+            items: [
+              { value: 'N', label: 'Needs', badge: 'N' },
+              { value: 'W', label: 'Wants', badge: 'W' },
+              { value: 'I', label: 'Invest', badge: 'I' },
+              { value: 'loan', label: 'Loan', badge: 'loan' },
+              { value: 'goal', label: 'Goal', badge: 'goal' }
+            ],
+            onSelect: function (v) { filters.tag = v; resetPage(); paint(); }
+          });
+        }, function () { filters.tag = null; })
+      );
+
       var list = getFiltered(data);
-      var countText = 'Showing ' + list.length + (list.length === 1 ? ' transaction' : ' transactions');
+      var tot = calcFilteredTotal(list, filters);
+      var countText = list.length + (list.length === 1 ? ' result' : ' results');
+      var totalText = hidden
+        ? Wallet.formatBDT(tot.value, { hidden: true })
+        : (tot.sign + Wallet.formatBDT(tot.value, { abs: true }));
+
       var metaRow = el('div', { className: 'result-meta' },
-        el('span', { text: countText }),
+        el('div', { className: 'result-summary-left' },
+          el('span', { text: countText }),
+          el('span', { className: 'tnum result-total ' + (hidden ? '' : tot.cls), text: 'Total: ' + totalText })
+        ),
         hasAnyFilter() ? Wallet.ui.button({
           label: 'Clear all', variant: 'ghost', size: 'sm',
           onClick: function () {
-            filters = { periodKey: null, range: null, type: null, category: null, subcategory: null, tag: null, accountId: null };
+            searchInput.value = '';
+            searchClearBtn.classList.add('hidden');
+            filters = { query: '', periodKey: null, range: null, type: null, category: null, subcategory: null, tag: null, accountId: null };
             resetPage();
             paint();
           }
         }) : null
       );
 
-      wrap.appendChild(bar);
-      wrap.appendChild(metaRow);
+      bodyEl.appendChild(filterRow);
+      bodyEl.appendChild(metaRow);
 
       if (!list.length) {
-        wrap.appendChild(el('div', { className: 'card' },
+        bodyEl.appendChild(el('div', { className: 'card' },
           Wallet.ui.empty('filter', 'No matching transactions', hasAnyFilter() ? 'Try clearing or adjusting your filters.' : 'Your transactions will appear here.')
         ));
         return;
       }
 
       var page = list.slice(0, limit);
-      wrap.appendChild(el('div', { className: 'list-group' },
+      bodyEl.appendChild(el('div', { className: 'list-group' },
         page.map(function (tx) { return Wallet.home.renderTxRow(data, tx); })
       ));
 
       if (list.length > limit) {
         var remaining = list.length - limit;
-        wrap.appendChild(el('div', { className: 'load-more-wrap' },
+        bodyEl.appendChild(el('div', { className: 'load-more-wrap' },
           Wallet.ui.button({
             label: 'Load more (' + remaining + ' remaining)',
             variant: 'tonal',
@@ -11105,7 +12215,9 @@ svg {
     var accounts = data.accounts || [];
     var existing = params.loanId ? (data.loans || []).find(function (l) { return l.id === params.loanId; }) : null;
     var isEdit = Boolean(existing);
-    var initAcc = isEdit ? (Wallet.ledger.findAccount(data, existing.account) || accounts[0]) : accounts[0];
+    var initAcc = isEdit
+      ? (existing.preApp ? null : (Wallet.ledger.findAccount(data, existing.account) || accounts[0]))
+      : accounts[0];
 
     var state = {
       direction: isEdit ? existing.direction : (params.prefillDirection === 'taken' ? 'taken' : 'given'),
@@ -11115,8 +12227,15 @@ svg {
       accountId: initAcc ? initAcc.id : '',
       date: isEdit ? existing.date : Wallet.todayISO(),
       dueDate: isEdit ? (existing.dueDate || '') : '',
-      note: isEdit ? (existing.note || '') : ''
+      note: isEdit ? (existing.note || '') : '',
+      preApp: isEdit ? Boolean(existing.preApp) : false
     };
+
+    function preAppTitle() {
+      return state.direction === 'given'
+        ? 'Already given before using the app'
+        : 'Already received and spent before using the app';
+    }
 
     var amtNum = el('div', { className: 'tx-amount-num tnum' });
     var totalHint = el('div', { className: 'tx-amount-hint tnum' });
@@ -11141,7 +12260,7 @@ svg {
 
     var intLabel = el('span', { className: 'tnum' });
     function paintInt() {
-      intLabel.textContent = state.interest > 0 ? Wallet.formatBDT(state.interest) : 'None (৳0)';
+      intLabel.textContent = state.interest > 0 ? Wallet.formatBDT(state.interest) : 'None (\u09F30)';
       intLabel.className = state.interest > 0 ? 'tnum' : 'muted';
       paintHero();
     }
@@ -11183,6 +12302,48 @@ svg {
       accBtn.appendChild(Wallet.icons.get('chevron-down', 18));
     }
 
+    var accFieldWrap = el('div', { className: 'field' },
+      el('label', { className: 'field-label', text: 'Account' }),
+      accBtn
+    );
+
+    var preAppTitleEl = null;
+    var preAppReadonlyEl = null;
+    var preAppBlock = null;
+
+    if (!isEdit) {
+      var preAppRow = Wallet.ui.row({
+        icon: 'clock',
+        iconColor: '#9A92D6',
+        smallIcon: true,
+        title: preAppTitle(),
+        subtitle: 'Tracks debt only \u2014 no account balance change',
+        toggle: {
+          checked: state.preApp,
+          onChange: function (v) {
+            state.preApp = v;
+            syncPreAppUI();
+          }
+        }
+      });
+      preAppTitleEl = preAppRow.querySelector('.row-title');
+      preAppBlock = el('div', { className: 'list-group' }, preAppRow);
+    } else if (state.preApp) {
+      preAppReadonlyEl = el('div', { className: 'row-main' });
+      preAppBlock = el('div', { className: 'banner banner-info' },
+        Wallet.icons.get('info', 20),
+        preAppReadonlyEl
+      );
+    }
+
+    function syncPreAppUI() {
+      accFieldWrap.classList.toggle('hidden', state.preApp);
+      if (preAppTitleEl) preAppTitleEl.textContent = preAppTitle();
+      if (preAppReadonlyEl) {
+        preAppReadonlyEl.textContent = preAppTitle() + '. Delete and add again to change.';
+      }
+    }
+
     var dateVal = el('span', { text: Wallet.formatFullDate(state.date) });
     var dateBtn = el('button', {
       type: 'button', className: 'field-btn',
@@ -11222,20 +12383,27 @@ svg {
     var dirSeg = Wallet.ui.segmented([
       { value: 'given', label: 'Given (Lent)' },
       { value: 'taken', label: 'Taken (Borrowed)' }
-    ], state.direction, function (v) { state.direction = v; paintHero(); });
+    ], state.direction, function (v) {
+      state.direction = v;
+      paintHero();
+      syncPreAppUI();
+    });
 
     function onSave() {
       var person = state.person.trim();
       if (!person) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter the person\'s name'); return; }
       if (!(state.amount > 0)) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter a principal amount greater than 0'); return; }
-      if (!state.accountId) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Select an account'); return; }
+      if (!state.preApp && !state.accountId) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Select an account'); return; }
 
       var totalOwed = Wallet.ledger.round2(state.amount + state.interest);
       Wallet.data.mutate(function (d) {
         if (isEdit) {
           var target = d.loans.find(function (l) { return l.id === existing.id; });
           if (!target) return;
-          applyLoanPrincipal(d, target.direction, target.account, target.amount, -1);
+          var isPre = Boolean(target.preApp);
+          if (!isPre) {
+            applyLoanPrincipal(d, target.direction, target.account, target.amount, -1);
+          }
           target.person = person;
           target.direction = state.direction;
           target.amount = Wallet.ledger.round2(state.amount);
@@ -11245,9 +12413,12 @@ svg {
           target.status = target.remaining <= 0 ? 'settled' : 'active';
           target.date = state.date;
           target.dueDate = state.dueDate;
-          target.account = state.accountId;
+          target.account = isPre ? '' : state.accountId;
           target.note = state.note.trim();
-          applyLoanPrincipal(d, target.direction, target.account, target.amount, 1);
+          target.preApp = isPre;
+          if (!isPre) {
+            applyLoanPrincipal(d, target.direction, target.account, target.amount, 1);
+          }
         } else {
           d.loans.push({
             id: Wallet.uid('ln'),
@@ -11261,10 +12432,13 @@ svg {
             date: state.date,
             dueDate: state.dueDate,
             note: state.note.trim(),
-            account: state.accountId,
-            status: 'active'
+            account: state.preApp ? '' : state.accountId,
+            status: 'active',
+            preApp: Boolean(state.preApp)
           });
-          applyLoanPrincipal(d, state.direction, state.accountId, state.amount, 1);
+          if (!state.preApp) {
+            applyLoanPrincipal(d, state.direction, state.accountId, state.amount, 1);
+          }
         }
       });
 
@@ -11276,14 +12450,16 @@ svg {
     paintInt();
     paintAcc();
     paintDue();
+    syncPreAppUI();
 
     var form = el('div', { className: 'tx-form' },
       dirSeg,
       amtHero,
+      preAppBlock,
       el('div', { className: 'card stack-md' },
         el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Person' }), personInput),
         el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Flat Interest (optional)' }), intBtn),
-        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Account' }), accBtn),
+        accFieldWrap,
         el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Date' }), dateBtn),
         el('div', { className: 'field' },
           el('div', { className: 'row-between' }, el('label', { className: 'field-label', text: 'Due Date (optional)' }), clearDueBtn),
@@ -11300,7 +12476,9 @@ svg {
         onClick: function () {
           Wallet.ui.confirm({
             title: 'Delete loan with ' + existing.person + '?',
-            message: 'This removes the loan record and reverses its initial account balance.',
+            message: existing.preApp
+              ? 'This removes the pre-app loan record. No account balance will be changed.'
+              : 'This removes the loan record and reverses its initial account balance.',
             confirmLabel: 'Delete', danger: true
           }).then(function (ok) {
             if (!ok) return;
@@ -11308,7 +12486,9 @@ svg {
               var idx = d.loans.findIndex(function (l) { return l.id === existing.id; });
               if (idx === -1) return;
               var ln = d.loans.splice(idx, 1)[0];
-              applyLoanPrincipal(d, ln.direction, ln.account, ln.amount, -1);
+              if (!ln.preApp) {
+                applyLoanPrincipal(d, ln.direction, ln.account, ln.amount, -1);
+              }
             });
             if (Wallet.haptics) Wallet.haptics.success();
             Wallet.ui.toast('Loan deleted');
@@ -13680,16 +14860,104 @@ svg {
               note: 'Saved to goal: ' + goal.name, account: accId, destAccount: null,
               category: { name: 'Savings Goal', icon: goal.icon || 'piggy-bank', color: goal.color || '#7FB89A' },
               subcategory: { name: goal.name, icon: goal.icon || 'piggy-bank' },
+              tag: 'goal',
               goalId: goal.id
             });
             if (!res.ok) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast(res.error); return; }
-            Wallet.data.mutate(function (d) {
-              var target = (d.goals || []).find(function (g) { return g.id === goal.id; });
-              if (target) target.currentAmount = Wallet.ledger.round2((Number(target.currentAmount) || 0) + amount);
-            });
             if (Wallet.haptics) Wallet.haptics.success();
             close('added');
             Wallet.ui.toast('Added ' + Wallet.formatBDT(amount) + ' to ' + goal.name);
+          }
+        });
+      }
+    });
+  }
+
+  function openWithdrawSheet(goal) {
+    var data = Wallet.data.get();
+    var freshGoal = (data.goals || []).find(function (g) { return g.id === goal.id; }) || goal;
+    var maxSaved = Wallet.ledger.round2(Number(freshGoal.currentAmount) || 0);
+    if (!(maxSaved > 0)) {
+      if (Wallet.haptics) Wallet.haptics.error();
+      Wallet.ui.toast('No saved amount available to withdraw');
+      return;
+    }
+
+    var accounts = data.accounts || [];
+    var accId = accounts[0] ? accounts[0].id : '';
+    var amount = 0;
+    var amtLbl = el('span', { className: 'tnum', text: Wallet.formatBDT(0) });
+    var accBtn = el('button', {
+      type: 'button', className: 'field-btn',
+      onClick: function () {
+        Wallet.ui.dropdown({
+          title: 'Destination account', value: accId,
+          items: accounts.map(function (a) { return { value: a.id, label: a.name, subtitle: Wallet.formatBDT(a.balance), icon: a.icon, color: a.color }; }),
+          onSelect: function (v) { accId = v; paintAcc(); }
+        });
+      }
+    });
+    function paintAcc() {
+      Wallet.clear(accBtn);
+      var a = accounts.find(function (x) { return x.id === accId; });
+      accBtn.appendChild(el('span', { className: 'row-gap' }, a ? Wallet.ui.itemIcon(a.icon, a.color, true) : null, el('span', { className: 'dd-item-label', text: a ? a.name : 'Select account' })));
+      accBtn.appendChild(Wallet.icons.get('chevron-down', 18));
+    }
+    paintAcc();
+
+    Wallet.ui.sheet({
+      title: 'Withdraw from "' + freshGoal.name + '"',
+      body: el('div', { className: 'stack-md' },
+        el('div', { className: 'settings-note', style: { padding: '0' }, text: 'Moves saved money back into an account as a transfer (not income or expense). Available: ' + Wallet.formatBDT(maxSaved) }),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Amount' }),
+          el('button', {
+            type: 'button', className: 'field-btn',
+            onClick: function () {
+              Wallet.ui.numpad({
+                title: 'Withdraw amount',
+                subtitle: 'Max available: ' + Wallet.formatBDT(maxSaved),
+                initial: amount,
+                onConfirm: function (v) {
+                  if (v > maxSaved) {
+                    if (Wallet.haptics) Wallet.haptics.error();
+                    Wallet.ui.toast('Amount cannot exceed saved balance (' + Wallet.formatBDT(maxSaved) + ')');
+                    amount = maxSaved;
+                  } else {
+                    amount = v;
+                  }
+                  amtLbl.textContent = Wallet.formatBDT(amount);
+                }
+              });
+            }
+          }, amtLbl, Wallet.icons.get('edit', 16))
+        ),
+        el('div', { className: 'field' }, el('label', { className: 'field-label', text: 'Destination Account' }), accBtn)
+      ),
+      footer: function (close) {
+        return Wallet.ui.button({
+          label: 'Withdraw to Account', variant: 'primary', block: true,
+          onClick: function () {
+            var latestGoal = (Wallet.data.get().goals || []).find(function (g) { return g.id === freshGoal.id; });
+            var latestMax = latestGoal ? Wallet.ledger.round2(Number(latestGoal.currentAmount) || 0) : 0;
+            if (!(amount > 0)) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Enter an amount greater than 0'); return; }
+            if (amount > latestMax) {
+              if (Wallet.haptics) Wallet.haptics.error();
+              Wallet.ui.toast('Amount cannot exceed saved balance (' + Wallet.formatBDT(latestMax) + ')');
+              return;
+            }
+            if (!accId) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast('Select a destination account'); return; }
+            var res = Wallet.ledger.addTransaction({
+              amount: amount, type: 'transfer', date: Wallet.todayISO(),
+              note: 'Withdrawn from goal: ' + freshGoal.name, account: '', destAccount: accId,
+              category: { name: 'Savings Goal', icon: freshGoal.icon || 'piggy-bank', color: freshGoal.color || '#7FB89A' },
+              subcategory: { name: freshGoal.name, icon: freshGoal.icon || 'piggy-bank' },
+              tag: 'goal',
+              goalId: freshGoal.id
+            });
+            if (!res.ok) { if (Wallet.haptics) Wallet.haptics.error(); Wallet.ui.toast(res.error); return; }
+            if (Wallet.haptics) Wallet.haptics.success();
+            close('withdrawn');
+            Wallet.ui.toast('Withdrew ' + Wallet.formatBDT(amount) + ' from ' + freshGoal.name);
           }
         });
       }
@@ -13722,8 +14990,9 @@ svg {
 
       wrap.appendChild(el('div', { className: 'goal-grid' },
         goals.map(function (g) {
-          var pct = g.target > 0 ? Math.min(100, Math.round((g.currentAmount / g.target) * 100)) : 100;
-          var done = g.currentAmount >= g.target && g.target > 0;
+          var saved = Number(g.currentAmount) || 0;
+          var pct = g.target > 0 ? Math.min(100, Math.round((saved / g.target) * 100)) : 100;
+          var done = saved >= g.target && g.target > 0;
           return el('div', { className: 'goal-card' },
             el('div', { className: 'plan-card-top' },
               el('div', { className: 'row-gap', style: { minWidth: '0', flex: '1 1 auto' } },
@@ -13737,11 +15006,12 @@ svg {
             ),
             el('div', { className: 'meter' }, el('div', { className: 'meter-fill', style: { width: pct + '%', background: g.color || 'var(--income)' } })),
             el('div', { className: 'row-between tnum' },
-              el('strong', { text: Wallet.formatBDT(g.currentAmount, { hidden: hidden }) }),
+              el('strong', { text: Wallet.formatBDT(saved, { hidden: hidden }) }),
               el('span', { className: 'muted', text: 'of ' + Wallet.formatBDT(g.target, { hidden: hidden }) })
             ),
-            el('div', { className: 'plan-actions' },
+            el('div', { className: 'plan-actions', style: { flexWrap: 'wrap' } },
               Wallet.ui.button({ label: 'Add to Goal', icon: 'plus', variant: 'tonal', size: 'sm', onClick: function () { openContributeSheet(g); } }),
+              Wallet.ui.button({ label: 'Withdraw to account', icon: 'transfer', variant: 'tonal', size: 'sm', disabled: !(saved > 0), onClick: function () { openWithdrawSheet(g); } }),
               Wallet.ui.button({ label: 'Edit', icon: 'edit', variant: 'ghost', size: 'sm', onClick: function () { openGoalEditor(g); } })
             )
           );
@@ -14464,7 +15734,8 @@ svg {
 
   function cleanBackupPayload(data) {
     var copy = JSON.parse(JSON.stringify(data || Wallet.data.get()));
-    copy.schemaVersion = 2;
+    copy.schemaVersion = 3;
+    if (!Array.isArray(copy.adjustments)) copy.adjustments = [];
     return copy;
   }
 
@@ -14643,7 +15914,7 @@ svg {
         return;
       }
       var s = check.summary;
-      var upNote = check.upgradedFrom === 1 ? ' (upgraded from v1 to v2)' : '';
+      var upNote = check.upgradedFrom < 3 ? (' (upgraded from v' + check.upgradedFrom + ' to v3)') : '';
       return Wallet.ui.confirm({
         title: 'Replace Wallet data?',
         message: 'Import ' + s.accounts + ' accounts, ' + s.transactions + ' transactions, ' + s.planned + ' planned items, and ' + s.loans + ' loans' + upNote + '? Current data on this device will be replaced.',
@@ -14715,7 +15986,7 @@ svg {
 
     var impRow = Wallet.ui.row({
       icon: 'upload', iconColor: '#D9A574', title: 'Import Backup (.json)',
-      subtitle: 'Supports Wallet v1 and v2 backup files', chevron: true,
+      subtitle: 'Supports Wallet v1, v2 and v3 backup files', chevron: true,
       onClick: function () { fileInput.click(); }
     });
 
