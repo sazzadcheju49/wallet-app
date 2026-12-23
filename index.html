@@ -111,7 +111,8 @@ MARKER INDEX
     theme: 'system',
     accent: { light: null, dark: null },
     background: { light: null, dark: null },
-    haptics: true
+    haptics: true,
+    orbs: true
   };
   var DEFAULT_BG = {
     android: { dark: '#141318', light: '#FEF7FF' },
@@ -125,6 +126,9 @@ MARKER INDEX
     if (raw) {
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
+        var orbsVal = typeof parsed.orbs === 'boolean'
+          ? parsed.orbs
+          : (typeof parsed.pattern === 'boolean' ? parsed.pattern : true);
         cfg = {
           uiMode: parsed.uiMode === 'android' || parsed.uiMode === 'ios' ? parsed.uiMode : 'auto',
           theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : 'system',
@@ -136,7 +140,8 @@ MARKER INDEX
             light: parsed.background && HEX.test(parsed.background.light) ? parsed.background.light : null,
             dark: parsed.background && HEX.test(parsed.background.dark) ? parsed.background.dark : null
           },
-          haptics: parsed.haptics !== false
+          haptics: parsed.haptics !== false,
+          orbs: orbsVal
         };
       }
     }
@@ -158,6 +163,7 @@ MARKER INDEX
   root.setAttribute('data-mode', mode);
   root.setAttribute('data-theme', theme);
   root.setAttribute('data-layout', layout);
+  root.setAttribute('data-orbs', cfg.orbs ? 'on' : 'off');
 
   var customAccent = cfg.accent[theme];
   var customBg = cfg.background[theme];
@@ -198,6 +204,8 @@ MARKER INDEX
   --dur-slide: 220ms;
   --dur-drop: 150ms;
   --press-scale: 0.96;
+  --press-dur: 120ms;
+  --press-y: 1px;
   --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
@@ -313,6 +321,8 @@ svg {
     --dur-fade: 1ms;
     --dur-slide: 1ms;
     --dur-drop: 1ms;
+    --press-dur: 0ms;
+    --press-y: 0px;
   }
 }
 /* --- END 002 --- */
@@ -328,6 +338,9 @@ svg {
   --r-fab: 9999px;
   --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
   --ease-morph: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --blur-card: blur(10px) saturate(130%);
+  --blur-bar: blur(16px) saturate(145%);
+  --blur-sheet: blur(18px) saturate(145%);
 }
 
 [data-mode="android"][data-theme="dark"] {
@@ -361,6 +374,30 @@ svg {
   --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.28);
   --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.44);
   --shadow-nav: 0 6px 24px rgba(0, 0, 0, 0.42);
+
+  /* Depth system (Android M3 Dark: deeper shadows + top edge highlight + lighter surface per level + L3/L4 accent glow) */
+  --surf-1: color-mix(in srgb, var(--surface-tonal) 82%, transparent);
+  --surf-2: color-mix(in srgb, color-mix(in srgb, var(--surface) 92%, #ffffff 8%) 82%, transparent);
+  --surf-3: color-mix(in srgb, color-mix(in srgb, var(--surface-tonal) 90%, var(--accent) 10%) 86%, transparent);
+  --surf-4: color-mix(in srgb, color-mix(in srgb, var(--surface2) 92%, #ffffff 8%) 90%, transparent);
+  --surf-inset: color-mix(in srgb, var(--bg) 55%, var(--surface));
+
+  --elev-border-1: rgba(255, 255, 255, 0.07);
+  --elev-border-2: rgba(255, 255, 255, 0.10);
+  --elev-border-3: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.14));
+  --elev-border-4: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.16));
+  --elev-border-inset: rgba(255, 255, 255, 0.08);
+
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --elev-2: 0 2px 4px rgba(0, 0, 0, 0.50), 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --elev-3: 0 3px 6px rgba(0, 0, 0, 0.56), 0 12px 30px rgba(0, 0, 0, 0.46), 0 0 24px color-mix(in srgb, var(--accent) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --elev-4: 0 6px 12px rgba(0, 0, 0, 0.62), 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 30px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+  --elev-inset: inset 0 2px 5px rgba(0, 0, 0, 0.50), inset 0 1px 1px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elev-inset-active: inset 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --elev-press-1: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elev-press-2: var(--elev-1);
+  --elev-press-3: var(--elev-2);
 }
 
 [data-mode="android"][data-theme="light"] {
@@ -394,6 +431,46 @@ svg {
   --shadow-1: 0 1px 4px rgba(29, 27, 32, 0.08), 0 2px 10px rgba(29, 27, 32, 0.05);
   --shadow-2: 0 8px 28px rgba(29, 27, 32, 0.14);
   --shadow-nav: 0 6px 22px rgba(29, 27, 32, 0.12);
+
+  /* Depth system (Android M3 Light: accent-tinted layered shadows + 1px white top highlight) */
+  --elev-tint: color-mix(in srgb, var(--accent) 36%, #141926);
+  --surf-1: color-mix(in srgb, var(--surface-tonal) 82%, transparent);
+  --surf-2: color-mix(in srgb, var(--surface) 84%, transparent);
+  --surf-3: color-mix(in srgb, color-mix(in srgb, var(--surface-tonal) 92%, var(--accent) 8%) 86%, transparent);
+  --surf-4: color-mix(in srgb, var(--surface) 90%, transparent);
+  --surf-inset: color-mix(in srgb, var(--surface2) 78%, var(--accent) 4%);
+
+  --elev-border-1: color-mix(in srgb, var(--elev-tint) 10%, transparent);
+  --elev-border-2: color-mix(in srgb, var(--elev-tint) 12%, transparent);
+  --elev-border-3: color-mix(in srgb, var(--elev-tint) 14%, transparent);
+  --elev-border-4: color-mix(in srgb, var(--elev-tint) 15%, transparent);
+  --elev-border-inset: color-mix(in srgb, var(--elev-tint) 16%, transparent);
+
+  --elev-1: 0 1px 2px color-mix(in srgb, var(--elev-tint) 10%, transparent), 0 3px 8px color-mix(in srgb, var(--elev-tint) 8%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --elev-2: 0 2px 4px color-mix(in srgb, var(--elev-tint) 11%, transparent), 0 8px 22px color-mix(in srgb, var(--elev-tint) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --elev-3: 0 3px 6px color-mix(in srgb, var(--elev-tint) 14%, transparent), 0 12px 28px color-mix(in srgb, var(--elev-tint) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --elev-4: 0 6px 12px color-mix(in srgb, var(--elev-tint) 16%, transparent), 0 20px 42px color-mix(in srgb, var(--elev-tint) 20%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+  --elev-inset: inset 0 2px 4px color-mix(in srgb, var(--elev-tint) 14%, transparent), inset 0 1px 1px color-mix(in srgb, var(--elev-tint) 10%, transparent), 0 1px 0 rgba(255, 255, 255, 0.72);
+  --elev-inset-active: inset 0 1px 3px color-mix(in srgb, var(--elev-tint) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent), 0 1px 0 rgba(255, 255, 255, 0.78);
+  --elev-press-1: 0 1px 2px color-mix(in srgb, var(--elev-tint) 8%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --elev-press-2: var(--elev-1);
+  --elev-press-3: var(--elev-2);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-mode="android"][data-theme="dark"] {
+    --surf-1: #26242c;
+    --surf-2: #24222a;
+    --surf-3: #2a2832;
+    --surf-4: #2f2d38;
+  }
+  [data-mode="android"][data-theme="light"] {
+    --surf-1: #F3EDF7;
+    --surf-2: #FFFFFF;
+    --surf-3: #F0EAF5;
+    --surf-4: #FFFFFF;
+  }
 }
 /* --- END 003 --- */
 /* --- BEGIN 004 --- */
@@ -409,6 +486,9 @@ svg {
   --ease-spring: cubic-bezier(0.25, 1, 0.35, 1);
   --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
   --glass-blur: blur(24px) saturate(180%);
+  --blur-card: blur(16px) saturate(165%);
+  --blur-bar: blur(26px) saturate(190%);
+  --blur-sheet: blur(28px) saturate(195%);
 }
 
 [data-mode="ios"][data-theme="dark"] {
@@ -448,6 +528,30 @@ svg {
   --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.36);
   --shadow-2: 0 12px 36px rgba(0, 0, 0, 0.54);
   --shadow-nav: 0 10px 30px rgba(0, 0, 0, 0.52);
+
+  /* Depth system (iOS Liquid Glass Dark: glassier surfaces + crisp specular top edge + L3/L4 accent glow) */
+  --surf-1: rgba(44, 44, 46, 0.72);
+  --surf-2: rgba(34, 34, 38, 0.76);
+  --surf-3: rgba(36, 36, 42, 0.72);
+  --surf-4: rgba(32, 32, 36, 0.84);
+  --surf-inset: rgba(18, 18, 22, 0.68);
+
+  --elev-border-1: rgba(255, 255, 255, 0.10);
+  --elev-border-2: rgba(255, 255, 255, 0.14);
+  --elev-border-3: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.20));
+  --elev-border-4: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.22));
+  --elev-border-inset: rgba(255, 255, 255, 0.10);
+
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --elev-2: 0 2px 5px rgba(0, 0, 0, 0.46), 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --elev-3: 0 4px 8px rgba(0, 0, 0, 0.52), 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 26px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --elev-4: 0 8px 16px rgba(0, 0, 0, 0.58), 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 32px color-mix(in srgb, var(--accent) 20%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  --elev-inset: inset 0 2px 6px rgba(0, 0, 0, 0.56), inset 0 1px 1px rgba(0, 0, 0, 0.44), 0 1px 0 rgba(255, 255, 255, 0.08);
+  --elev-inset-active: inset 0 1px 3px rgba(0, 0, 0, 0.40), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.26);
+  --elev-press-1: 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --elev-press-2: var(--elev-1);
+  --elev-press-3: var(--elev-2);
 }
 
 [data-mode="ios"][data-theme="light"] {
@@ -487,6 +591,31 @@ svg {
   --shadow-1: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
   --shadow-2: 0 12px 36px rgba(0, 0, 0, 0.14);
   --shadow-nav: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  /* Depth system (iOS Liquid Glass Light: softer accent-tinted shadows + bright specular edge) */
+  --elev-tint: color-mix(in srgb, var(--accent) 32%, #0F172A);
+  --surf-1: rgba(255, 255, 255, 0.72);
+  --surf-2: rgba(255, 255, 255, 0.78);
+  --surf-3: rgba(255, 255, 255, 0.72);
+  --surf-4: rgba(255, 255, 255, 0.86);
+  --surf-inset: color-mix(in srgb, var(--surface2) 72%, var(--accent) 4%);
+
+  --elev-border-1: rgba(255, 255, 255, 0.62);
+  --elev-border-2: rgba(255, 255, 255, 0.72);
+  --elev-border-3: rgba(255, 255, 255, 0.82);
+  --elev-border-4: rgba(255, 255, 255, 0.86);
+  --elev-border-inset: color-mix(in srgb, var(--elev-tint) 14%, transparent);
+
+  --elev-1: 0 1px 2px color-mix(in srgb, var(--elev-tint) 8%, transparent), 0 4px 12px color-mix(in srgb, var(--elev-tint) 7%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --elev-2: 0 2px 4px color-mix(in srgb, var(--elev-tint) 9%, transparent), 0 10px 26px color-mix(in srgb, var(--elev-tint) 10%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --elev-3: 0 3px 8px color-mix(in srgb, var(--elev-tint) 12%, transparent), 0 14px 32px color-mix(in srgb, var(--elev-tint) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --elev-4: 0 6px 14px color-mix(in srgb, var(--elev-tint) 14%, transparent), 0 22px 46px color-mix(in srgb, var(--elev-tint) 17%, transparent), inset 0 1px 0 #FFFFFF;
+
+  --elev-inset: inset 0 2px 5px color-mix(in srgb, var(--elev-tint) 13%, transparent), inset 0 1px 1px color-mix(in srgb, var(--elev-tint) 9%, transparent), 0 1px 0 rgba(255, 255, 255, 0.85);
+  --elev-inset-active: inset 0 1px 3px color-mix(in srgb, var(--elev-tint) 12%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 6px color-mix(in srgb, var(--elev-tint) 12%, transparent);
+  --elev-press-1: 0 1px 2px color-mix(in srgb, var(--elev-tint) 7%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --elev-press-2: var(--elev-1);
+  --elev-press-3: var(--elev-2);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -503,9 +632,131 @@ svg {
     --glass-sheet-bg: rgba(255, 255, 255, 0.84);
   }
 }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-mode="ios"][data-theme="dark"] {
+    --surf-1: #2C2C2E;
+    --surf-2: #222226;
+    --surf-3: #26262B;
+    --surf-4: #242428;
+  }
+  [data-mode="ios"][data-theme="light"] {
+    --surf-1: #F4F4F8;
+    --surf-2: #FFFFFF;
+    --surf-3: #FFFFFF;
+    --surf-4: #FFFFFF;
+  }
+}
 /* --- END 004 --- */
 /* --- BEGIN 005 --- */
+#app-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 68%, transparent) 36%,
+    color-mix(in srgb, var(--accent) 24%, transparent) 58%,
+    transparent 74%
+  );
+  will-change: transform;
+}
+
+.orb-1 {
+  width: clamp(340px, 56vw, 480px);
+  height: clamp(340px, 56vw, 480px);
+  top: -100px;
+  left: -90px;
+  opacity: 0.44;
+  animation: orbDrift1 34s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: clamp(320px, 52vw, 450px);
+  height: clamp(320px, 52vw, 450px);
+  top: 26%;
+  right: -110px;
+  opacity: 0.40;
+  filter: hue-rotate(40deg);
+  animation: orbDrift2 40s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: clamp(360px, 58vw, 520px);
+  height: clamp(360px, 58vw, 520px);
+  bottom: 4%;
+  left: -120px;
+  opacity: 0.38;
+  filter: hue-rotate(-40deg);
+  animation: orbDrift3 38s ease-in-out infinite alternate;
+}
+
+.orb-4 {
+  width: clamp(300px, 46vw, 420px);
+  height: clamp(300px, 46vw, 420px);
+  bottom: -150px;
+  right: -110px;
+  opacity: 0.34;
+  filter: hue-rotate(160deg);
+  animation: orbDrift4 44s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .orb-1 { opacity: 0.50; }
+[data-theme="light"] .orb-2 { opacity: 0.46; }
+[data-theme="light"] .orb-3 { opacity: 0.44; }
+[data-theme="light"] .orb-4 { opacity: 0.38; }
+
+@keyframes orbDrift1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(34px, 26px, 0) scale(1.06); }
+}
+
+@keyframes orbDrift2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-38px, 30px, 0) scale(1.05); }
+}
+
+@keyframes orbDrift3 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(36px, -28px, 0) scale(1.04); }
+}
+
+@keyframes orbDrift4 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-28px, -32px, 0) scale(1.07); }
+}
+
+[data-orbs="off"] .bg-orb {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-orb {
+    animation: none !important;
+  }
+}
+
+@media print {
+  #app-orbs {
+    display: none !important;
+  }
+}
+
 #app-root {
+  position: relative;
+  z-index: 1;
   min-height: var(--app-h);
   width: 100%;
 }
@@ -514,7 +765,7 @@ svg {
   display: flex;
   min-height: var(--app-h);
   width: 100%;
-  background: var(--bg);
+  background: transparent;
 }
 
 .app-main {
@@ -2274,7 +2525,7 @@ svg {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
-/* Premium Credit-Card Balance Card */
+/* Hero Dashboard Balance Card */
 .bcard-wrap {
   width: 100%;
   display: flex;
@@ -2284,23 +2535,17 @@ svg {
 .bcard {
   position: relative;
   width: 100%;
-  max-width: 440px;
-  aspect-ratio: 1.586 / 1;
-  min-height: 196px;
-  padding: 20px 22px;
-  border-radius: 24px;
+  max-width: 520px;
+  padding: 20px 20px 18px;
+  border-radius: 26px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 18px;
   color: #FFFFFF;
   background: #1B1E28;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.28),
-    0 4px 12px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: var(--elev-3), inset 0 1px 0 rgba(255, 255, 255, 0.36);
   transition: box-shadow 300ms var(--ease-out), border-color 300ms var(--ease-out);
   user-select: none;
   -webkit-user-select: none;
@@ -2314,39 +2559,74 @@ svg {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--accent) 52%, #0B0E18) 0%,
-    color-mix(in srgb, var(--accent) 36%, #111524) 55%,
-    color-mix(in srgb, var(--accent) 68%, #0F1426) 100%
-  );
+  background:
+    radial-gradient(62% 72% at 12% 10%, color-mix(in srgb, var(--accent) 72%, #38BDF8 18%) 0%, transparent 66%),
+    radial-gradient(58% 68% at 92% 16%, color-mix(in srgb, var(--invest) 68%, var(--accent) 22%) 0%, transparent 64%),
+    radial-gradient(64% 64% at 72% 96%, color-mix(in srgb, var(--needs) 58%, var(--accent) 28%) 0%, transparent 68%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 50%, #090D18) 0%,
+      color-mix(in srgb, var(--accent) 34%, #101424) 52%,
+      color-mix(in srgb, var(--accent) 60%, #141930) 100%
+    );
   filter: saturate(1) brightness(1);
   transition: filter 300ms var(--ease-out), opacity 300ms var(--ease-out);
 }
 
-[data-theme="light"] .bcard {
-  box-shadow:
-    0 14px 30px color-mix(in srgb, var(--accent) 26%, rgba(15, 23, 42, 0.22)),
-    0 4px 12px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+[data-theme="light"] .bcard-bg {
+  background:
+    radial-gradient(62% 72% at 12% 10%, color-mix(in srgb, var(--accent) 84%, #60A5FA 16%) 0%, transparent 66%),
+    radial-gradient(58% 68% at 92% 16%, color-mix(in srgb, var(--invest) 64%, var(--accent) 30%) 0%, transparent 64%),
+    radial-gradient(64% 64% at 72% 96%, color-mix(in srgb, var(--needs) 54%, var(--accent) 36%) 0%, transparent 68%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 74%, #0C1224) 0%,
+      color-mix(in srgb, var(--accent) 86%, #14203C) 52%,
+      color-mix(in srgb, var(--accent) 64%, #1C2B4F) 100%
+    );
 }
 
-[data-theme="light"] .bcard-bg {
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--accent) 74%, #0C1224) 0%,
-    color-mix(in srgb, var(--accent) 88%, #15203B) 55%,
-    color-mix(in srgb, var(--accent) 62%, #1E2E52) 100%
+.bcard-arcs {
+  position: absolute;
+  top: -12px;
+  right: -14px;
+  width: 210px;
+  height: 210px;
+  z-index: 0;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.14);
+  transition: opacity 300ms var(--ease-out);
+}
+
+.bcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(132deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 34%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+[data-mode="ios"] .bcard {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+[data-mode="ios"] .bcard::before {
+  background: linear-gradient(132deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.10) 32%,
+    rgba(255, 255, 255, 0.02) 54%,
+    rgba(255, 255, 255, 0.08) 100%
   );
 }
 
 /* Dull state when not synced */
 .bcard.is-dull {
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.22),
-    0 2px 8px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: var(--elev-2), inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 
 .bcard.is-dull .bcard-bg {
@@ -2354,126 +2634,88 @@ svg {
   opacity: 0.78;
 }
 
-.bcard.is-dull .bcard-chip {
-  filter: saturate(0.35);
-  opacity: 0.82;
-}
-
-.bcard::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(125deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.06) 36%,
-    rgba(255, 255, 255, 0) 56%
-  );
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.bcard.is-dull::before {
-  opacity: 0.55;
-}
-
-[data-mode="ios"] .bcard {
-  border-color: rgba(255, 255, 255, 0.32);
-}
-
-[data-mode="ios"] .bcard.is-dull {
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
-[data-mode="ios"] .bcard::before {
-  background: linear-gradient(128deg,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.10) 32%,
-    rgba(255, 255, 255, 0.02) 52%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-}
-
-.bcard::after {
-  content: '';
-  position: absolute;
-  width: 72%;
-  height: 92%;
-  right: -22%;
-  top: -36%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 68%);
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.bcard.is-dull::after {
-  opacity: 0.35;
+.bcard.is-dull::before,
+.bcard.is-dull .bcard-arcs {
+  opacity: 0.45;
 }
 
 .bcard-top,
 .bcard-mid,
-.bcard-foot {
+.bcard-widgets {
   position: relative;
   z-index: 1;
 }
 
 .bcard-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-2);
 }
 
-.bcard-chip {
-  width: 38px;
-  height: 28px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, rgba(255, 240, 198, 0.42) 0%, rgba(226, 200, 138, 0.26) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.bcard-top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bcard-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.bcard-sync {
+  font-size: var(--fs-xs);
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.78);
-  flex-shrink: 0;
-  transition: filter 300ms var(--ease-out), opacity 300ms var(--ease-out);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bcard-top-right {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
-.bcard-nfc {
-  color: rgba(255, 255, 255, 0.82);
+.bcard-eye {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
+  transition: transform var(--press-dur) var(--ease-out), background var(--dur-fade) var(--ease-out);
+}
+
+.bcard-eye:active {
+  transform: translateY(var(--press-y));
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .bcard-mid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
-.bcard-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.8);
-}
-
 .balance-amt {
-  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.45rem);
+  font-size: clamp(1.9rem, 1.45rem + 1.9vw, 2.65rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
   color: #FFFFFF;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2487,46 +2729,120 @@ svg {
 }
 
 .balance-hint {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.82);
   padding: 2px 8px;
   border-radius: var(--r-pill);
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(0, 0, 0, 0.20);
   border: 0.5px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
 }
 
-.bcard-foot {
+/* Bottom 3 info widgets (no money amounts) */
+.bcard-widgets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bcard-w {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.20);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  text-align: center;
+  min-width: 0;
 }
 
-.bcard-brand {
-  font-size: var(--fs-md);
+.bcard-w-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.bcard-w-val {
+  font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-}
-
-.bcard-sync {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
-  text-align: right;
+  color: #FFFFFF;
+  line-height: 1.2;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.bcard-w-sub {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.76);
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bcard-w-muted {
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.64);
+  font-weight: 500;
+}
+
+.bcard-ring-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bcard-ring-num {
+  position: absolute;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.bcard-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.bcard-bar-fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  transition: width 260ms var(--ease-out);
+}
+
+.bcard-flame {
+  color: #FDBA74;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bcard-flame.is-zero {
+  color: rgba(255, 255, 255, 0.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bcard,
   .bcard-bg,
-  .bcard-chip,
+  .bcard-arcs,
   .bcard::before,
-  .bcard::after {
+  .bcard-bar-fill,
+  .bcard-eye {
     transition: none !important;
   }
 }
@@ -2544,19 +2860,22 @@ svg {
 }
 .eye-btn:active { transform: scale(var(--press-scale)); }
 
+/* Account Grid: 2x2 on phone (<720px), 4 in a row on tablet & PC (>=720px) */
 .acc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  align-items: stretch;
 }
 
 .acc-tile {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
-  padding: 14px;
-  border-radius: 18px;
+  gap: 8px;
+  height: 100%;
+  padding: 10px;
+  border-radius: 16px;
   background: var(--surface-tonal);
   border: 1.5px solid color-mix(in srgb, var(--border) 45%, transparent);
   text-align: right;
@@ -2573,10 +2892,10 @@ svg {
 }
 
 .acc-tile-icon {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2584,12 +2903,16 @@ svg {
   background: color-mix(in srgb, var(--ic-color) 18%, var(--surface));
   color: var(--ic-color);
 }
+.acc-tile-icon svg {
+  width: 22px;
+  height: 22px;
+}
 [data-theme="light"] .acc-tile-icon {
   background: color-mix(in srgb, var(--ic-color) 20%, var(--surface));
   color: color-mix(in srgb, var(--ic-color) 78%, #1D1B20);
 }
 [data-mode="ios"] .acc-tile-icon {
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .acc-tile-info {
@@ -2600,13 +2923,13 @@ svg {
   flex-direction: column;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   text-align: right;
 }
 
 .acc-tile-name {
   max-width: 100%;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-2);
   overflow: hidden;
@@ -2616,17 +2939,58 @@ svg {
 
 .acc-tile-bal {
   max-width: 100%;
-  font-size: clamp(1.16rem, 1.06rem + 0.45vw, 1.38rem);
+  font-size: clamp(0.92rem, 0.84rem + 0.35vw, 1.12rem);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.acc-tile-bal.is-long {
+  font-size: clamp(0.8rem, 0.75rem + 0.25vw, 0.98rem);
+}
+.acc-tile-bal.is-xlong {
+  font-size: clamp(0.72rem, 0.7rem + 0.15vw, 0.86rem);
 }
 .acc-tile-bal.amt-neg {
   color: var(--danger);
+}
+
+@media (min-width: 720px) {
+  .acc-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .acc-tile {
+    gap: var(--sp-3);
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .acc-tile-icon {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    border-radius: 16px;
+  }
+  [data-mode="ios"] .acc-tile-icon {
+    border-radius: 14px;
+  }
+  .acc-tile-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .acc-tile-name {
+    font-size: var(--fs-sm);
+  }
+  .acc-tile-bal {
+    font-size: clamp(1rem, 0.92rem + 0.35vw, 1.24rem);
+  }
+  .acc-tile-bal.is-long {
+    font-size: clamp(0.86rem, 0.82rem + 0.2vw, 1.06rem);
+  }
+  .acc-tile-bal.is-xlong {
+    font-size: clamp(0.76rem, 0.74rem + 0.15vw, 0.92rem);
+  }
 }
 
 .period-strip {
@@ -2701,6 +3065,7 @@ svg {
 .overdue-txt { color: var(--danger); font-weight: 600; font-size: var(--fs-xs); }
 
 @media (hover: hover) and (pointer: fine) {
+  .bcard-eye:hover { background: rgba(255, 255, 255, 0.22); }
   .acc-tile:hover { background: var(--surface2); }
   .cat-spend-row:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
   .eye-btn:hover { background: var(--surface2); }
@@ -3660,10 +4025,1384 @@ svg {
   resize: none;
 }
 /* --- END 079 --- */
+/* --- BEGIN 079a --- */
+/* Real Glass Material Tokens (38%–60% opacity, 18px–26px blur, 155%–180% saturate) */
+[data-mode="android"][data-theme="dark"] {
+  --glass-fill: rgba(24, 24, 34, 0.50);
+  --glass-fill-bar: rgba(22, 22, 32, 0.56);
+  --glass-fill-sheet: rgba(20, 20, 30, 0.60);
+  --glass-row-fill: rgba(14, 14, 22, 0.24);
+  --glass-rim-tl: rgba(255, 255, 255, 0.28);
+  --glass-rim-mid: rgba(255, 255, 255, 0.10);
+  --glass-rim-br: rgba(255, 255, 255, 0.04);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 18px color-mix(in srgb, var(--accent) 10%, transparent);
+  --glass-blur-card: blur(18px) saturate(155%);
+  --glass-blur-bar: blur(22px) saturate(165%);
+  --glass-blur-sheet: blur(24px) saturate(170%);
+  --glass-subtext: color-mix(in srgb, var(--text) 76%, var(--text-2));
+}
+
+[data-mode="android"][data-theme="light"] {
+  --glass-fill: rgba(255, 255, 255, 0.48);
+  --glass-fill-bar: rgba(255, 255, 255, 0.54);
+  --glass-fill-sheet: rgba(255, 255, 255, 0.60);
+  --glass-row-fill: rgba(255, 255, 255, 0.26);
+  --glass-rim-tl: rgba(255, 255, 255, 0.88);
+  --glass-rim-mid: rgba(255, 255, 255, 0.42);
+  --glass-rim-br: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.16));
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 18px color-mix(in srgb, var(--accent) 8%, rgba(255, 255, 255, 0.28));
+  --glass-blur-card: blur(18px) saturate(155%);
+  --glass-blur-bar: blur(22px) saturate(165%);
+  --glass-blur-sheet: blur(24px) saturate(170%);
+  --glass-subtext: color-mix(in srgb, var(--text) 72%, var(--text-2));
+}
+
+[data-mode="ios"][data-theme="dark"] {
+  --glass-fill: rgba(22, 24, 34, 0.44);
+  --glass-fill-bar: rgba(20, 22, 32, 0.50);
+  --glass-fill-sheet: rgba(18, 20, 28, 0.56);
+  --glass-row-fill: rgba(12, 14, 22, 0.24);
+  --glass-rim-tl: rgba(255, 255, 255, 0.40);
+  --glass-rim-mid: rgba(255, 255, 255, 0.15);
+  --glass-rim-br: rgba(255, 255, 255, 0.06);
+  --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 22px color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.04));
+  --glass-blur-card: blur(20px) saturate(170%);
+  --glass-blur-bar: blur(25px) saturate(175%);
+  --glass-blur-sheet: blur(26px) saturate(180%);
+  --glass-subtext: color-mix(in srgb, var(--text) 78%, var(--text-2));
+}
+
+[data-mode="ios"][data-theme="light"] {
+  --glass-fill: rgba(255, 255, 255, 0.42);
+  --glass-fill-bar: rgba(255, 255, 255, 0.48);
+  --glass-fill-sheet: rgba(255, 255, 255, 0.56);
+  --glass-row-fill: rgba(255, 255, 255, 0.28);
+  --glass-rim-tl: rgba(255, 255, 255, 0.96);
+  --glass-rim-mid: rgba(255, 255, 255, 0.52);
+  --glass-rim-br: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.22));
+  --glass-inner: inset 0 1px 0 #FFFFFF, inset 0 0 22px rgba(255, 255, 255, 0.36);
+  --glass-blur-card: blur(20px) saturate(170%);
+  --glass-blur-bar: blur(25px) saturate(175%);
+  --glass-blur-sheet: blur(26px) saturate(180%);
+  --glass-subtext: color-mix(in srgb, var(--text) 72%, var(--text-2));
+}
+
+/* Reusable .glass material & card glass surfaces (Home, Analytics, Settings, Planned, Goals) */
+.glass,
+.card,
+.list-group,
+.total-box,
+.plan-card,
+.goal-card,
+.tag-info-card,
+.tx-amount-hero,
+.sub-suggest-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box,
+    linear-gradient(135deg, var(--glass-rim-tl) 0%, var(--glass-rim-mid) 48%, var(--glass-rim-br) 100%) border-box;
+  box-shadow: var(--elev-2), var(--glass-inner);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  backdrop-filter: var(--glass-blur-card);
+}
+
+/* AA contrast reinforcement for secondary text on translucent glass (without raising glass opacity) */
+.card .muted,
+.card .row-sub,
+.card .kpi-label,
+.list-group .muted,
+.list-group .row-sub,
+.total-box .total-label,
+.plan-card .muted,
+.plan-card .row-sub,
+.goal-card .muted,
+.goal-card .row-sub,
+.sheet .muted,
+.sheet .row-sub,
+.dialog .dialog-msg {
+  color: var(--glass-subtext);
+}
+
+/* Hero Balance Card: translucent frosted glass + accent aurora overlay (sync states preserved) */
+.bcard {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(16, 20, 34, 0.28), rgba(16, 20, 34, 0.28)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.08) 100%) border-box;
+  -webkit-backdrop-filter: var(--glass-blur-bar);
+  backdrop-filter: var(--glass-blur-bar);
+  box-shadow: var(--elev-3), inset 0 1px 0 rgba(255, 255, 255, 0.40), inset 0 0 24px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.bcard .bcard-bg {
+  opacity: 0.72;
+}
+
+.bcard.is-dull {
+  background:
+    linear-gradient(rgba(18, 20, 28, 0.40), rgba(18, 20, 28, 0.40)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%) border-box;
+  box-shadow: var(--elev-2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.bcard.is-dull .bcard-bg {
+  filter: saturate(0.32) brightness(0.72);
+  opacity: 0.56;
+}
+
+.bcard-w {
+  background: rgba(8, 10, 18, 0.28);
+}
+
+/* List rows inside cards: NO individual blur, faint inner fill for AA legibility */
+.list-group .list-row {
+  background: var(--glass-row-fill);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.list-row:not(:first-child) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--elev-border-1) 60%, transparent);
+}
+
+.acc-tile,
+.catpick-group,
+.kpi-box {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    border-color var(--dur-fade) var(--ease-out);
+}
+
+.acc-tile.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.chip,
+.txf-chip,
+.catpick-recent-chip {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    border-color var(--dur-fade) var(--ease-out);
+}
+
+.txf-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--elev-inset-active);
+}
+
+.chip.is-active,
+.catpick-recent-chip.is-selected {
+  background: var(--accent-container);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  box-shadow: var(--elev-inset-active);
+}
+
+.item-icon,
+.acc-tile-icon {
+  box-shadow: var(--elev-1);
+}
+
+.seg {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+}
+
+.seg-thumb {
+  box-shadow: var(--elev-inset-active);
+}
+
+/* Buttons & FAB */
+.btn-primary,
+.btn-tonal,
+.btn-danger,
+.nav-add-btn {
+  box-shadow: var(--elev-2);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    opacity var(--dur-fade) var(--ease-out);
+}
+
+.btn-primary {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.btn-tonal,
+.btn-danger {
+  border: 1px solid var(--elev-border-1);
+}
+
+.eye-btn,
+.cal-nav-btn,
+.numpad-key,
+.icon-cell,
+.day-pill {
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out);
+}
+
+.btn-primary:active,
+.btn-tonal:active,
+.btn-danger:active,
+.nav-add-btn:active,
+.tx-amount-hero:active {
+  box-shadow: var(--elev-press-2);
+  transform: translateY(var(--press-y));
+}
+
+.acc-tile:active,
+.chip:active,
+.catpick-recent-chip:active,
+.eye-btn:active,
+.cal-nav-btn:active,
+.numpad-key:active,
+.icon-cell:active,
+.day-pill:active {
+  box-shadow: var(--elev-press-1);
+  transform: translateY(var(--press-y));
+}
+
+.txf-chip-btn:active,
+.txf-chip-x:active {
+  transform: translateY(var(--press-y));
+}
+
+.app-fab {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: var(--elev-3);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    opacity var(--dur-fade) var(--ease-out);
+}
+
+.app-fab:active {
+  box-shadow: var(--elev-press-3);
+  transform: translateY(var(--press-y));
+}
+
+[data-layout="compact"] .app-fab.nav-hidden:active {
+  box-shadow: var(--elev-press-3);
+  transform: translateY(calc(72px + var(--press-y)));
+}
+
+/* Inputs & search fields */
+.input,
+.field-btn,
+.tx-note-input,
+.icon-pick-btn,
+.report-pre,
+.setup-code-box {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+  transition: border-color var(--dur-fade) var(--ease-out), box-shadow var(--dur-fade) var(--ease-out);
+}
+
+.input:focus,
+.tx-note-input:focus,
+.field-btn:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--elev-inset), 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Bottom bar & scrolled sticky header: floating real glass (strong blur) */
+.app-header:not(.is-scrolled) {
+  background: transparent;
+  box-shadow: none;
+  border-bottom-color: transparent;
+}
+
+.app-header.is-scrolled {
+  background: var(--glass-fill-bar);
+  -webkit-backdrop-filter: var(--glass-blur-bar);
+  backdrop-filter: var(--glass-blur-bar);
+  border-bottom: 1px solid var(--glass-rim-mid);
+  box-shadow: var(--elev-1), inset 0 -1px 0 var(--glass-rim-br);
+}
+
+[data-layout="compact"] .app-nav {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--glass-fill-bar), var(--glass-fill-bar)) padding-box,
+    linear-gradient(135deg, var(--glass-rim-tl) 0%, var(--glass-rim-mid) 48%, var(--glass-rim-br) 100%) border-box;
+  -webkit-backdrop-filter: var(--glass-blur-bar);
+  backdrop-filter: var(--glass-blur-bar);
+  box-shadow: var(--elev-3), var(--glass-inner);
+}
+
+[data-layout="medium"] .app-nav,
+[data-layout="expanded"] .app-nav {
+  background: var(--glass-fill-bar);
+  -webkit-backdrop-filter: var(--glass-blur-bar);
+  backdrop-filter: var(--glass-blur-bar);
+  border-right: 1px solid var(--glass-rim-mid);
+  box-shadow: var(--elev-2);
+}
+
+/* Bottom sheets, dialogs, dropdown menus, drawer & toasts: strongest glass blur */
+.sheet,
+.dialog,
+.drawer-panel,
+.toast {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--glass-fill-sheet), var(--glass-fill-sheet)) padding-box,
+    linear-gradient(135deg, var(--glass-rim-tl) 0%, var(--glass-rim-mid) 48%, var(--glass-rim-br) 100%) border-box;
+  -webkit-backdrop-filter: var(--glass-blur-sheet);
+  backdrop-filter: var(--glass-blur-sheet);
+  box-shadow: var(--elev-4), var(--glass-inner);
+}
+
+.sheet {
+  border-bottom: 0;
+}
+
+[data-layout="medium"] .sheet,
+[data-layout="expanded"] .sheet {
+  border-bottom: 1px solid transparent;
+}
+
+/* Solid-color fallback when backdrop-filter is not supported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme="dark"] {
+    --glass-fill: var(--surface);
+    --glass-fill-bar: var(--surface-tonal);
+    --glass-fill-sheet: var(--surface-tonal);
+    --glass-row-fill: transparent;
+  }
+  [data-theme="light"] {
+    --glass-fill: var(--surface);
+    --glass-fill-bar: var(--surface);
+    --glass-fill-sheet: var(--surface);
+    --glass-row-fill: transparent;
+  }
+  .glass,
+  .card,
+  .list-group,
+  .total-box,
+  .plan-card,
+  .goal-card,
+  .tag-info-card,
+  .tx-amount-hero,
+  .sub-suggest-card,
+  .bcard,
+  .app-header.is-scrolled,
+  .app-nav,
+  .sheet,
+  .dialog,
+  .drawer-panel,
+  .toast {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bcard {
+    background: #1B1E28;
+  }
+  .bcard .bcard-bg {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:active,
+  .btn-tonal:active,
+  .btn-danger:active,
+  .nav-add-btn:active,
+  .tx-amount-hero:active,
+  .acc-tile:active,
+  .chip:active,
+  .catpick-recent-chip:active,
+  .eye-btn:active,
+  .cal-nav-btn:active,
+  .numpad-key:active,
+  .icon-cell:active,
+  .day-pill:active,
+  .txf-chip-btn:active,
+  .txf-chip-x:active,
+  .app-fab:active {
+    transform: none;
+  }
+}
+/* --- END 079a --- */
+/* --- BEGIN 079b --- */
+/* Step 4: Depth for Numbers & Graphs */
+
+/* Key numbers: crisp layered shadow + faint highlight; gentle glow in dark mode */
+[data-theme="light"] .acc-tile-bal,
+[data-theme="light"] .total-val,
+[data-theme="light"] .score-num,
+[data-theme="light"] .kpi-val,
+[data-theme="light"] .tx-amount-num,
+[data-theme="light"] .numpad-value,
+[data-theme="light"] .result-total {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 6px color-mix(in srgb, var(--elev-tint, #0F172A) 14%, transparent);
+}
+
+[data-theme="dark"] .acc-tile-bal,
+[data-theme="dark"] .total-val,
+[data-theme="dark"] .score-num,
+[data-theme="dark"] .kpi-val,
+[data-theme="dark"] .tx-amount-num,
+[data-theme="dark"] .numpad-value,
+[data-theme="dark"] .result-total {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.62),
+    0 0 12px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.balance-amt {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.36),
+    0 0 18px color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.16));
+}
+
+[data-theme="dark"] .balance-amt {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.52),
+    0 0 22px color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.22));
+}
+
+/* Inset chart plate (content-box preserves exact fixed SVG heights from Bug 4) */
+.chart-box,
+.cat-chart-wrap {
+  box-sizing: content-box;
+  width: auto;
+  padding: 10px 8px 6px;
+  border-radius: 16px;
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+[data-theme="dark"] .chart-box,
+[data-theme="dark"] .cat-chart-wrap {
+  background: rgba(10, 10, 16, 0.42);
+}
+
+[data-theme="light"] .chart-box,
+[data-theme="light"] .cat-chart-wrap {
+  background: color-mix(in srgb, var(--accent) 5%, rgba(15, 23, 42, 0.04));
+}
+
+/* SVG lines, dots, bars & slices depth */
+.chart-line-path {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.24));
+}
+
+[data-theme="dark"] .chart-line-path {
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.52));
+}
+
+.chart-dot {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+
+.chart-bar {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.20));
+}
+
+[data-theme="dark"] .chart-bar {
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.48));
+}
+
+.chart-slice {
+  stroke: rgba(255, 255, 255, 0.30);
+  stroke-width: 0.75;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.24));
+}
+
+/* Chart tooltips: highest-level (Level 4) glass material */
+.chart-tooltip {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--glass-fill-sheet), var(--glass-fill-sheet)) padding-box,
+    linear-gradient(135deg, var(--glass-rim-tl) 0%, var(--glass-rim-mid) 48%, var(--glass-rim-br) 100%) border-box;
+  -webkit-backdrop-filter: var(--glass-blur-sheet);
+  backdrop-filter: var(--glass-blur-sheet);
+  box-shadow: var(--elev-4), var(--glass-inner);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .chart-tooltip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Progress bars & meters: recessed track + glossy raised fill with soft glow */
+.meter,
+.loan-progress {
+  background: var(--surf-inset);
+  border: 0.5px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.meter-fill,
+.loan-progress-fill {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(0, 0, 0, 0.14) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 6px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.meter-fill.meter-green {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 10px color-mix(in srgb, var(--income) 42%, transparent);
+}
+
+.meter-fill.meter-yellow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 10px color-mix(in srgb, var(--warning) 42%, transparent);
+}
+
+.meter-fill.meter-red {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 10px color-mix(in srgb, var(--danger) 42%, transparent);
+}
+
+/* Hero Balance Card progress ring & budget bar depth */
+.bcard-ring-wrap {
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.bcard-ring-wrap svg {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.22));
+}
+
+.bcard-bar {
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.bcard-bar-fill {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 8px rgba(255, 255, 255, 0.30);
+}
+/* --- END 079b --- */
+/* --- BEGIN 079c --- */
+/* Step 5: Depth for Toggles, Filters, Navigation & FAB */
+:root {
+  --fab-press-y: 2px;
+}
+
+/* 1. Capsule Toggles: inset track, raised glass active pill with bright top edge & accent glow, 160ms slide */
+[data-mode] .seg {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+[data-mode] .seg-thumb {
+  transition: transform 160ms var(--ease-spring);
+  border: 0.5px solid rgba(255, 255, 255, 0.28);
+}
+
+[data-mode][data-theme="dark"] .seg-thumb {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.14)) 0%,
+    color-mix(in srgb, var(--accent) 22%, rgba(26, 28, 40, 0.78)) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 0 16px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-mode][data-theme="light"] .seg-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.80)) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 #FFFFFF,
+    0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+[data-mode="ios"][data-theme="dark"] .seg-thumb {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 30%, rgba(120, 122, 134, 0.62)) 0%,
+    color-mix(in srgb, var(--accent) 18%, rgba(76, 78, 90, 0.72)) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+[data-mode] .seg-btn {
+  background: transparent;
+  box-shadow: none;
+  transition: color 160ms var(--ease-out), transform var(--press-dur) var(--ease-out);
+}
+
+[data-mode] .seg-btn.is-active {
+  color: var(--text);
+  font-weight: 700;
+}
+
+[data-mode="android"] .seg-btn.is-active {
+  color: var(--accent);
+}
+
+[data-mode] .seg-btn:active {
+  transform: translateY(var(--press-y));
+}
+
+/* 2. Filter options: raised Level 1 chips & dropdown triggers; active filter = raised pill with accent glow; search = inset */
+.field-btn,
+.icon-pick-btn {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    border-color var(--dur-fade) var(--ease-out);
+}
+
+.field-btn:active,
+.icon-pick-btn:active {
+  box-shadow: var(--elev-press-1);
+  transform: translateY(var(--press-y));
+}
+
+.chip,
+.txf-chip {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+}
+
+.txf-chip.is-active {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 88%, #FFFFFF 12%) 0%,
+    var(--accent) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--on-accent);
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 16px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.chip.is-active,
+.catpick-recent-chip.is-selected {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 26%, var(--surface)) 0%,
+    var(--accent-container) 100%
+  );
+  border-color: color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.24));
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.txf-chip.is-active:active,
+.chip.is-active:active {
+  box-shadow: var(--elev-press-2);
+}
+
+/* Search inputs stay recessed (inset) */
+.search-box .input {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+/* Dropdown menu items inside glass sheets: crisp hover, pressed & raised selected pill */
+.dd-item {
+  border: 1px solid transparent;
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out);
+}
+
+.dd-item.is-selected {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 24%, var(--surface)) 0%,
+    var(--accent-container) 100%
+  );
+  border-color: color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.20));
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.dd-item:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+/* 3. Bottom navigation items: icon shadow, raised glass active pill with accent glow & slightly larger icon, lowered on press */
+.nav-item {
+  opacity: 0.76;
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    opacity 160ms var(--ease-out),
+    background 160ms var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.nav-item.is-active {
+  opacity: 1;
+}
+
+.nav-icon-pill svg {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+  transition: transform 160ms var(--ease-spring), filter 160ms var(--ease-out);
+}
+
+[data-theme="dark"] .nav-icon-pill svg {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.52));
+}
+
+.nav-item.is-active .nav-icon-pill svg {
+  transform: scale(1.12);
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, 0.28)));
+}
+
+/* Raised glass active pill on compact & medium (Android uses .nav-icon-pill; iOS & expanded use .nav-item) */
+[data-mode="android"]:not([data-layout="expanded"]) .nav-item.is-active .nav-icon-pill {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.16)) 0%,
+    var(--accent-container) 100%
+  );
+  border: 0.5px solid color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.30));
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 0 16px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-mode="ios"] .nav-item.is-active,
+[data-mode="android"][data-layout="expanded"] .nav-item.is-active {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.22)) 0%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 100%
+  );
+  border: 0.5px solid color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.38));
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    0 0 16px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+[data-mode="ios"][data-theme="light"] .nav-item.is-active,
+[data-mode="android"][data-theme="light"]:not([data-layout="expanded"]) .nav-item.is-active .nav-icon-pill {
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    0 0 14px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.nav-item:active {
+  transform: translateY(var(--press-y));
+}
+
+[data-mode="android"]:not([data-layout="expanded"]) .nav-item.is-active:active .nav-icon-pill,
+[data-mode="ios"] .nav-item.is-active:active,
+[data-mode="android"][data-layout="expanded"] .nav-item.is-active:active {
+  box-shadow: var(--elev-press-2);
+}
+
+/* 4. FAB: large, accent gradient, glossy top highlight, high layered shadow + colored glow, drops 2px on press */
+[data-mode] .app-fab {
+  width: 62px;
+  height: 62px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 78%, #FFFFFF 22%) 0%,
+    var(--accent) 48%,
+    color-mix(in srgb, var(--accent) 76%, #090D18 24%) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.28),
+    0 16px 34px color-mix(in srgb, var(--accent) 42%, rgba(0, 0, 0, 0.34)),
+    0 0 28px color-mix(in srgb, var(--accent) 44%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18);
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out),
+    opacity var(--dur-fade) var(--ease-out);
+}
+
+[data-mode] .app-fab svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+}
+
+[data-mode] .app-fab:active {
+  transform: translateY(var(--fab-press-y));
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.26),
+    0 8px 18px color-mix(in srgb, var(--accent) 34%, rgba(0, 0, 0, 0.28)),
+    0 0 16px color-mix(in srgb, var(--accent) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+[data-mode][data-layout="compact"] .app-fab.nav-hidden:active {
+  transform: translateY(calc(72px + var(--fab-press-y)));
+}
+
+/* 5. Consistent pressed state (1px down, 120ms) & reduced motion safety */
+.btn:active {
+  transform: translateY(var(--press-y));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .field-btn:hover,
+  .icon-pick-btn:hover {
+    border-color: color-mix(in srgb, var(--accent) 38%, var(--elev-border-1));
+  }
+  .dd-item:not(.is-selected):hover {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    box-shadow: var(--elev-press-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fab-press-y: 0px;
+  }
+  [data-mode] .seg-thumb,
+  .nav-icon-pill svg {
+    transition: none !important;
+  }
+  .nav-item:active,
+  .btn:active,
+  .field-btn:active,
+  .icon-pick-btn:active,
+  .dd-item:active,
+  [data-mode] .seg-btn:active,
+  [data-mode] .app-fab:active {
+    transform: none !important;
+  }
+  [data-mode][data-layout="compact"] .app-fab.nav-hidden:active {
+    transform: translateY(72px) !important;
+  }
+}
+/* --- END 079c --- */
+/* --- BEGIN 079d --- */
+/* Step 6: Sweep the Rest (Depth for all remaining flat elements; no blur on list rows) */
+
+/* Header buttons & drill-back */
+.header-icon-btn,
+.header-back-btn,
+.drill-back {
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out);
+}
+
+.header-icon-btn:active,
+.header-back-btn:active,
+.drill-back:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+/* List rows, Settings rows, Budget rows, Category rows & Drawer items (no blur on rows) */
+.list-row.is-clickable,
+.budget-row,
+.cat-spend-row,
+.menu-item {
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out);
+}
+
+.list-row.is-clickable:active,
+.budget-row:active,
+.cat-spend-row:active,
+.menu-item:active {
+  transform: translateY(var(--press-y));
+}
+
+/* Etched / recessed two-tone dividers */
+.list-row:not(:last-child)::after,
+.budget-row:not(:last-child)::after {
+  background: color-mix(in srgb, var(--border) 62%, rgba(0, 0, 0, 0.24));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .list-row:not(:last-child)::after,
+[data-theme="light"] .budget-row:not(:last-child)::after {
+  background: color-mix(in srgb, var(--elev-tint, #0F172A) 12%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.plan-actions,
+.sub-actions,
+.note-lines-box,
+.note-item-list,
+.mrep-top-cats {
+  border-top-color: color-mix(in srgb, var(--border) 55%, rgba(0, 0, 0, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .plan-actions,
+[data-theme="light"] .sub-actions,
+[data-theme="light"] .note-lines-box,
+[data-theme="light"] .note-item-list,
+[data-theme="light"] .mrep-top-cats {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Settings Switches / Toggles: inset track + raised Level 1 thumb */
+[data-mode] .switch-track {
+  box-shadow: var(--elev-inset);
+}
+
+[data-mode] .switch[aria-checked="true"] .switch-track {
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.28),
+    0 0 12px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-mode="ios"] .switch[aria-checked="true"] .switch-track {
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.24),
+    0 0 12px color-mix(in srgb, var(--ios-switch-on) 36%, transparent);
+}
+
+[data-mode] .switch-thumb {
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.30),
+    0 1px 2px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Icon containers & color dots: Raised Level 1 with top specular edge */
+.item-icon,
+.acc-tile-icon,
+.catpick-recent-ic {
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+[data-theme="light"] .item-icon,
+[data-theme="light"] .acc-tile-icon,
+[data-theme="light"] .catpick-recent-ic {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.item-icon svg,
+.acc-tile-icon svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16));
+}
+
+.cat-dot,
+.legend-dot {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.50);
+}
+
+/* Balance Card inner widgets, hint pill & flame glow */
+.bcard-w {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.balance-hint {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.bcard-eye {
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.bcard-flame:not(.is-zero) svg {
+  filter: drop-shadow(0 0 6px rgba(253, 186, 116, 0.65));
+}
+
+/* Add Transaction chips & itemized notes */
+.tx-suggest-chip {
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 0 12px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.tx-suggest-chip:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+.note-line-amt {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.note-line-del {
+  background: var(--surf-1);
+  border: 1px solid var(--elev-border-1);
+  box-shadow: var(--elev-1);
+  transition: transform var(--press-dur) var(--ease-out), box-shadow var(--press-dur) var(--ease-out);
+}
+
+.note-line-del:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+/* Collapsible Category Picker: L1 closed -> L2 open, inset sublist well, raised selected option */
+.catpick-group.is-open {
+  box-shadow:
+    var(--elev-2),
+    0 0 16px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.catpick-sublist {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+[data-theme="dark"] .catpick-sublist {
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.42);
+}
+
+.catpick-sub {
+  transition:
+    transform var(--press-dur) var(--ease-out),
+    background var(--dur-fade) var(--ease-out),
+    box-shadow var(--press-dur) var(--ease-out);
+}
+
+.catpick-sub.is-selected {
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.22));
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 12px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.catpick-sub:active,
+.catpick-head:active {
+  transform: translateY(var(--press-y));
+}
+
+/* Numpad keys: tactile top-lit Raised Level 1 keycaps */
+.numpad-key {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface2) 88%, #FFFFFF 12%) 0%,
+    var(--surface2) 100%
+  );
+  border: 1px solid var(--elev-border-1);
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="light"] .numpad-key {
+  background: linear-gradient(180deg, #FFFFFF 0%, color-mix(in srgb, var(--surface-tonal) 85%, #FFFFFF) 100%);
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 #FFFFFF;
+}
+
+.numpad-key.is-fn {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 92%, #FFFFFF 8%) 0%,
+    var(--surface-tonal) 100%
+  );
+}
+
+.numpad-key:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+/* Sheet drag handle: inset recessed grip */
+.sheet-handle {
+  background: color-mix(in srgb, var(--text-2) 48%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* Badges: Raised Level 1 glossy micro-pills */
+.chip-review,
+.chip-n,
+.chip-w,
+.chip-i,
+.repeat-badge,
+.loan-dir,
+.goal-pct-badge,
+.menu-badge,
+.budget-status-warn,
+.budget-status-over {
+  border: 0.5px solid color-mix(in srgb, currentColor 28%, rgba(255, 255, 255, 0.22));
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="light"] .chip-review,
+[data-theme="light"] .chip-n,
+[data-theme="light"] .chip-w,
+[data-theme="light"] .chip-i,
+[data-theme="light"] .repeat-badge,
+[data-theme="light"] .loan-dir,
+[data-theme="light"] .goal-pct-badge,
+[data-theme="light"] .menu-badge,
+[data-theme="light"] .budget-status-warn,
+[data-theme="light"] .budget-status-over {
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* Settled Loans toggle: Level 2 glass matching surrounding cards */
+.collapse-toggle {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box,
+    linear-gradient(135deg, var(--glass-rim-tl) 0%, var(--glass-rim-mid) 48%, var(--glass-rim-br) 100%) border-box;
+  box-shadow: var(--elev-2), var(--glass-inner);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  backdrop-filter: var(--glass-blur-card);
+  transition: transform var(--press-dur) var(--ease-out), box-shadow var(--press-dur) var(--ease-out);
+}
+
+.collapse-toggle:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-2);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .collapse-toggle {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Shopping checkboxes: inset unchecked, raised + accent glow checked */
+.shop-check-box {
+  background: var(--surf-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.shop-item.is-checked .shop-check-box {
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 10px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* What-if Simulator range slider: inset track + raised glowing thumb */
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.sim-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--surf-inset);
+  border: 0.5px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #FFFFFF 18%) 0%, var(--accent) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow:
+    var(--elev-2),
+    0 0 12px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60);
+}
+
+.sim-slider::-moz-range-track {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--surf-inset);
+  border: 0.5px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.sim-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #FFFFFF 18%) 0%, var(--accent) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+  box-shadow:
+    var(--elev-2),
+    0 0 12px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60);
+}
+
+/* Banners: Raised Level 1 tinted alert surfaces */
+.banner {
+  border: 1px solid color-mix(in srgb, currentColor 22%, var(--elev-border-1));
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Settings Color Picker swatches, shades, dots & preview wells */
+.swatch-btn,
+.shade-btn,
+.palette-swatch,
+.color-dot {
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  transition: transform var(--press-dur) var(--ease-out), box-shadow var(--press-dur) var(--ease-out);
+}
+
+.swatch-btn:active,
+.shade-btn:active,
+.palette-swatch:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+.cp-preview,
+.conflict-box {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+/* Cloud Sync status LED dot */
+.sync-dot {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.30);
+}
+
+.sync-dot-ok { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 0 8px color-mix(in srgb, var(--income) 70%, transparent); }
+.sync-dot-busy { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); }
+.sync-dot-off { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 0 8px color-mix(in srgb, var(--warning) 70%, transparent); }
+.sync-dot-err { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 0 8px color-mix(in srgb, var(--danger) 70%, transparent); }
+
+/* Calendar days & range readout */
+.cal-range-info {
+  background: var(--surf-inset);
+  border: 1px solid var(--elev-border-inset);
+  box-shadow: var(--elev-inset);
+}
+
+.cal-day {
+  transition: transform var(--press-dur) var(--ease-out), box-shadow var(--press-dur) var(--ease-out), background var(--dur-fade) var(--ease-out);
+}
+
+.cal-day.is-in-range {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.cal-day.is-selected {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, #FFFFFF 16%) 0%, var(--accent) 100%);
+  border: 0.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 12px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+.cal-day:active {
+  transform: translateY(var(--press-y));
+  box-shadow: var(--elev-press-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-icon-btn:active,
+  .header-back-btn:active,
+  .drill-back:active,
+  .list-row.is-clickable:active,
+  .budget-row:active,
+  .cat-spend-row:active,
+  .menu-item:active,
+  .tx-suggest-chip:active,
+  .note-line-del:active,
+  .catpick-sub:active,
+  .catpick-head:active,
+  .numpad-key:active,
+  .collapse-toggle:active,
+  .swatch-btn:active,
+  .shade-btn:active,
+  .palette-swatch:active,
+  .cal-day:active {
+    transform: none !important;
+  }
+}
+/* --- END 079d --- */
   </style>
 </head>
 <body>
   <!-- --- BEGIN 008 --- -->
+<div id="app-orbs" aria-hidden="true">
+  <span class="bg-orb orb-1"></span>
+  <span class="bg-orb orb-2"></span>
+  <span class="bg-orb orb-3"></span>
+  <span class="bg-orb orb-4"></span>
+</div>
 <div id="app-root"></div>
 <div id="overlay-root"></div>
 <div id="toast-root" aria-live="polite" aria-atomic="true"></div>
@@ -4597,7 +6336,8 @@ svg {
       theme: 'system',
       accent: { light: null, dark: null },
       background: { light: null, dark: null },
-      haptics: true
+      haptics: true,
+      orbs: true
     };
   }
 
@@ -4615,6 +6355,9 @@ svg {
       if (HEX.test(raw.background.dark)) d.background.dark = raw.background.dark;
     }
     d.haptics = raw.haptics !== false;
+    d.orbs = typeof raw.orbs === 'boolean'
+      ? raw.orbs
+      : (typeof raw.pattern === 'boolean' ? raw.pattern : true);
     return d;
   }
 
@@ -4656,6 +6399,7 @@ svg {
     root.setAttribute('data-mode', mode);
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-layout', currentLayout);
+    root.setAttribute('data-orbs', cfg.orbs ? 'on' : 'off');
 
     var customAccent = cfg.accent[theme];
     var customBg = cfg.background[theme];
@@ -4713,7 +6457,8 @@ svg {
       theme: cfg.theme,
       accent: { light: cfg.accent.light, dark: cfg.accent.dark },
       background: { light: cfg.background.light, dark: cfg.background.dark },
-      haptics: cfg.haptics
+      haptics: cfg.haptics,
+      orbs: cfg.orbs
     };
   }
 
@@ -4735,6 +6480,7 @@ svg {
       if ('uiMode' in patch) merged.uiMode = patch.uiMode;
       if ('theme' in patch) merged.theme = patch.theme;
       if ('haptics' in patch) merged.haptics = patch.haptics;
+      if ('orbs' in patch) merged.orbs = patch.orbs;
       if (patch.accent) merged.accent = Object.assign(merged.accent, patch.accent);
       if (patch.background) merged.background = Object.assign(merged.background, patch.background);
       cfg = sanitize(merged);
@@ -7117,6 +8863,19 @@ svg {
               }
             });
           }
+        }),
+        Wallet.ui.row({
+          icon: 'sparkle',
+          iconColor: curAccent || defaults.accent,
+          title: 'Background orbs',
+          subtitle: 'Soft drifting color orbs behind translucent glass',
+          toggle: {
+            checked: cfg.orbs,
+            onChange: function (on) {
+              Wallet.device.update({ orbs: on });
+              if (Wallet.haptics) Wallet.haptics.select();
+            }
+          }
         })
       );
 
@@ -7156,7 +8915,7 @@ svg {
         onClick: function () {
           Wallet.ui.confirm({
             title: 'Reset appearance?',
-            message: 'Restore default UI mode, theme, accent, background, and haptics on this device.',
+            message: 'Restore default UI mode, theme, accent, background, orbs, and haptics on this device.',
             confirmLabel: 'Reset'
           }).then(function (ok) {
             if (!ok) return;
@@ -10013,6 +11772,7 @@ svg {
   var activeAmtEl = null;
   var activeHintEl = null;
   var activeSyncEl = null;
+  var activeWidgetsEl = null;
   var activeTotal = 0;
 
   var PERIODS = [
@@ -10026,37 +11786,162 @@ svg {
     { id: 'all', label: 'All' }
   ];
 
-  function makeCardSVG(w, h, vb, paths) {
+  function makeArcsSVG() {
     var svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('width', String(w));
-    svg.setAttribute('height', String(h));
-    svg.setAttribute('viewBox', vb);
+    svg.setAttribute('class', 'bcard-arcs');
+    svg.setAttribute('viewBox', '0 0 200 200');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.6');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('stroke-width', '1.1');
     svg.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < paths.length; i++) {
-      var p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', paths[i]);
-      svg.appendChild(p);
+    [46, 78, 110, 142].forEach(function (r) {
+      var c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', '168');
+      c.setAttribute('cy', '32');
+      c.setAttribute('r', String(r));
+      svg.appendChild(c);
+    });
+    return svg;
+  }
+
+  function makeHealthRingSVG(score, color) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '36');
+    svg.setAttribute('height', '36');
+    svg.setAttribute('viewBox', '0 0 36 36');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var r = 14;
+    var circ = 2 * Math.PI * r;
+    var bg = document.createElementNS(SVG_NS, 'circle');
+    bg.setAttribute('cx', '18');
+    bg.setAttribute('cy', '18');
+    bg.setAttribute('r', String(r));
+    bg.setAttribute('fill', 'none');
+    bg.setAttribute('stroke', 'rgba(255,255,255,0.20)');
+    bg.setAttribute('stroke-width', '3');
+    svg.appendChild(bg);
+
+    if (score != null) {
+      var pct = Wallet.clamp(Number(score) || 0, 0, 100);
+      var fg = document.createElementNS(SVG_NS, 'circle');
+      fg.setAttribute('cx', '18');
+      fg.setAttribute('cy', '18');
+      fg.setAttribute('r', String(r));
+      fg.setAttribute('fill', 'none');
+      fg.setAttribute('stroke', color || '#86EFAC');
+      fg.setAttribute('stroke-width', '3');
+      fg.setAttribute('stroke-linecap', 'round');
+      fg.setAttribute('stroke-dasharray', circ.toFixed(2));
+      fg.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(2));
+      fg.setAttribute('transform', 'rotate(-90 18 18)');
+      svg.appendChild(fg);
     }
     return svg;
   }
 
-  function makeCardChipSVG() {
-    return makeCardSVG(30, 20, '0 0 30 20', [
-      'M1 7h9M1 13h9M20 7h9M20 13h9M10 1v18M20 1v18M10 10h10'
-    ]);
+  function calcDailyLogStreak(data) {
+    var txs = (data && Array.isArray(data.transactions)) ? data.transactions : [];
+    var daysSet = Object.create(null);
+    for (var i = 0; i < txs.length; i++) {
+      var tx = txs[i];
+      if (!tx || !tx.date) continue;
+      daysSet[String(tx.date).slice(0, 10)] = true;
+    }
+    var now = new Date();
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!daysSet[Wallet.toISO(cursor)]) {
+      cursor.setDate(cursor.getDate() - 1);
+      if (!daysSet[Wallet.toISO(cursor)]) return 0;
+    }
+    var streak = 0;
+    while (daysSet[Wallet.toISO(cursor)] && streak < 3650) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
   }
 
-  function makeContactlessSVG() {
-    return makeCardSVG(22, 22, '0 0 24 24', [
-      'M8.5 9.5a4 4 0 0 1 0 5',
-      'M11.8 7a7.5 7.5 0 0 1 0 10',
-      'M15.2 4.5a11 11 0 0 1 0 15'
-    ]);
+  function paintBalanceWidgets(data) {
+    if (!activeWidgetsEl || !data) return;
+    Wallet.clear(activeWidgetsEl);
+
+    var eng = Wallet.analyticsEngine;
+    var now = new Date();
+    var curYM = Wallet.toISO(now).slice(0, 7);
+
+    var hs = eng && typeof eng.healthScoreFor === 'function'
+      ? eng.healthScoreFor(data, curYM)
+      : { hasData: false, score: null, label: null };
+    var hasScore = hs && hs.score != null;
+    var ringColor = !hasScore ? null
+      : (hs.score >= 80 ? '#86EFAC' : (hs.score >= 60 ? '#7DD3FC' : (hs.score >= 40 ? '#FDE047' : '#FDA4AF')));
+
+    var healthWidget = el('div', { className: 'bcard-w' },
+      el('div', { className: 'bcard-ring-wrap' },
+        makeHealthRingSVG(hasScore ? hs.score : null, ringColor),
+        el('span', { className: 'bcard-ring-num tnum', text: hasScore ? String(hs.score) : '\u2014' })
+      ),
+      el('span', { className: 'bcard-w-title', text: 'Health' }),
+      !hasScore ? el('span', { className: 'bcard-w-muted', text: 'No data' }) : null
+    );
+
+    var paces = eng && typeof eng.budgetPace === 'function' ? eng.budgetPace(data, curYM) : [];
+    var budgetWidget;
+    if (!paces.length) {
+      budgetWidget = el('div', { className: 'bcard-w' },
+        el('span', { className: 'bcard-w-title', text: 'Budget' }),
+        el('span', { className: 'bcard-w-muted', text: 'No budget' })
+      );
+    } else {
+      var totLim = 0, totSpent = 0;
+      for (var i = 0; i < paces.length; i++) {
+        totLim += Number(paces[i].limit) || 0;
+        totSpent += Number(paces[i].spent) || 0;
+      }
+      var pct = totLim > 0 ? Math.round((totSpent / totLim) * 100) : 0;
+      var barCol = pct >= 100 ? '#FDA4AF' : (pct >= 80 ? '#FDE047' : '#86EFAC');
+      var daysInMo = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      var daysLeft = Math.max(0, daysInMo - now.getDate());
+      budgetWidget = el('div', { className: 'bcard-w' },
+        el('span', { className: 'bcard-w-title', text: 'Budget' }),
+        el('span', { className: 'bcard-w-val tnum', text: pct + '% used' }),
+        el('div', { className: 'bcard-bar' },
+          el('div', { className: 'bcard-bar-fill', style: { width: Wallet.clamp(pct, 0, 100) + '%', background: barCol } })
+        ),
+        el('span', { className: 'bcard-w-sub tnum', text: daysLeft + (daysLeft === 1 ? ' day left' : ' days left') })
+      );
+    }
+
+    var streakDays = calcDailyLogStreak(data);
+    var streakWidget = el('div', { className: 'bcard-w' },
+      el('span', { className: 'bcard-flame' + (streakDays === 0 ? ' is-zero' : '') }, Wallet.icons.get('flame', 20)),
+      el('span', { className: 'bcard-w-val tnum', text: streakDays + '-day' }),
+      el('span', { className: 'bcard-w-sub', text: 'streak' })
+    );
+
+    activeWidgetsEl.appendChild(healthWidget);
+    activeWidgetsEl.appendChild(budgetWidget);
+    activeWidgetsEl.appendChild(streakWidget);
+  }
+
+  function fitAccountAmounts(grid) {
+    if (!grid || !grid.isConnected) return;
+    var nodes = grid.querySelectorAll('.acc-tile-bal');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      node.style.fontSize = '';
+      var avail = node.parentElement ? node.parentElement.clientWidth : node.clientWidth;
+      if (!(avail > 0)) continue;
+      if (node.scrollWidth > avail) {
+        var cur = parseFloat(window.getComputedStyle(node).fontSize) || 15;
+        var minPx = 11.5;
+        while (node.scrollWidth > avail && cur > minPx) {
+          cur = Math.max(minPx, cur - 0.5);
+          node.style.fontSize = cur + 'px';
+        }
+      }
+    }
   }
 
   function formatTimeAgo(ts) {
@@ -10145,6 +12030,13 @@ svg {
   window.addEventListener('offline', paintBalanceSync);
   setInterval(paintBalanceSync, 60000);
 
+  if (Wallet.data && Wallet.data.ready) {
+    Wallet.data.ready.then(function (d) {
+      paintBalanceWidgets(d);
+      paintBalanceSync();
+    });
+  }
+
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') hideBalanceNow();
     else paintBalanceSync();
@@ -10210,6 +12102,7 @@ svg {
 
   function buildBalanceCard(data) {
     activeTotal = Wallet.ledger.totalBalance(data);
+    var hideOthers = Boolean(data.settings && data.settings.hideAmounts);
     var holding = false;
     var startX = 0;
     var startY = 0;
@@ -10218,6 +12111,21 @@ svg {
     var amtEl = el('div', { className: 'balance-amt tnum' });
     var hintEl = el('span', { className: 'balance-hint' });
     var syncEl = el('span', { className: 'bcard-sync', text: syncInfo.text });
+    var widgetsEl = el('div', { className: 'bcard-widgets' });
+
+    var stopProp = function (ev) { ev.stopPropagation(); };
+    var eyeBtn = el('button', {
+      type: 'button',
+      className: 'bcard-eye',
+      'aria-label': hideOthers ? 'Show amounts' : 'Hide amounts',
+      'aria-pressed': hideOthers ? 'true' : 'false',
+      onPointerDown: stopProp,
+      onPointerUp: stopProp,
+      onClick: function (ev) {
+        ev.stopPropagation();
+        Wallet.data.mutate(function (d) { d.settings.hideAmounts = !d.settings.hideAmounts; });
+      }
+    }, Wallet.icons.get(hideOthers ? 'eye-off' : 'eye', 19));
 
     function cancelHold() {
       clearTimeout(holdTimer);
@@ -10270,33 +12178,34 @@ svg {
       }
     },
       el('div', { className: 'bcard-bg', 'aria-hidden': 'true' }),
+      makeArcsSVG(),
       el('div', { className: 'bcard-top' },
-        el('span', { className: 'bcard-chip' }, makeCardChipSVG()),
+        el('div', { className: 'bcard-top-left' },
+          el('span', { className: 'bcard-label', text: 'Total Balance' }),
+          syncEl
+        ),
         el('div', { className: 'bcard-top-right' },
           hintEl,
-          el('span', { className: 'bcard-nfc' }, makeContactlessSVG())
+          eyeBtn
         )
       ),
-      el('div', { className: 'bcard-mid' },
-        el('span', { className: 'bcard-label', text: 'Total Balance' }),
-        amtEl
-      ),
-      el('div', { className: 'bcard-foot' },
-        el('span', { className: 'bcard-brand', text: 'Wallet' }),
-        syncEl
-      )
+      el('div', { className: 'bcard-mid' }, amtEl),
+      widgetsEl
     );
 
     activeCardEl = cardEl;
     activeAmtEl = amtEl;
     activeHintEl = hintEl;
     activeSyncEl = syncEl;
+    activeWidgetsEl = widgetsEl;
     paintBalanceAmt();
+    paintBalanceWidgets(data);
 
     return el('div', { className: 'bcard-wrap' }, cardEl);
   }
 
   function openHomeAccountSheet(acc, isSelected, onSelectAccount) {
+    var hidden = Boolean(Wallet.data.get().settings && Wallet.data.get().settings.hideAmounts);
     var neg = Number(acc.balance) < 0;
     Wallet.ui.sheet({
       title: acc.name,
@@ -10310,7 +12219,7 @@ svg {
                 el('div', { className: 'row-sub', text: 'Current balance' })
               )
             ),
-            el('strong', { className: 'tnum' + (neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance) })
+            el('strong', { className: 'tnum' + (!hidden && neg ? ' amt-neg' : ''), text: Wallet.formatBDT(acc.balance, { hidden: hidden }) })
           ),
           Wallet.ui.button({
             label: 'Adjust balance',
@@ -10341,7 +12250,8 @@ svg {
     });
   }
 
-  function buildAccountsCard(data, selectedAccId, onSelectAccount) {
+  function buildAccountsCard(data, selectedAccId, onSelectAccount, cleanups) {
+    var hidden = Boolean(data.settings && data.settings.hideAmounts);
     var accounts = data.accounts || [];
     var clearBtn = selectedAccId ? Wallet.ui.button({
       label: 'Clear filter', variant: 'ghost', size: 'sm',
@@ -10352,6 +12262,8 @@ svg {
       accounts.map(function (acc) {
         var on = selectedAccId === acc.id;
         var neg = Number(acc.balance) < 0;
+        var balText = Wallet.formatBDT(acc.balance, { hidden: hidden });
+        var lenCls = balText.length >= 12 ? ' is-xlong' : (balText.length >= 9 ? ' is-long' : '');
         return el('button', {
           type: 'button',
           className: 'acc-tile card-tap' + (on ? ' is-selected' : ''),
@@ -10363,13 +12275,28 @@ svg {
           el('div', { className: 'acc-tile-info' },
             el('span', { className: 'acc-tile-name', text: acc.name }),
             el('span', {
-              className: 'acc-tile-bal tnum' + (neg ? ' amt-neg' : ''),
-              text: Wallet.formatBDT(acc.balance)
+              className: 'acc-tile-bal tnum' + lenCls + (!hidden && neg ? ' amt-neg' : ''),
+              text: balText
             })
           )
         );
       })
     );
+
+    window.requestAnimationFrame(function () { fitAccountAmounts(grid); });
+    if (typeof ResizeObserver === 'function') {
+      var lastW = 0;
+      var onResize = Wallet.debounce(function () { fitAccountAmounts(grid); }, 100);
+      var ro = new ResizeObserver(function (entries) {
+        var w = Math.round((entries && entries[0] && entries[0].contentRect ? entries[0].contentRect.width : grid.clientWidth) || 0);
+        if (w <= 0 || Math.abs(w - lastW) < 2) return;
+        lastW = w;
+        onResize();
+      });
+      ro.observe(grid);
+      if (Array.isArray(cleanups)) cleanups.push(function () { ro.disconnect(); });
+    }
+
     return Wallet.ui.card('Accounts', grid, clearBtn);
   }
 
@@ -10499,6 +12426,7 @@ svg {
   if (!Wallet || !Wallet.ui) return;
   var el = Wallet.el;
   var NS = 'http://www.w3.org/2000/svg';
+  var gradSeq = 0;
 
   function svgNode(tag, attrs) {
     var n = document.createElementNS(NS, tag);
@@ -10506,6 +12434,28 @@ svg {
       Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
     }
     return n;
+  }
+
+  function roundedTopPath(x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h);
+    if (rad <= 0) {
+      return 'M' + x.toFixed(1) + ' ' + (y + h).toFixed(1) + 'V' + y.toFixed(1) + 'H' + (x + w).toFixed(1) + 'V' + (y + h).toFixed(1) + 'Z';
+    }
+    return 'M' + x.toFixed(1) + ' ' + (y + h).toFixed(1) +
+      'L' + x.toFixed(1) + ' ' + (y + rad).toFixed(1) +
+      'Q' + x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x + rad).toFixed(1) + ' ' + y.toFixed(1) +
+      'L' + (x + w - rad).toFixed(1) + ' ' + y.toFixed(1) +
+      'Q' + (x + w).toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x + w).toFixed(1) + ' ' + (y + rad).toFixed(1) +
+      'L' + (x + w).toFixed(1) + ' ' + (y + h).toFixed(1) + 'Z';
+  }
+
+  function addVerticalGrad(defs, color) {
+    var id = 'catbar-g-' + (++gradSeq);
+    var g = svgNode('linearGradient', { id: id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    g.appendChild(svgNode('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '1' }));
+    g.appendChild(svgNode('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.58' }));
+    defs.appendChild(g);
+    return 'url(#' + id + ')';
   }
 
   function groupExpenses(data, txs, drillCatName) {
@@ -10565,21 +12515,25 @@ svg {
       style: 'pointer-events:none;height:' + H + 'px'
     });
 
+    var defs = svgNode('defs');
+    svg.appendChild(defs);
+
     svg.appendChild(svgNode('line', {
       x1: padX, y1: padTop + plotH, x2: W - padX, y2: padTop + plotH,
-      stroke: 'var(--border)', 'stroke-width': 1
+      stroke: 'var(--border)', 'stroke-width': 1, opacity: 0.7
     }));
 
     items.forEach(function (it, idx) {
-      var h = Math.max(4, (it.amount / maxVal) * (plotH - 4));
+      var h = Math.max(5, (it.amount / maxVal) * (plotH - 4));
       var cx = padX + slotW * idx + slotW / 2;
       var x = cx - barW / 2;
       var y = padTop + plotH - h;
-      var rx = Math.min(6, barW / 2, h / 2);
+      var rx = Math.min(7, barW / 2, h);
 
-      svg.appendChild(svgNode('rect', {
-        x: x.toFixed(1), y: y.toFixed(1), width: barW.toFixed(1), height: h.toFixed(1),
-        rx: rx.toFixed(1), fill: it.color
+      svg.appendChild(svgNode('path', {
+        class: 'chart-bar',
+        d: roundedTopPath(x, y, barW, h, rx),
+        fill: addVerticalGrad(defs, it.color)
       }));
 
       var maxChars = count > 8 ? 3 : (count > 5 ? 5 : 8);
@@ -10819,24 +12773,22 @@ svg {
         if (b) root.appendChild(b);
       });
 
-      var topGrid = el('div', { className: 'home-grid' },
-        el('div', { className: 'stack-md' },
-          Wallet.home.buildBalanceCard(data),
-          Wallet.home.buildAccountsCard(data, state.accountId, function (accId) {
-            state.accountId = accId;
-            paint();
-          })
-        ),
-        el('div', { className: 'stack-md' },
-          Wallet.home.buildPeriodStrip(state.period, state.range, function (p, r) {
-            state.period = p;
-            state.range = r;
-            paint();
-          }),
-          Wallet.home.buildTotalsRow(data, filteredTxs)
-        )
+      root.appendChild(Wallet.home.buildBalanceCard(data));
+
+      root.appendChild(Wallet.home.buildAccountsCard(data, state.accountId, function (accId) {
+        state.accountId = accId;
+        paint();
+      }, localCleanups));
+
+      var summaryGrid = el('div', { className: 'home-grid' },
+        Wallet.home.buildPeriodStrip(state.period, state.range, function (p, r) {
+          state.period = p;
+          state.range = r;
+          paint();
+        }),
+        Wallet.home.buildTotalsRow(data, filteredTxs)
       );
-      root.appendChild(topGrid);
+      root.appendChild(summaryGrid);
 
       var reviewRow = Wallet.home.buildNeedsReviewRow(data);
       if (reviewRow) root.appendChild(reviewRow);
@@ -12766,12 +14718,35 @@ svg {
   if (!Wallet) return;
   var el = Wallet.el;
   var NS = 'http://www.w3.org/2000/svg';
+  var gradSeq = 0;
 
   function sEl(tag, attrs, text) {
     var n = document.createElementNS(NS, tag);
     if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, String(attrs[k])); });
     if (text != null) n.textContent = String(text);
     return n;
+  }
+
+  function roundedTopPath(x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h);
+    if (rad <= 0) {
+      return 'M' + x.toFixed(1) + ' ' + (y + h).toFixed(1) + 'V' + y.toFixed(1) + 'H' + (x + w).toFixed(1) + 'V' + (y + h).toFixed(1) + 'Z';
+    }
+    return 'M' + x.toFixed(1) + ' ' + (y + h).toFixed(1) +
+      'L' + x.toFixed(1) + ' ' + (y + rad).toFixed(1) +
+      'Q' + x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x + rad).toFixed(1) + ' ' + y.toFixed(1) +
+      'L' + (x + w - rad).toFixed(1) + ' ' + y.toFixed(1) +
+      'Q' + (x + w).toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x + w).toFixed(1) + ' ' + (y + rad).toFixed(1) +
+      'L' + (x + w).toFixed(1) + ' ' + (y + h).toFixed(1) + 'Z';
+  }
+
+  function addVerticalGrad(defs, color) {
+    var id = 'wbar-g-' + (++gradSeq);
+    var g = sEl('linearGradient', { id: id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    g.appendChild(sEl('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '1' }));
+    g.appendChild(sEl('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.58' }));
+    defs.appendChild(g);
+    return 'url(#' + id + ')';
   }
 
   function observe(node, drawFn, cleanups) {
@@ -12840,7 +14815,7 @@ svg {
 
       [0, 0.5, 1].forEach(function (f) {
         var y = pT + plotH * f;
-        svg.appendChild(sEl('line', { x1: pL, y1: y.toFixed(1), x2: W - pR, y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-width': 0.8, opacity: 0.6 }));
+        svg.appendChild(sEl('line', { x1: pL, y1: y.toFixed(1), x2: W - pR, y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-width': 0.8, opacity: 0.55 }));
       });
 
       if (minV < 0 && maxV > 0) {
@@ -12849,7 +14824,15 @@ svg {
       }
 
       var pathD = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ' ' + yAt(p.value).toFixed(1); }).join(' ');
-      var lineAttrs = { d: pathD, fill: 'none', stroke: color, 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+      var lineAttrs = {
+        class: 'chart-line-path',
+        d: pathD,
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 2.6,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      };
       if (opts.dashed) lineAttrs['stroke-dasharray'] = '6 4';
       svg.appendChild(sEl('path', lineAttrs));
 
@@ -12862,7 +14845,15 @@ svg {
         if (opts.interactive) {
           var isAct = i === activeIdx;
           if (isAct || pts.length <= 12) {
-            svg.appendChild(sEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: isAct ? 4.5 : 2.5, fill: color, stroke: 'var(--surface)', 'stroke-width': isAct ? 2 : 0 }));
+            svg.appendChild(sEl('circle', {
+              class: 'chart-dot' + (isAct ? ' is-active' : ''),
+              cx: cx.toFixed(1),
+              cy: cy.toFixed(1),
+              r: isAct ? 4.8 : 2.6,
+              fill: color,
+              stroke: 'var(--surface)',
+              'stroke-width': isAct ? 2 : 0
+            }));
           }
           var hit = sEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 14, fill: 'transparent', style: 'cursor:pointer' });
           hit.addEventListener('click', function () {
@@ -12910,17 +14901,25 @@ svg {
         role: 'img',
         'aria-label': opts.ariaLabel || 'Stacked bar chart'
       });
-      svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1 }));
+      var defs = sEl('defs');
+      svg.appendChild(defs);
+      svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1, opacity: 0.7 }));
 
       bars.forEach(function (b, i) {
         var cx = pL + slotW * i + slotW / 2;
         var curY = pT + plotH;
-        (b.segments || []).forEach(function (seg) {
+        var posSegs = (b.segments || []).filter(function (seg) { return Number(seg.value) > 0; });
+        posSegs.forEach(function (seg, si) {
           var v = Number(seg.value) || 0;
-          if (!(v > 0)) return;
-          var h = Math.max(2, (v / maxTot) * (plotH - 4));
+          var h = Math.max(3, (v / maxTot) * (plotH - 4));
           curY -= h;
-          svg.appendChild(sEl('rect', { x: (cx - barW / 2).toFixed(1), y: curY.toFixed(1), width: barW.toFixed(1), height: h.toFixed(1), rx: 2, fill: seg.color || 'var(--accent)' }));
+          var isTop = si === posSegs.length - 1;
+          var col = seg.color || 'var(--accent)';
+          svg.appendChild(sEl('path', {
+            class: 'chart-bar',
+            d: roundedTopPath(cx - barW / 2, curY, barW, h, isTop ? Math.min(6, barW / 2, h) : 0),
+            fill: addVerticalGrad(defs, col)
+          }));
         });
         svg.appendChild(sEl('text', { x: cx.toFixed(1), y: (H - 8).toFixed(1), 'text-anchor': 'middle', fill: 'var(--text-2)', 'font-size': 10 }, b.label || ''));
       });
@@ -12957,7 +14956,9 @@ svg {
         role: 'img',
         'aria-label': opts.ariaLabel || 'Grouped bar chart'
       });
-      svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1 }));
+      var defs = sEl('defs');
+      svg.appendChild(defs);
+      svg.appendChild(sEl('line', { x1: pL, y1: pT + plotH, x2: W - pR, y2: pT + plotH, stroke: 'var(--border)', 'stroke-width': 1, opacity: 0.7 }));
 
       groups.forEach(function (g, gi) {
         var cx = pL + slotW * gi + slotW / 2;
@@ -12967,9 +14968,14 @@ svg {
         var startX = cx - totalW / 2;
         vals.forEach(function (v, vi) {
           var mag = Math.abs(Number(v.value) || 0);
-          var h = mag > 0 ? Math.max(4, (mag / maxV) * (plotH - 4)) : 2;
+          var h = mag > 0 ? Math.max(5, (mag / maxV) * (plotH - 4)) : 2;
           var x = startX + vi * (subW + 4);
-          svg.appendChild(sEl('rect', { x: x.toFixed(1), y: (pT + plotH - h).toFixed(1), width: subW.toFixed(1), height: h.toFixed(1), rx: 4, fill: v.color || 'var(--accent)' }));
+          var col = v.color || 'var(--accent)';
+          svg.appendChild(sEl('path', {
+            class: 'chart-bar',
+            d: roundedTopPath(x, pT + plotH - h, subW, h, Math.min(7, subW / 2, h)),
+            fill: addVerticalGrad(defs, col)
+          }));
         });
         svg.appendChild(sEl('text', { x: cx.toFixed(1), y: (H - 8).toFixed(1), 'text-anchor': 'middle', fill: 'var(--text-2)', 'font-size': 10 }, g.label || ''));
       });
@@ -17149,13 +19155,136 @@ svg {
 // --- END 083 ---
 // --- BEGIN 085 ---
 (function (window, Wallet) {
-  if (!Wallet || !('serviceWorker' in navigator)) return;
+  if (!Wallet) return;
+
+  var el = Wallet.el;
+  var reloadingApp = false;
+
+  function isWalletAppScope(scopeUrl) {
+    try {
+      var u = new URL(scopeUrl, window.location.href);
+      return u.pathname === '/wallet-app/' || u.pathname.indexOf('/wallet-app/') === 0;
+    } catch (e) {
+      return String(scopeUrl || '').indexOf('/wallet-app/') > -1;
+    }
+  }
+
+  function runAppReload(onStatusText) {
+    if (reloadingApp) return;
+
+    if (navigator.onLine === false) {
+      if (Wallet.haptics) Wallet.haptics.warning();
+      if (Wallet.ui && Wallet.ui.toast) {
+        Wallet.ui.toast('You are offline. Try again when connected.');
+      }
+      return;
+    }
+
+    reloadingApp = true;
+    if (typeof onStatusText === 'function') onStatusText('Updating...');
+    var dismissUpdating = Wallet.ui && Wallet.ui.toast
+      ? Wallet.ui.toast('Updating...', { duration: 15000 })
+      : null;
+
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeoutId = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+
+    fetch('./index.html', {
+      cache: 'reload',
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (resp) {
+        if (!resp || !resp.ok) {
+          throw new Error('HTTP ' + (resp ? resp.status : 'error'));
+        }
+        return resp.text();
+      })
+      .then(function () {
+        if (!('serviceWorker' in navigator) || typeof navigator.serviceWorker.getRegistrations !== 'function') {
+          return;
+        }
+        return navigator.serviceWorker.getRegistrations().then(function (regs) {
+          var tasks = [];
+          (regs || []).forEach(function (reg) {
+            if (reg && isWalletAppScope(reg.scope)) {
+              tasks.push(reg.unregister().catch(function () {}));
+            }
+          });
+          return Promise.all(tasks);
+        });
+      })
+      .then(function () {
+        if (!('caches' in window) || typeof window.caches.keys !== 'function') {
+          return;
+        }
+        return window.caches.keys().then(function (names) {
+          var tasks = [];
+          (names || []).forEach(function (name) {
+            if (typeof name === 'string' && name.indexOf('wallet-') === 0) {
+              tasks.push(window.caches.delete(name).catch(function () {}));
+            }
+          });
+          return Promise.all(tasks);
+        });
+      })
+      .then(function () {
+        clearTimeout(timeoutId);
+        window.location.reload();
+      })
+      .catch(function (err) {
+        clearTimeout(timeoutId);
+        reloadingApp = false;
+        if (typeof onStatusText === 'function') onStatusText(null);
+        if (dismissUpdating) dismissUpdating();
+        if (Wallet.haptics) Wallet.haptics.error();
+        console.warn('[Wallet] Reload app failed:', err);
+        if (Wallet.ui && Wallet.ui.toast) {
+          Wallet.ui.toast('Could not get the latest version. Try again later.');
+        }
+      });
+  }
+
+  if (Wallet.settingsHub && typeof Wallet.settingsHub.addItem === 'function') {
+    Wallet.settingsHub.addItem('app', 'App', 50, {
+      id: 'app-reload',
+      order: 10,
+      build: function () {
+        var ver = Wallet.version || 2;
+        var schema = (Wallet.data && Wallet.data.get && Wallet.data.get().schemaVersion) || 3;
+        var baseSub = 'Version ' + ver + ' \u00B7 Schema v' + schema;
+        var rowNode = Wallet.ui.row({
+          icon: 'sync',
+          iconColor: 'var(--accent)',
+          title: 'Reload app',
+          subtitle: reloadingApp ? 'Updating...' : baseSub,
+          chevron: true,
+          onClick: function () {
+            if (reloadingApp) return;
+            Wallet.ui.confirm({
+              title: 'Reload app',
+              message: 'Get the latest version. Your data stays on this device.',
+              cancelLabel: 'Cancel',
+              confirmLabel: 'Reload'
+            }).then(function (ok) {
+              if (!ok) return;
+              runAppReload(function (txt) {
+                var subEl = rowNode.querySelector('.row-sub');
+                if (subEl) subEl.textContent = txt || baseSub;
+              });
+            });
+          }
+        });
+        return rowNode;
+      }
+    });
+  }
+
+  if (!('serviceWorker' in navigator)) return;
   var proto = window.location && window.location.protocol;
   if (proto !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
     return;
   }
 
-  var el = Wallet.el;
   var hadController = Boolean(navigator.serviceWorker.controller);
   var promptShown = false;
   var activeReg = null;
